@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "f": {
+      "$fam": {
+        ".read": "auth != null && $fam.length >= 6",
+        ".write": "auth != null && $fam.length >= 6"
+      }
+    }
+  }
+}

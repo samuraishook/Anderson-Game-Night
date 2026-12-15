@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anderson’s Game Night</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script src="firebase-config.js"></script>
+<script src="online.js"></script>
 <meta name="theme-color" content="#2a2148">
 <meta name="description" content="A family game night hub: card, board, racing and party games to play together.">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -552,6 +554,8 @@ label{font-weight:800;font-size:14px;color:var(--mute);display:block;margin-top:
   </div>
   <p class="foot" id="hubWho">Connecting for online play…</p>
   <button class="btn yel" id="pwaInstall" style="display:none">📲 Install Game Night on this device</button>
+  <button class="btn gray" id="gnFamBtn" style="display:none" onclick="window.gnFamilyCode &amp;&amp; window.gnFamilyCode()">🌐 Online play: enter family code</button>
+  <script>(function(){try{if(window.gnFamilyCode&&!localStorage.getItem("gn_family"))document.getElementById("gnFamBtn").style.display="block";}catch(e){}})();</script>
   <p class="foot" id="pwaIosTip" style="display:none">On iPhone or iPad: tap Share, then “Add to Home Screen” to install.</p>
 </div></div>
 

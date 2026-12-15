@@ -1,0 +1,11 @@
+rules_version = '2';
+// Anderson's Game Night: each family's data lives under f/<family code>/...
+// Signed-in devices (automatic, anonymous) can use a family's space only if they
+// know its code. Nobody can list the codes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /f/{fam}/{coll}/{rest=**} {
+      allow read, write: if request.auth != null && fam.size() >= 6;
+    }
+  }
+}

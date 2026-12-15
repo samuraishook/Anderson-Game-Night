@@ -7,6 +7,13 @@ const PRECACHE = [
   "./",
   "manifest.webmanifest",
   "music.mp3",
+  "firebase-config.js",
+  "online.js",
+  "vendor/firebase/firebase-app-compat.js",
+  "vendor/firebase/firebase-auth-compat.js",
+  "vendor/firebase/firebase-firestore-compat.js",
+  "vendor/firebase/firebase-database-compat.js",
+  "vendor/three/three.min.js",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/maskable-512.png",
@@ -69,6 +76,12 @@ self.addEventListener("fetch", (e) => {
   if (url.origin === location.origin) {
     if (req.headers.has("range")) return;
     e.respondWith(caches.match(req).then((r) => r || fetch(req)));
+    return;
+  }
+
+  // The 3D games load three.js r128 from cdnjs: serve the bundled copy so they work offline.
+  if (url.hostname === "cdnjs.cloudflare.com" && url.pathname.endsWith("/three.js/r128/three.min.js")) {
+    e.respondWith(caches.match("vendor/three/three.min.js").then((r) => r || fetch("vendor/three/three.min.js")));
     return;
   }
 

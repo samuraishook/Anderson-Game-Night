@@ -6,9 +6,23 @@ The game is built and edited as a Claude artifact, "Anderson’s Game Night"
 PWA copy of it, published to GitHub Pages from `main`.
 
 PWA-only files (not in the artifact, keep them when syncing): `manifest.webmanifest`,
-`sw.js`, `icons/`, `.github/`, `README.md`, `CHANGELOG.md`, `CLAUDE.md`, and the
-PWA block in `index.html` (manifest/icon tags in `<head>`, the `#pwaInstall` button
-and `#pwaIosTip` after `#hubWho`, and the PWA `<script>` before `</body>`).
+`sw.js`, `icons/`, `online.js`, `firebase-config.js`, `firebase/`, `vendor/`, `.github/`,
+`.gitignore`, `README.md`, `CHANGELOG.md`, `CLAUDE.md`, and the PWA block in `index.html`:
+- in `<head>`, right after `<title>`: the manifest/icon/theme meta tags, then
+  `<script src="firebase-config.js"></script>` and `<script src="online.js"></script>`
+  (these two must come before the hub's own scripts),
+- after `<p class="foot" id="hubWho">`: the `#gnFamBtn` button with its small script,
+  the `#pwaInstall` button and `#pwaIosTip`,
+- the PWA `<script>` (service worker + install button) right before `</body>`.
+
+## Online play outside Claude
+Inside Claude the games use `window.claude` (db, user, room). In the installed app,
+`online.js` provides the same `window.claude` on Firebase (Firestore for db, anonymous
+auth for user, Realtime Database for room), all under `f/<family code>/`. The games only
+reach it through the hub (`gnHubOp`), so game files never need changes for this.
+If a synced game starts using a new `window.claude` feature, add it to `online.js`.
+Testing: the Firebase emulators (`firebase/firebase.json`) with a config that has
+`emulator: "127.0.0.1"` and `databaseURL: "http://127.0.0.1:9000/?ns=demo-gamenight-default-rtdb"`.
 
 ## Update workflow (agreed with the user)
 1. When the user makes updates to the game, add them to the app here:
