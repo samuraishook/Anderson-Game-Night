@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function () {
+  // Inside Anderson's Game Night, this game sends its saves and live updates to the main app, which does them with its own Claude connection.
+  if (window.parent === window) { try { Object.defineProperty(window, "gnClaude", { get: function () { return window.claude; }, configurable: true }); } catch (e) {} return; }
+  var hadOwn = typeof window.claude;
+  var seq = 0, waits = {}, subCbs = {}, roomH = {}, inited = null;
+  function onMsg(m) {
+    if (!m || m.gnb !== 1) return;
+    if (m.re && waits[m.re]) { var w = waits[m.re]; delete waits[m.re]; if (m.err) w.rej(new Error(m.err)); else w.res(m.ok); return; }
+    if (m.sub && subCbs[m.sub]) { var s = subCbs[m.sub]; if (m.err) { if (s.err) s.err(new Error(m.err)); } else s.cb(s.kind === "doc" ? docSnap(m.snap) : qSnap(m.snap)); return; }
+    if (m.room) { (roomH[m.room + "|" + m.topic] || []).forEach(function (fn) { try { fn(m.data); } catch (er) {} }); return; }
+    if (m.names) { window.gnNames = m.names; try { window.dispatchEvent(new Event("gnnames")); } catch (er) {} }
+  }
+  // The main app does every save and load itself; only plain text passes between it and this game.
+  function hubOp() { try { var f = window.parent.gnHubOp; return typeof f === "function" ? f : null; } catch (e) { return null; } }
+  function call(op, a) {
+    var hub = hubOp();
+    if (hub) {
+      try { window.parent.gnFrameDeliver = function (j) { try { onMsg(JSON.parse(j)); } catch (e) {} }; } catch (e) {}
+      return new Promise(function (resolve, reject) {
+        var t = setTimeout(function () { reject(new Error("timeout")); }, 60000);
+        var p; try { p = hub(op, JSON.stringify(a || {})); } catch (e) { clearTimeout(t); reject(new Error(String(e && e.message || e))); return; }
+        Promise.resolve(p).then(function (j) { clearTimeout(t); try { resolve(j == null ? null : JSON.parse(j)); } catch (e) { resolve(null); } },
+          function (e) { clearTimeout(t); var msg = String(e && e.message || e); if (window.gnDg) window.gnDg(op + " error: " + msg); reject(new Error(msg)); });
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var id = "c" + (++seq) + Math.random().toString(36).slice(2, 6);
+      waits[id] = { res: resolve, rej: reject };
+      try { window.parent.postMessage({ gnb: 1, id: id, op: op, a: a || {} }, "*"); } catch (e) { delete waits[id]; reject(e); }
+      setTimeout(function () { if (waits[id]) { delete waits[id]; reject(new Error("timeout")); } }, 60000);
+    });
+  }
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent) return;
+    onMsg(e.data);
+  });
+  function docSnap(s) { s = s || {}; return { exists: !!s.exists, id: s.id, data: function () { return s.data; } }; }
+  function qSnap(s) {
+    var docs = ((s && s.docs) || []).map(function (d) { return { id: d.id, exists: true, data: function () { return d.data; } }; });
+    return { docs: docs, size: docs.length, empty: !docs.length, forEach: function (fn) { docs.forEach(fn); } };
+  }
+  function isDoc(path) { return path.split("/").filter(Boolean).length % 2 === 0; }
+  function ref(path, q) {
+    q = q || {};
+    var o = {
+      doc: function (id) { return ref(path + "/" + id); },
+      where: function (f, op, v) { return ref(path, { where: (q.where || []).concat([[f, op, v]]), orderBy: q.orderBy, limit: q.limit }); },
+      orderBy: function (f, dir) { return ref(path, { where: q.where, orderBy: [f, dir || "asc"], limit: q.limit }); },
+      limit: function (n) { return ref(path, { where: q.where, orderBy: q.orderBy, limit: n }); },
+      get: function () { return call("get", { ref: { path: path, where: q.where, orderBy: q.orderBy, limit: q.limit } }).then(function (s) { return isDoc(path) ? docSnap(s) : qSnap(s); }); },
+      set: function (data) { return call("set", { path: path, data: JSON.parse(JSON.stringify(data)) }); },
+      update: function (data) { return call("update", { path: path, data: JSON.parse(JSON.stringify(data)) }); },
+      delete: function () { return call("delete", { path: path }); },
+      onSnapshot: function (cb, err) {
+        var sid = "s" + (++seq) + Math.random().toString(36).slice(2, 6);
+        subCbs[sid] = { cb: cb, err: err, kind: isDoc(path) ? "doc" : "col" };
+        call("sub", { sid: sid, ref: { path: path, where: q.where, orderBy: q.orderBy, limit: q.limit } }).catch(function (e) { if (err) err(e); });
+        return function () { delete subCbs[sid]; call("unsub", { sid: sid }).catch(function () {}); };
+      }
+    };
+    o.id = path.split("/").pop();
+    return o;
+  }
+  var db = { doc: function (p) { return ref(p); }, collection: function (p) { return ref(p); } };
+  function roomObj(rid) {
+    return {
+      emit: function (topic, data) { call("emit", { rid: rid, topic: topic, data: JSON.parse(JSON.stringify(data)) }).catch(function () {}); },
+      on: function (topic, fn) { var k = rid + "|" + topic; (roomH[k] = roomH[k] || []).push(fn); call("on", { rid: rid, topic: topic }).catch(function () {}); },
+      leave: function () { Object.keys(roomH).forEach(function (k) { if (k.indexOf(rid + "|") === 0) delete roomH[k]; }); call("leave", { rid: rid }).catch(function () {}); },
+      join: function (name) { return call("join", { rid: name }).then(function (ok) { return ok ? roomObj(name) : null; }); }
+    };
+  }
+  function init() {
+    if (!inited) inited = call("init").then(function (st) { if (!st || !st.db || !st.me) inited = null; return st; }, function () { inited = null; return null; });
+    return inited;
+  }
+  var api = {
+    use: function (name) {
+      return init().then(function (st) {
+        if (!st) return null;
+        if (name === "db") return st.db ? db : null;
+        if (name === "user") return st.user ? {
+          me: function () { return call("me").then(function (m) { dg("me: " + (m && m.id ? "ok" : "empty")); return m; }); },
+          id: function () { return call("me").then(function (m) { return m && m.id; }); },
+          profiles: function (ids) { return call("profiles", { ids: ids }); },
+          isOwner: function () { return Promise.resolve(false); }, canEdit: function () { return Promise.resolve(false); }
+        } : null;
+        if (name === "room") return st.room ? roomObj("L") : null;
+        return null;
+      });
+    }
+  };
+  // Use the main app's own connection directly (same site), falling back to messages if that isn't possible.
+  var viaMsg = api.use;
+  function parentClaude() { try { var pc = window.parent.claude; if (pc && pc !== api && typeof pc.use === "function") return pc; } catch (e) {} return null; }
+  var T0 = Date.now(); window.gnDiag = [];
+  function dg(t) { window.gnDiag.push(((Date.now() - T0) / 1000).toFixed(1) + "s " + t); try { window.dispatchEvent(new Event("gndiag")); } catch (e) {} }
+  dg("parent access: " + (function () { try { var pc = window.parent.claude; return pc ? (typeof pc.use === "function" ? "yes" : "no use()") : "no claude on parent"; } catch (e) { return "blocked (" + (e && e.name) + ")"; } })());
+  window.gnDg = dg;
+  api.use = function (name) {
+    var how = hubOp() ? "main app" : "messages";
+    return viaMsg(name).then(function (v) { dg(name + " (" + how + "): " + (v ? "ok" : "none")); return v; }, function (e) { dg(name + " (" + how + ") error: " + (e && e.message)); throw e; });
+  };
+  window.gnClaude = api;
+  var defOk = true;
+  try { Object.defineProperty(window, "claude", { get: function () { return api; }, set: function () {}, configurable: false }); } catch (e) { defOk = false; try { window.claude = api; } catch (e2) {} }
+  dg("own copy before: " + hadOwn + " · takeover: " + (defOk ? "ok" : "blocked") + " · v10");
+  window.gnBridgeRecord = function () { call("record", { args: [].slice.call(arguments) }).catch(function () {}); };
+  call("names").then(function (n) { if (n) { window.gnNames = n; try { window.dispatchEvent(new Event("gnnames")); } catch (e) {} } }).catch(function () {});
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Permit Panic</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--y:#ffd23a;--ink:#1b1d26;--red:#e2433b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#7cc6f2;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.02;margin:0}
+button{font:800 17px Nunito,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 0 calc(12px + var(--sl));display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.hud.on{display:flex}
+.hud .l{display:flex;gap:8px;pointer-events:auto}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(20,24,40,.55);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+.sc{text-align:right;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sc b{display:block;font:800 34px/1 "Baloo 2",sans-serif;letter-spacing:.5px}
+.sc span{display:inline-flex;align-items:center;gap:6px;background:rgba(20,24,40,.5);border-radius:20px;padding:2px 10px 2px 4px;font-weight:800;margin-top:4px}
+.tok{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffc61a 55%,#c98a00);box-shadow:inset 0 0 0 2px #b97b00}
+.pw{display:flex;flex-direction:column;gap:5px;align-items:flex-end;margin-top:6px}
+.pw div{background:rgba(20,24,40,.55);color:#fff;border-radius:10px;padding:3px 8px;font:800 13px Nunito,sans-serif;position:relative;overflow:hidden;min-width:96px}
+.pw div i{position:absolute;left:0;bottom:0;height:3px;background:var(--y)}
+.mul{color:var(--y)}
+#bub{position:fixed;left:50%;top:calc(70px + var(--st));transform:translateX(-50%) scale(.6);opacity:0;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s;z-index:6;display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:6px 14px 6px 6px;box-shadow:0 4px 0 rgba(0,0,0,.2);max-width:88vw;pointer-events:none}
+#bub.on{transform:translateX(-50%) scale(1);opacity:1}
+#bub .face{width:34px;height:34px;border-radius:50%;background:#f1c79b;position:relative;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1)}
+#bub .face::before{content:"";position:absolute;left:4px;right:4px;top:-2px;height:12px;border-radius:12px 12px 4px 4px;background:#5a3a22}
+#bub .face::after{content:"";position:absolute;left:10px;top:15px;width:3px;height:3px;border-radius:50%;background:#222;box-shadow:10px 0 0 #222,5px 7px 0 1px #c25}
+#bub p{margin:0;font-weight:800;font-size:15px}
+#bub small{display:block;font-size:11px;color:#6b6f7c;font-weight:800}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));z-index:10;overflow-y:auto}
+.ov.on{display:flex}
+.card{background:#fffaf0;border-radius:22px;padding:18px;width:100%;max-width:380px;box-shadow:0 8px 0 rgba(0,0,0,.25);text-align:center;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;margin-top:10px;color:#fff;background:var(--red);box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:19px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.y{background:var(--y);color:var(--ink)}.btn.b{background:#2a78b8}.btn.g{background:#2f9e6a}.btn.gr{background:#8a8f9c}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+#menu{align-items:flex-end;background:linear-gradient(180deg,transparent 30%,rgba(10,20,40,.35))}
+.title{color:#fff;text-align:center;position:fixed;left:0;right:0;top:calc(9vh + var(--st));text-shadow:0 5px 0 rgba(0,0,0,.25)}
+.title .plate{display:inline-block;background:var(--y);color:var(--ink);border:4px solid var(--ink);border-radius:10px;padding:2px 12px;font:800 15px "Baloo 2",sans-serif;letter-spacing:1px;text-shadow:none;transform:rotate(-3deg)}
+.title h1{font-size:clamp(52px,16vw,84px);margin-top:4px}
+.title h1 span{color:var(--y)}
+.title p{margin:6px auto 0;font-weight:800;display:inline-block;background:rgba(20,24,40,.5);border-radius:12px;padding:3px 12px;text-shadow:none;font-size:15px}
+.best{display:flex;justify-content:space-around;margin-bottom:4px}
+.best div b{display:block;font:800 26px/1 "Baloo 2",sans-serif}
+.best div small{color:#6b6f7c;font-weight:800;font-size:13px}
+.note{font-size:13px;color:#6b6f7c;margin:8px 0 0;font-weight:700}
+.stamp{display:inline-block;border:5px solid var(--red);color:var(--red);border-radius:12px;padding:2px 14px;font:800 30px/1.1 "Baloo 2",sans-serif;transform:rotate(-6deg);margin:4px 0 8px;letter-spacing:1px}
+.why{font-weight:800;margin:0 0 6px}
+.stats{display:flex;gap:8px;margin:8px 0}
+.stats div{flex:1;background:#fff;border:2px solid #e8dcc6;border-radius:14px;padding:8px 4px}
+.stats b{display:block;font:800 28px/1 "Baloo 2",sans-serif}.stats small{font-weight:800;color:#6b6f7c;font-size:12px}
+.nb{color:#2f9e6a;font-weight:800}
+.list{text-align:left;margin-top:8px}
+.list .it{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #eadfca;font-weight:800}
+.list .it em{font-style:normal;color:#6b6f7c;width:24px;text-align:center}
+.list .it span{flex:1}
+.list .it.me{background:#fff3c4;border-radius:10px}
+.skins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.skin{border:3px solid #e8dcc6;background:#fff;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:110px}
+.skin.on{border-color:#2f9e6a;background:#eafaf1}
+.skin svg{width:74px;height:50px}
+.skin small{font-weight:800;color:#6b6f7c;font-size:12px}
+.how{text-align:left}.how p{margin:6px 0;font-size:15px}.how b{color:var(--red)}
+.cnt{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none;color:#fff;font:800 120px "Baloo 2",sans-serif;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.cnt.on{display:flex}
+.cnt b{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.hint{position:fixed;left:0;right:0;bottom:calc(24px + var(--sb));text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.4);z-index:4;pointer-events:none;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="hud">
+  <div class="l"><button class="ib" id="pauseBtn" aria-label="Pause">❚❚</button></div>
+  <div class="sc"><b id="score">0</b><span><i class="tok"></i><em id="coins" style="font-style:normal">0</em></span> <span class="mul" id="mul">x1</span><div class="pw" id="pw"></div></div>
+</div>
+<div id="bub"><div class="face"></div><p><small>Your instructor</small><span id="bubT"></span></p></div>
+<div class="cnt" id="cnt"></div>
+<div class="hint" id="hint"></div>
+
+<div class="ov on" id="menu">
+  <div class="title"><span class="plate">STUDENT DRIVER</span><h1>Permit <span>Panic</span></h1><p>Dodge it. Hop it. Duck it. Don't fail your road test.</p></div>
+  <div class="card" style="animation:none">
+    <div class="best"><div><b id="mBest">0</b><small>Your best</small></div><div><b id="mCoins">0</b><small>Tokens</small></div></div>
+    <button class="btn y" id="playBtn">Drive!</button>
+    <div class="row2"><button class="btn b" id="garageBtn">Garage</button><button class="btn g" id="boardBtn">Family top 10</button></div>
+    <div class="row2"><button class="btn gr" id="howBtn">How to play</button><button class="btn gr" id="exitBtn">All games</button></div>
+    <p class="note" id="who">Connecting…</p>
+  </div>
+</div>
+
+<div class="ov" id="over"><div class="card">
+  <div class="stamp">ROAD TEST: FAILED</div>
+  <p class="why" id="oWhy"></p>
+  <div class="stats"><div><b id="oScore">0</b><small>Score</small></div><div><b id="oCoins">0</b><small>Tokens</small></div></div>
+  <p class="nb" id="oBest"></p>
+  <button class="btn y" id="againBtn">Retake the test</button>
+  <div class="row2"><button class="btn b" id="oGarage">Garage</button><button class="btn gr" id="oMenu">Menu</button></div>
+</div></div>
+
+<div class="ov" id="pause"><div class="card">
+  <h2 style="font-size:34px">Paused</h2>
+  <p class="note">Hands at 9 and 3 when you're ready.</p>
+  <button class="btn y" id="resumeBtn">Keep driving</button>
+  <button class="btn gr" id="musicBtn">Music: on</button>
+  <button class="btn b" id="quitBtn">Quit to menu</button>
+</div></div>
+
+<div class="ov" id="garage"><div class="card">
+  <h2 style="font-size:30px">Garage</h2>
+  <p class="note">You have <b id="gCoins">0</b> tokens. Collect them on the road.</p>
+  <div class="skins" id="skins"></div>
+  <button class="btn gr" id="gBack">Back</button>
+</div></div>
+
+<div class="ov" id="board"><div class="card">
+  <h2 style="font-size:30px">Family top 10</h2>
+  <div class="list" id="bList"><p class="note">Loading…</p></div>
+  <button class="btn gr" id="bBack">Back</button>
+</div></div>
+
+<div class="ov" id="how"><div class="card how">
+  <h2 style="font-size:30px;text-align:center">How to play</h2>
+  <p><b>Swipe left/right</b> to change lanes.</p>
+  <p><b>Swipe up</b> to hop over cones and road-work signs.</p>
+  <p><b>Swipe down</b> to duck under railroad crossing arms.</p>
+  <p>Drive up the <b>ramps</b> onto school buses and grab the tokens on top.</p>
+  <p>Look out for <b>oncoming cars</b> with their headlights on!</p>
+  <p>Power-ups: <b>Magnet</b> pulls in tokens, <b>Seat belt</b> saves you from one crash, <b>Gold star</b> doubles your score.</p>
+  <p>Controller: stick or D-pad to steer, <b>A</b> hop, <b>B</b> duck, <b>Start</b> pause. Keyboard: arrow keys.</p>
+  <button class="btn gr" id="hBack">Back</button>
+</div></div>
+<audio id="music" src="music.mp3" loop preload="none"></audio>
+
+<script>
+(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var EMBED = window.parent !== window;
+var cv = $("cv"), ctx = cv.getContext("2d");
+var W = 0, H = 0, DPR = 1, F = 400, HOR = 300;
+function resize() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); F = Math.min(W * 1.0, H * 0.62); HOR = H * (H > W ? 0.34 : 0.38); }
+window.addEventListener("resize", resize); resize();
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+// ---------------- world constants
+var LANE = 2.2, CAMZ = -4.3, CAMH = 4.1, CARLEN = 3.4, CARW = 1.62, G = 27, HOP = 9.8;
+var SKINS = [
+  { id: "red", n: "Student Sedan", c: "#e2433b", d: "#a3241c", cost: 0 },
+  { id: "blue", n: "Sky Blue", c: "#3b8fe0", d: "#1f5ea6", cost: 250 },
+  { id: "mid", n: "Midnight", c: "#2d3142", d: "#151722", cost: 500 },
+  { id: "ev", n: "White EV", c: "#f2f4f7", d: "#b9c0cc", cost: 800 },
+  { id: "lime", n: "Lime Zoom", c: "#7bd23b", d: "#4b8f1c", cost: 1200 },
+  { id: "gold", n: "Gold Star", c: "#f5c542", d: "#b88a12", cost: 2000 }
+];
+var OB = {
+  cone: { w: 1.6, yb: 0, yt: 0.75, len: 0.7, why: "Knocked over the traffic cones." },
+  barr: { w: 1.9, yb: 0, yt: 1.0, len: 0.4, why: "Drove right through the road work." },
+  gate: { w: 2.1, yb: 0.95, yt: 1.25, len: 0.3, why: "Ran the railroad crossing." },
+  car: { w: 1.7, yb: 0, yt: 1.4, len: 3.8, why: "Rear-ended a parked car." },
+  bus: { w: 2.0, yb: 0, yt: 2.6, len: 10, why: "Crashed into a school bus." },
+  onc: { w: 1.7, yb: 0, yt: 1.4, len: 3.8, why: "Head-on with oncoming traffic!" },
+  ramp: { w: 2.0, yb: 0, yt: 0, len: 5 }
+};
+var CARCOL = ["#5b8def", "#9aa3ad", "#f0f0f0", "#2f9e6a", "#8e5bd6", "#f08a24", "#444b57"];
+
+// ---------------- state
+var scene = "menu", S = null, t = 0;
+var save = { best: 0, coins: 0, skin: "red", owned: ["red"] };
+function newRun() {
+  return { lane: 0, prevLane: 0, px: 0, py: 0, vy: 0, duck: 0, dist: 0, speed: 17, score: 0, coins: 0, objs: [], scen: [], next: 40, sNext: 0, busy: [0, 0, 0],
+    pw: { mag: 0, belt: 0, star: 0 }, stumble: 0, crashT: 0, why: "", shake: 0, time: 0, roof: false, said: {}, lvl: 0, airT: 0 };
+}
+
+// ---------------- sound
+var AC = null, engO = null, engG = null, muted = false, musicOn = true;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+function tone(f, d, type, vol, slide, delay) { var a = ac(); if (!a || muted) return; var tt = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, tt); if (slide) o.frequency.exponentialRampToValueAtTime(slide, tt + d); g.gain.setValueAtTime(vol || 0.2, tt); g.gain.exponentialRampToValueAtTime(0.001, tt + d); o.connect(g); g.connect(a.destination); o.start(tt); o.stop(tt + d + 0.03); }
+function noise(d, vol, hp, delay) { var a = ac(); if (!a || muted) return; var tt = a.currentTime + (delay || 0), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0); for (var i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n); var s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp || 600; s.buffer = b; g.gain.value = vol || 0.3; s.connect(f); f.connect(g); g.connect(a.destination); s.start(tt); }
+var SFX = {
+  coin: function () { tone(1320, 0.08, "square", 0.07); tone(1760, 0.12, "square", 0.07, null, 0.05); },
+  hop: function () { tone(300, 0.22, "triangle", 0.2, 720); },
+  duck: function () { noise(0.15, 0.18, 1200); tone(500, 0.15, "sine", 0.12, 200); },
+  lane: function () { noise(0.07, 0.12, 2500); },
+  crash: function () { noise(0.6, 0.6, 200); tone(140, 0.5, "sawtooth", 0.25, 40); tone(90, 0.4, "square", 0.15, 50, 0.05); },
+  power: function () { [660, 880, 1100, 1320].forEach(function (f, i) { tone(f, 0.12, "triangle", 0.16, null, i * 0.06); }); },
+  bump: function () { tone(160, 0.15, "square", 0.2, 90); noise(0.12, 0.3, 800); },
+  horn: function () { tone(420, 0.28, "square", 0.08); tone(530, 0.28, "square", 0.06); },
+  belt: function () { tone(880, 0.1, "sine", 0.2); tone(440, 0.3, "sine", 0.2, null, 0.08); noise(0.3, 0.3, 500); },
+  go: function () { tone(880, 0.35, "square", 0.12); },
+  beep: function () { tone(440, 0.2, "square", 0.1); }
+};
+function sfx(k) { try { SFX[k](); } catch (e) {} }
+function engineOn() { var a = ac(); if (!a || engO) return; try { engO = a.createOscillator(); engG = a.createGain(); var f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420; engO.type = "sawtooth"; engO.frequency.value = 60; engG.gain.value = 0; engO.connect(f); f.connect(engG); engG.connect(a.destination); engO.start(); } catch (e) {} }
+function engineSet(on, spd) { if (!engG) return; engG.gain.value = on && !muted ? 0.035 : 0; if (engO) engO.frequency.value = 45 + spd * 2.2; }
+var music = $("music");
+function musicPlay() { if (!musicOn) return; try { music.volume = 0.3; var p = music.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+function musicStop() { try { music.pause(); } catch (e) {} }
+
+// ---------------- instructor
+var bubT = null, lastBub = 0;
+function say(txt, force) { var now = performance.now(); if (!force && now - lastBub < 2600) return; lastBub = now; $("bubT").textContent = txt; $("bub").classList.add("on"); clearTimeout(bubT); bubT = setTimeout(function () { $("bub").classList.remove("on"); }, 2200); }
+var LINES = {
+  start: ["Okay, hands at 9 and 3. Let's go!", "Mirrors? Seat belt? Let's roll!", "Nice and easy… just kidding, GO!"],
+  lane: ["Signal first!", "Check your blind spot!", "Smooth lane change!", "Use your blinker next time!", "Shoulder check!"],
+  hop: ["Is that even legal?!", "Wheee!", "That's not in the handbook!", "Big air!"],
+  duck: ["DUCK!", "Low clearance!", "Watch your head!"],
+  roof: ["That is NOT how buses work!", "Get off the bus!", "We're on a bus?!"],
+  speed: ["Watch your speed!", "Easy on the gas!", "This is a school zone!", "Speed limit, please!"],
+  coins: ["Nice tokens!", "Cha-ching!", "Keep collecting!"],
+  bump: ["I grabbed the wheel!", "Whoa, too close!", "Eyes on the road!"],
+  belt: ["Good thing you buckled up!", "Seat belt saved you!"]
+};
+
+// ---------------- spawning
+function addOb(type, lane, z, extra) {
+  var d = OB[type], o = { t: type, lane: lane, x: lane * LANE, z: z, len: d.len, w: d.w, yb: d.yb, yt: d.yt };
+  if (extra) for (var k in extra) o[k] = extra[k];
+  S.objs.push(o); return o;
+}
+function addCoin(lane, z, y, bus) { S.objs.push({ t: "coin", lane: lane, x: lane * LANE, z: z, y: y, bus: bus || null, len: 0.3 }); }
+function coinLine(lane, z, n, y, gap, bus) { for (var i = 0; i < n; i++) addCoin(lane, z + i * (gap || 2.4), y == null ? 0.75 : y, bus); }
+function coinArc(lane, zc) { for (var i = 0; i < 5; i++) { var f = i / 4; addCoin(lane, zc - 4 + i * 2, 0.75 + 1.1 * Math.sin(Math.PI * f)); } }
+function actionable() { var d = diff(); var L = ["cone", "cone", "barr"]; if (S.dist > 150) L.push("gate", "gate"); if (d > 0.5) L.push("barr", "gate"); return pick(L); }
+function diff() { return clamp((S.speed - 17) / 22, 0, 1); }
+function laneClear(l, z0, z1) { return !S.objs.some(function (o) { return o.lane === l && o.t !== "coin" && o.z + o.len > z0 && o.z < z1; }); }
+function spawnRow(z) {
+  var free = [0, 1, 2].filter(function (i) { return S.busy[i] < z - 3; });
+  if (!free.length) return;
+  var d = diff(), r = Math.random(), lanes = free.map(function (i) { return i - 1; });
+  // power-up now and then
+  if (Math.random() < 0.06 && S.dist > 200) { var pl = pick(lanes); S.objs.push({ t: "pw", k: pick(["mag", "belt", "star"]), lane: pl, x: pl * LANE, z: z + 8, y: 1.0, len: 0.5 }); }
+  if (free.length === 3 && r < 0.16 + d * 0.06 && S.dist > 120) { // school buses
+    var L = lanes.slice().sort(function () { return Math.random() - 0.5; }), rl = L[0], n = Math.random() < 0.4 + d * 0.3 ? 2 : 1, len = OB.bus.len;
+    addOb("ramp", rl, z, { h: OB.bus.yt });
+    for (var b = 0; b < n; b++) { var bo = addOb("bus", rl, z + OB.ramp.len + b * (len + 0.6), { ramp: b === 0 }); coinLine(rl, bo.z + 1.5, 4, 3.3, 2.2, bo); }
+    S.busy[rl + 1] = z + OB.ramp.len + n * (len + 0.6);
+    if (Math.random() < 0.55 + d * 0.3) { // a plain bus beside it
+      var pl2 = L[1], m = 1 + (Math.random() < 0.4 ? 1 : 0), z2 = z + rnd(-2, 8);
+      for (var c = 0; c < m; c++) addOb("bus", pl2, z2 + c * (len + 0.6), { ramp: false });
+      S.busy[pl2 + 1] = z2 + m * (len + 0.6);
+      coinLine(L[2], z, 6);
+    } else coinLine(L[1], z + 2, 6);
+    return;
+  }
+  if (r < 0.28 && S.dist > 300 && free.length >= 2) { // oncoming car
+    var ok = lanes.filter(function (l) { return laneClear(l, S.dist + 4, z + 6); });
+    if (ok.length && (free.length === 3 || ok.length < free.length)) { var ol = pick(ok); addOb("onc", ol, z, { v: rnd(9, 13), col: pick(CARCOL), honk: false }); S.busy[ol + 1] = z + 4;
+      var other = lanes.filter(function (l) { return l !== ol; }); if (Math.random() < 0.6) coinLine(pick(other), z - 6, 5); return; }
+  }
+  if (free.length === 3 && d > 0.25 && r < 0.42) { // a wall of hop/duck obstacles
+    lanes.forEach(function (l) { var ty = actionable(); addOb(ty, l, z); if (ty !== "gate" && Math.random() < 0.4) coinArc(l, z); });
+    return;
+  }
+  // one or two obstacles
+  var sh = lanes.slice().sort(function () { return Math.random() - 0.5; }), cnt = free.length === 3 && Math.random() < 0.35 + d * 0.4 ? 2 : 1, solidUsed = false;
+  for (var i = 0; i < cnt; i++) {
+    var l = sh[i], ty2;
+    if (free.length === 3 && !solidUsed && Math.random() < 0.45) { ty2 = "car"; solidUsed = true; } else ty2 = actionable();
+    var o = addOb(ty2, l, z, ty2 === "car" ? { col: pick(CARCOL) } : null);
+    if ((ty2 === "cone" || ty2 === "barr") && Math.random() < 0.45) coinArc(l, z);
+    if (ty2 === "car" && Math.random() < 0.3) coinLine(l, z - 8, 3);
+  }
+  if (sh.length > cnt && Math.random() < 0.6) coinLine(sh[cnt], z - 4, 6);
+}
+var HOUSE = ["#f4d8a8", "#cfe3f0", "#f3c4b5", "#dcebc6", "#e9d7f2", "#f7f0d0"], ROOF = ["#8a4b3a", "#4b5568", "#6b3a2e", "#3f5a43"];
+function spawnScenery(z) {
+  [-1, 1].forEach(function (side) {
+    var r = Math.random(), x = side * rnd(10, 12.5);
+    if (r < 0.42) S.scen.push({ t: "house", x: side * rnd(12.5, 14), z: z + rnd(0, 3), w: rnd(5, 7), h: rnd(3, 4.2), len: rnd(5, 7), c: pick(HOUSE), rc: pick(ROOF), side: side });
+    else if (r < 0.78) S.scen.push({ t: "tree", x: x, z: z + rnd(0, 4), h: rnd(3.5, 5.5), c: pick(["#3f9e4a", "#2f8a3f", "#55b04f"]) });
+    else if (r < 0.88) S.scen.push({ t: "lamp", x: side * 6.4, z: z, side: side });
+    else if (r < 0.96) S.scen.push({ t: "mail", x: side * 6.2, z: z, side: side, c: pick(["#2a78b8", "#333", "#c23"]) });
+    else S.scen.push({ t: "board", x: side * 10.5, z: z, side: side });
+  });
+}
+
+// ---------------- input
+var keys = {}, padPrev = {}, stickX = 0;
+function act(a) {
+  if (scene !== "play" || !S || S.crashT) return;
+  if (a === "L" || a === "R") {
+    var nl = clamp(S.lane + (a === "L" ? -1 : 1), -1, 1); if (nl === S.lane) { sfx("bump"); return; }
+    S.prevLane = S.lane; S.lane = nl; sfx("lane"); if (Math.random() < 0.12) say(pick(LINES.lane));
+  } else if (a === "U") {
+    if (S.py <= ground() + 0.05) { var T = Math.max(0.36, 15 / S.speed); S.g = 14 / (T * T); S.vy = 7 / T; S.duck = 0; sfx("hop"); if (Math.random() < 0.08) say(pick(LINES.hop)); }
+  } else if (a === "D") {
+    S.duck = 0.75; if (S.py > ground() + 0.05) S.vy = -Math.max(22, (S.g || G) * 0.6); sfx("duck");
+  }
+}
+document.addEventListener("keydown", function (e) {
+  if (keys[e.key]) return; keys[e.key] = 1;
+  var k = e.key;
+  if (k === "ArrowLeft" || k === "a") act("L"); else if (k === "ArrowRight" || k === "d") act("R");
+  else if (k === "ArrowUp" || k === "w" || k === " ") act("U"); else if (k === "ArrowDown" || k === "s") act("D");
+  else if (k === "Escape" || k === "p") { if (scene === "play") pause(); else if (scene === "pause") resume(); }
+  else if (k === "Enter") { if (scene === "menu" || scene === "over") startRun(); else if (scene === "pause") resume(); }
+  if (k.indexOf("Arrow") === 0 || k === " ") e.preventDefault();
+});
+document.addEventListener("keyup", function (e) { keys[e.key] = 0; });
+var tx = 0, ty = 0, tt0 = 0, swiped = false;
+cv.addEventListener("touchstart", function (e) { var p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; tt0 = Date.now(); swiped = false; ac(); }, { passive: true });
+cv.addEventListener("touchmove", function (e) {
+  if (swiped) return; var p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 28) { swiped = true; if (Math.abs(dx) > Math.abs(dy)) act(dx < 0 ? "L" : "R"); else act(dy < 0 ? "U" : "D"); }
+  e.preventDefault();
+}, { passive: false });
+cv.addEventListener("touchend", function (e) { if (!swiped && Date.now() - tt0 < 250) { var p = e.changedTouches[0]; if (scene === "play") act(p.clientY < H * 0.45 ? "U" : (p.clientX < W / 2 ? "L" : "R")); } }, { passive: true });
+// mouse drag for computers
+var md = null; cv.addEventListener("mousedown", function (e) { md = [e.clientX, e.clientY]; ac(); });
+window.addEventListener("mouseup", function (e) { if (!md) return; var dx = e.clientX - md[0], dy = e.clientY - md[1]; md = null; if (Math.max(Math.abs(dx), Math.abs(dy)) > 25) { if (Math.abs(dx) > Math.abs(dy)) act(dx < 0 ? "L" : "R"); else act(dy < 0 ? "U" : "D"); } });
+function pollPad() {
+  var pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) {}
+  var now = {}, ax = 0, ay = 0;
+  for (var i = 0; i < pads.length; i++) { var p = pads[i]; if (!p) continue; var b = p.buttons; var bp = function (k) { return !!(b[k] && (b[k].pressed || b[k].value > 0.5)); };
+    now.a = now.a || bp(0); now.b = now.b || bp(1) || bp(2); now.st = now.st || bp(9); now.up = now.up || bp(12); now.dn = now.dn || bp(13); now.l = now.l || bp(14) || bp(4); now.r = now.r || bp(15) || bp(5);
+    if (p.axes && p.axes.length > 1) { if (Math.abs(p.axes[0]) > Math.abs(ax)) ax = p.axes[0]; if (Math.abs(p.axes[1]) > Math.abs(ay)) ay = p.axes[1]; } }
+  now.l = now.l || ax < -0.55; now.r = now.r || ax > 0.55; now.up = now.up || ay < -0.6; now.dn = now.dn || ay > 0.6;
+  function edge(k) { return now[k] && !padPrev[k]; }
+  if (edge("l")) act("L"); if (edge("r")) act("R"); if (edge("a") || edge("up")) { if (scene === "menu" || scene === "over") startRun(); else if (scene === "pause") resume(); else act("U"); }
+  if (edge("b") || edge("dn")) act("D");
+  if (edge("st")) { if (scene === "play") pause(); else if (scene === "pause") resume(); else if (scene === "menu" || scene === "over") startRun(); }
+  padPrev = now;
+}
+
+// ---------------- physics helpers
+function overX(o) { return Math.abs(S.px - o.x) < (CARW + o.w) / 2 - 0.18; }
+function rel(o) { return o.z - S.dist; }
+function ground() {
+  var g = 0, mid = CARLEN * 0.95;
+  for (var i = 0; i < S.objs.length; i++) { var o = S.objs[i]; if (o.t !== "ramp" && o.t !== "bus") continue; var z = rel(o);
+    if (z > CARLEN || z + o.len < 0 || !overX(o)) continue;
+    if (o.t === "ramp") { var f = clamp((mid - z) / o.len, 0, 1); if (S.py >= f * o.h - 0.7) g = Math.max(g, f * o.h); }
+    else if (S.py >= o.yt - 0.45) g = Math.max(g, o.yt); }
+  return g;
+}
+
+// ---------------- game flow
+function show(id) { ["menu", "over", "pause", "garage", "board", "how"].forEach(function (k) { $(k).classList.toggle("on", k === id); }); }
+var cntT = 0;
+function startRun() {
+  ac(); engineOn(); musicPlay(); S = newRun(); scene = "count"; cntT = 3.2; show(null); $("hud").classList.add("on");
+  for (var z = 0; z < 160; z += 7) spawnScenery(z); S.sNext = 160;
+  document.body.id = ""; gameOn(true);
+  $("hint").textContent = "Swipe to steer · up to hop · down to duck"; $("hint").style.opacity = 1;
+}
+function gameOn(on) { var g = $("sGame"); if (!g) { g = document.createElement("div"); g.id = "sGame"; g.className = "scr"; g.style.display = "none"; document.body.appendChild(g); } g.classList.toggle("on", on); }
+function pause() { if (scene !== "play" && scene !== "count") return; scene = "pause"; show("pause"); engineSet(false, 0); musicStop(); }
+function resume() { show(null); scene = "count"; cntT = 2.2; musicPlay(); }
+function crash(why) {
+  if (S.pw.belt > 0) { S.pw.belt = 0; sfx("belt"); say(pick(LINES.belt), true); S.inv = 1.2; return false; }
+  S.crashT = 0.001; S.why = why; S.shake = 0.5; sfx("crash"); engineSet(false, 0); try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+  return true;
+}
+function gameOver() {
+  scene = "over"; gameOn(false); $("hud").classList.remove("on"); musicStop();
+  var sc = Math.floor(S.score), newBest = sc > save.best;
+  save.coins += S.coins; if (newBest) save.best = sc;
+  $("oWhy").textContent = S.why; $("oScore").textContent = sc.toLocaleString(); $("oCoins").textContent = "+" + S.coins;
+  $("oBest").textContent = newBest ? "New personal best!" : "Your best: " + save.best.toLocaleString();
+  show("over"); persist(); menuStats();
+}
+
+// ---------------- update
+function update(dt) {
+  pollPad();
+  t += dt;
+  if (!S) return;
+  if (scene === "count") {
+    var prev = Math.ceil(cntT); cntT -= dt; var c = Math.ceil(cntT);
+    var el = $("cnt"); el.classList.add("on");
+    if (c !== prev) { if (c > 0) { el.innerHTML = "<b>" + c + "</b>"; sfx("beep"); } else { el.innerHTML = "<b>GO!</b>"; sfx("go"); } }
+    if (cntT <= 0) { scene = "play"; setTimeout(function () { el.classList.remove("on"); }, 450); if (S.dist < 1) say(pick(LINES.start), true); }
+    return;
+  }
+  if (scene !== "play") return;
+  if (S.crashT) { S.crashT += dt; S.shake = Math.max(0, S.shake - dt); S.speed *= Math.pow(0.02, dt); S.dist += S.speed * dt; if (S.crashT > 1.1) gameOver(); return; }
+  S.time += dt;
+  // speed up over time
+  S.speed = Math.min(36, 17 + S.dist * 0.0042);
+  var lvl = Math.floor((S.speed - 17) / 5); if (lvl > S.lvl) { S.lvl = lvl; say(pick(LINES.speed)); }
+  var mv = S.speed * dt; S.dist += mv;
+  var mult = 1 + Math.floor(S.dist / 1500); var m2 = mult * (S.pw.star > 0 ? 2 : 1);
+  S.score += mv * 0.6 * m2;
+  if (S.time > 4) $("hint").style.opacity = 0;
+  // lane movement
+  var tx2 = S.lane * LANE; S.px += (tx2 - S.px) * Math.min(1, dt * 18);
+  // vertical
+  var g = ground();
+  if (S.py < g) { if (g - S.py < 1.2) { S.py = g; if (S.vy < 0) S.vy = 0; } }
+  else if (S.py > g || S.vy > 0) { S.vy -= (S.g || G) * dt * (S.duck > 0 && S.py > g ? 1.6 : 1); S.py += S.vy * dt; if (S.py <= g) { S.py = g; S.vy = 0; S.g = 0; } }
+  if (S.duck > 0) S.duck -= dt;
+  if (S.inv > 0) S.inv -= dt;
+  var onRoof = S.py > 2.3; if (onRoof && !S.roof && Math.random() < 0.5) say(pick(LINES.roof)); S.roof = onRoof;
+  for (var k in S.pw) if (S.pw[k] > 0 && k !== "belt") S.pw[k] -= dt;
+  if (S.stumble > 0) S.stumble -= dt;
+  // move oncoming traffic
+  var ph = S.duck > 0 ? 0.62 : 1.35;
+  for (var i = S.objs.length - 1; i >= 0; i--) {
+    var o = S.objs[i];
+    if (o.t === "onc") { o.z -= o.v * dt; if (!o.honk && rel(o) < 40 && rel(o) > 0) { o.honk = true; if (Math.abs(o.x - S.px) < 1.5) { sfx("horn"); } } }
+    var z = rel(o);
+    if (z + o.len < CAMZ - 2) { S.objs.splice(i, 1); continue; }
+    if (o.t === "coin" || o.t === "pw") {
+      if (S.pw.mag > 0 && o.t === "coin" && z < 34 && z > -1 && !o.mag) o.mag = 1;
+      if (o.mag) { o.x += (S.px - o.x) * Math.min(1, dt * 9); o.y += (S.py + 0.8 - o.y) * Math.min(1, dt * 9); o.z -= dt * 16; z = rel(o); }
+      if (Math.abs(o.x - S.px) < 1.25 && z < CARLEN + 0.4 && z > -0.6 && Math.abs(o.y - (S.py + 0.65)) < 1.25) {
+        S.objs.splice(i, 1);
+        if (o.t === "coin") { S.coins++; S.score += 5 * m2; sfx("coin"); if (S.coins % 50 === 0) say(pick(LINES.coins)); }
+        else { S.pw[o.k] = o.k === "belt" ? 1 : 12; sfx("power"); say(o.k === "mag" ? "Token magnet! Grab 'em!" : o.k === "belt" ? "Buckle up! One free crash." : "Gold star! Double points!", true); }
+      }
+      continue;
+    }
+    if (o.t === "ramp" || S.inv > 0) continue;
+    if (z > CARLEN || z + o.len < 0.2 || !overX(o)) continue;
+    var top = o.yt, bot = o.yb;
+    if (o.t === "bus" && S.py >= top - 0.45) continue; // riding on top
+    if (S.py < top - 0.12 && S.py + ph > bot + 0.12) {
+      var mid = Math.abs(S.px - S.lane * LANE) > 0.3 && z < CARLEN - 1.0 && o.t !== "onc";
+      if (mid && S.stumble <= 0) { // side swipe: bounce back
+        S.stumble = 4; S.lane = S.prevLane; sfx("bump"); say(pick(LINES.bump), true); S.shake = 0.25; break;
+      }
+      if (crash(mid ? "Your instructor had to take the wheel." : OB[o.t].why)) break; else { S.objs.splice(i, 1); }
+    }
+  }
+  // spawn
+  while (S.next < S.dist + 150) { spawnRow(S.next); S.next += clamp(30 - S.speed * 0.32, 15, 26) * rnd(0.9, 1.3); }
+  while (S.sNext < S.dist + 170) { spawnScenery(S.sNext); S.sNext += rnd(6, 9); }
+  for (var j = S.scen.length - 1; j >= 0; j--) if (S.scen[j].z - S.dist < CAMZ - 6) S.scen.splice(j, 1);
+  engineSet(true, S.speed);
+  hud(m2);
+}
+var lastHud = "";
+function hud(m) {
+  $("score").textContent = Math.floor(S.score).toLocaleString(); $("coins").textContent = S.coins; $("mul").textContent = "x" + m;
+  var h = ""; [["mag", "Magnet", 12], ["star", "Gold star", 12], ["belt", "Seat belt", 0]].forEach(function (p) { var v = S.pw[p[0]]; if (v > 0) h += "<div>" + p[1] + (p[2] ? '<i style="width:' + (v / p[2] * 100).toFixed(0) + '%"></i>' : "") + "</div>"; });
+  if (h !== lastHud) { $("pw").innerHTML = h; lastHud = h; }
+}
+
+// ---------------- drawing
+var camX = 0, camY = CAMH;
+function P(x, y, z) { var dz = z - CAMZ; if (dz < 0.3) dz = 0.3; var s = F / dz; return { x: W / 2 + (x - camX) * s, y: HOR + (camY - y) * s, s: s }; }
+function poly(pts, fill, stroke) { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } }
+function shade(hex, f) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; function c(v) { return Math.round(clamp(f < 0 ? v * (1 + f) : v + (255 - v) * f, 0, 255)); } return "rgb(" + c(r) + "," + c(g) + "," + c(b) + ")"; }
+// a box; returns the near face rectangle in screen space
+function box(x, w, yb, yt, z0, z1, col, opt) {
+  opt = opt || {}; if (z1 < CAMZ + 0.4) return null; if (z0 < CAMZ + 0.4) z0 = CAMZ + 0.4;
+  var l = x - w / 2, r = x + w / 2;
+  var a = P(l, yb, z0), b = P(r, yb, z0), c = P(r, yt, z0), d = P(l, yt, z0), a2 = P(l, yb, z1), b2 = P(r, yb, z1), c2 = P(r, yt, z1), d2 = P(l, yt, z1);
+  var side = opt.side || shade(col, -0.25), top = opt.top || shade(col, 0.12);
+  if (l > camX) poly([a, a2, d2, d], side); if (r < camX) poly([b, b2, c2, c], side);
+  if (camY > yt) poly([d, c, c2, d2], top);
+  poly([a, b, c, d], opt.front || col);
+  return { x: d.x, y: d.y, w: b.x - a.x, h: a.y - d.y, s: a.s, a: a, b: b, c: c, d: d, a2: a2, b2: b2, c2: c2, d2: d2, lv: l > camX, rv: r < camX };
+}
+function rr(x, y, w, h, r, fill) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fillStyle = fill; ctx.fill(); }
+function lerpP(p, q, f) { return { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }; }
+
+function drawSky() {
+  var g = ctx.createLinearGradient(0, 0, 0, HOR); g.addColorStop(0, "#4aa6ea"); g.addColorStop(1, "#bfe6fb"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, HOR + 2);
+  // sun and clouds
+  ctx.fillStyle = "rgba(255,244,190,.9)"; ctx.beginPath(); ctx.arc(W * 0.82 - camX * 2, HOR * 0.28, Math.max(18, W * 0.05), 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  for (var i = 0; i < 4; i++) { var cx = ((i * 0.31 + t * 0.006 * (i + 1)) % 1.3 - 0.15) * W, cy = HOR * (0.18 + i * 0.12), s = 18 + i * 4; ctx.beginPath(); ctx.arc(cx, cy, s, 0, 7); ctx.arc(cx + s, cy - s * 0.4, s * 1.1, 0, 7); ctx.arc(cx + s * 2, cy, s * 0.9, 0, 7); ctx.fill(); }
+  // Wasatch-style mountains
+  var off = -camX * 3;
+  function ridge(col, base, amp, seed, snow) {
+    ctx.beginPath(); ctx.moveTo(0, HOR + 1);
+    var pts = [];
+    for (var x = -40; x <= W + 40; x += 20) { var v = Math.sin((x + off * seed + seed * 97) * 0.009) * 0.5 + Math.sin((x + off * seed) * 0.023 + seed) * 0.3 + Math.sin((x + off) * 0.051 + seed * 3) * 0.12; var y = HOR - base - amp * (v + 0.6); pts.push([x, y]); ctx.lineTo(x, y); }
+    ctx.lineTo(W + 40, HOR + 1); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    if (snow) { ctx.fillStyle = "rgba(255,255,255,.85)"; pts.forEach(function (p) { if (p[1] < HOR - base - amp * 1.05) { ctx.beginPath(); ctx.moveTo(p[0] - 9, p[1] + 9); ctx.lineTo(p[0], p[1] - 1); ctx.lineTo(p[0] + 9, p[1] + 9); ctx.fill(); } }); }
+  }
+  ridge("#8fa6c4", HOR * 0.12, HOR * 0.25, 1, true); ridge("#6f8fa8", HOR * 0.03, HOR * 0.14, 2.3, false);
+}
+function drawRoad() {
+  var seg = 4, z0 = S.dist - (S.dist % seg), far = 150;
+  ctx.fillStyle = "#6cbf4f"; ctx.fillRect(0, HOR, W, H - HOR);
+  for (var z = z0 + far; z >= z0 - seg * 3; z -= seg) {
+    var za = z - S.dist, zb = za + seg; if (zb < CAMZ + 0.4) continue; if (za < CAMZ + 0.4) za = CAMZ + 0.4;
+    var odd = Math.floor(z / seg) % 2 === 0;
+    function band(x0, x1, col) { poly([P(x0, 0, za), P(x1, 0, za), P(x1, 0, zb), P(x0, 0, zb)], col); }
+    band(-60, 60, odd ? "#6cbf4f" : "#63b447");
+    band(-7.6, 7.6, odd ? "#d9d4c8" : "#cfc9bc"); // sidewalk
+    band(-5.4, 5.4, "#c9c3b5"); // curb
+    band(-5.1, 5.1, odd ? "#4a4d57" : "#464953"); // asphalt
+    band(-4.75, -4.55, "#f3f1e8"); band(4.55, 4.75, "#f3f1e8");
+    if (odd) { band(-LANE / 2 - 0.09, -LANE / 2 + 0.09, "#f3f1e8"); band(LANE / 2 - 0.09, LANE / 2 + 0.09, "#f3f1e8"); }
+  }
+  // haze at the horizon
+  var g = ctx.createLinearGradient(0, HOR, 0, HOR + H * 0.08); g.addColorStop(0, "rgba(191,230,251,.85)"); g.addColorStop(1, "rgba(191,230,251,0)"); ctx.fillStyle = g; ctx.fillRect(0, HOR, W, H * 0.08);
+}
+function drawShadow(x, z, w, len, a) { var z0 = z - S.dist; poly([P(x - w / 2, 0.01, z0), P(x + w / 2, 0.01, z0), P(x + w / 2, 0.01, z0 + len), P(x - w / 2, 0.01, z0 + len)], "rgba(0,0,0," + (a || 0.22) + ")"); }
+
+function drawCar(x, y, z0, col, dk, mode, o) {
+  // mode: "me" (rear view, student sign), "rear" (parked), "front" (oncoming)
+  var h = (o && o.squash) || 1, bodyT = y + 0.72 * h, cabT = y + 1.3 * h;
+  var z1 = z0 + CARLEN;
+  var body = box(x, CARW, y + 0.16, bodyT, z0, z1, col, { side: dk, top: shade(col, 0.1) });
+  if (!body) return;
+  var cab = box(x, CARW * 0.8, bodyT, cabT, z0 + 0.8, z0 + 2.5, mode === "front" ? "#8fc7ea" : shade(col, -0.05), { top: shade(col, 0.15), side: "#7fb3d6" });
+  var s = body.s;
+  // wheels
+  ctx.fillStyle = "#16171c";
+  var wy = P(x, y + 0.36, z0).y, ww = 0.34 * s, wh = 0.46 * s;
+  rr(body.a.x - ww * 0.15, wy - wh * 0.2, ww, wh, ww * 0.25, "#16171c"); rr(body.b.x - ww * 0.85, wy - wh * 0.2, ww, wh, ww * 0.25, "#16171c");
+  // face details
+  var fx = body.x, fy = body.y, fw = body.w, fh = body.h;
+  if (mode === "front") {
+    rr(fx + fw * 0.06, fy + fh * 0.25, fw * 0.24, fh * 0.26, fh * 0.1, "#fff8c8"); rr(fx + fw * 0.7, fy + fh * 0.25, fw * 0.24, fh * 0.26, fh * 0.1, "#fff8c8");
+    ctx.fillStyle = "rgba(255,250,200,.35)"; ctx.beginPath(); ctx.arc(fx + fw * 0.18, fy + fh * 0.38, fh * 0.55, 0, 7); ctx.arc(fx + fw * 0.82, fy + fh * 0.38, fh * 0.55, 0, 7); ctx.fill();
+    rr(fx + fw * 0.34, fy + fh * 0.55, fw * 0.32, fh * 0.22, 2, "#2a2c33");
+    if (cab) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(cab.x + cab.w * 0.1, cab.y + cab.h * 0.15, cab.w * 0.2, cab.h * 0.6); }
+  } else {
+    rr(fx + fw * 0.04, fy + fh * 0.22, fw * 0.2, fh * 0.26, fh * 0.08, "#e0261b"); rr(fx + fw * 0.76, fy + fh * 0.22, fw * 0.2, fh * 0.26, fh * 0.08, "#e0261b");
+    if (mode === "me" && S && S.crashT === 0 && S.speed > 0) { ctx.fillStyle = "rgba(255,60,40,.25)"; }
+    rr(fx + fw * 0.36, fy + fh * 0.5, fw * 0.28, fh * 0.3, 2, "#f4f2e8");
+    ctx.fillStyle = "#1b1d26"; ctx.font = "800 " + Math.max(6, fh * 0.22) + "px Nunito,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(mode === "me" ? "DDA" : "", fx + fw / 2, fy + fh * 0.66);
+    if (cab) { rr(cab.x + cab.w * 0.08, cab.y + cab.h * 0.14, cab.w * 0.84, cab.h * 0.72, cab.h * 0.12, "#7fb6dc"); ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(cab.x + cab.w * 0.14, cab.y + cab.h * 0.2, cab.w * 0.12, cab.h * 0.55); }
+  }
+  if (mode === "me" && cab) { // STUDENT DRIVER roof sign
+    var sg = box(x, CARW * 0.66, cabT + 0.02, cabT + 0.34 * h, z0 + 1.5, z0 + 1.62, "#ffd23a", { top: "#ffe27a", side: "#d9a900" });
+    if (sg && sg.h > 4) { ctx.fillStyle = "#1b1d26"; ctx.font = "800 " + Math.max(5, sg.h * 0.42) + "px Nunito,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("STUDENT DRIVER", sg.x + sg.w / 2, sg.y + sg.h * 0.55, sg.w * 0.92); }
+  }
+}
+function drawCone(o, z) {
+  [-0.42, 0.42].forEach(function (dx) {
+    var b = P(o.x + dx, 0, z + 0.3), tp = P(o.x + dx, 0.75, z + 0.3), s = b.s;
+    rr(b.x - 0.32 * s, b.y - 0.08 * s, 0.64 * s, 0.1 * s, 2, "#d9570f");
+    ctx.beginPath(); ctx.moveTo(b.x - 0.24 * s, b.y - 0.06 * s); ctx.lineTo(tp.x - 0.05 * s, tp.y); ctx.lineTo(tp.x + 0.05 * s, tp.y); ctx.lineTo(b.x + 0.24 * s, b.y - 0.06 * s); ctx.closePath(); ctx.fillStyle = "#ff7a1a"; ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); var y1 = b.y + (tp.y - b.y) * 0.42, y2 = b.y + (tp.y - b.y) * 0.6; ctx.moveTo(b.x - 0.16 * s, y1); ctx.lineTo(b.x + 0.16 * s, y1); ctx.lineTo(b.x + 0.12 * s, y2); ctx.lineTo(b.x - 0.12 * s, y2); ctx.fill();
+  });
+}
+function stripes(x, y, w, h, c1, c2, n) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = c1; ctx.fillRect(x, y, w, h); ctx.fillStyle = c2; var step = w / n; for (var i = -2; i < n + 2; i++) { ctx.beginPath(); ctx.moveTo(x + i * step, y + h); ctx.lineTo(x + i * step + step / 2, y + h); ctx.lineTo(x + i * step + step / 2 + h, y); ctx.lineTo(x + i * step + h, y); ctx.fill(); } ctx.restore(); }
+function drawBarr(o, z) {
+  var s = P(o.x, 0, z).s;
+  [-0.75, 0.75].forEach(function (dx) { var a = P(o.x + dx, 0, z + 0.2), b = P(o.x + dx, 0.95, z + 0.2); ctx.strokeStyle = "#444"; ctx.lineWidth = Math.max(1, 0.08 * s); ctx.beginPath(); ctx.moveTo(a.x - 0.15 * s, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(a.x + 0.15 * s, a.y); ctx.stroke(); });
+  var tl = P(o.x - 0.95, 1.0, z), br = P(o.x + 0.95, 0.55, z);
+  stripes(tl.x, tl.y, br.x - tl.x, br.y - tl.y, "#fff", "#ff6a00", 6);
+  ctx.strokeStyle = "#333"; ctx.lineWidth = 1; ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+  var lt = P(o.x - 0.8, 1.12, z), on = Math.sin(t * 9) > 0; ctx.fillStyle = on ? "#ffd23a" : "#a07a10"; ctx.beginPath(); ctx.arc(lt.x, lt.y, 0.1 * s, 0, 7); ctx.fill();
+  var rt = P(o.x + 0.8, 1.12, z); ctx.fillStyle = !on ? "#ffd23a" : "#a07a10"; ctx.beginPath(); ctx.arc(rt.x, rt.y, 0.1 * s, 0, 7); ctx.fill();
+}
+function drawGate(o, z) {
+  var s = P(o.x, 0, z).s;
+  [-1.08, 1.08].forEach(function (dx, i) { var a = P(o.x + dx, 0, z), b = P(o.x + dx, 1.7, z); rr(a.x - 0.07 * s, b.y, 0.14 * s, a.y - b.y, 2, "#e9e9ee");
+    var on = (Math.sin(t * 8) > 0) === (i === 0); ctx.fillStyle = on ? "#ff2a1a" : "#5a1410"; ctx.beginPath(); ctx.arc(b.x, b.y + 0.12 * s, 0.11 * s, 0, 7); ctx.fill();
+    if (on) { ctx.fillStyle = "rgba(255,60,40,.3)"; ctx.beginPath(); ctx.arc(b.x, b.y + 0.12 * s, 0.3 * s, 0, 7); ctx.fill(); } });
+  var tl = P(o.x - 1.05, 1.25, z), br = P(o.x + 1.05, 0.95, z);
+  ctx.save(); ctx.beginPath(); ctx.rect(tl.x, tl.y, br.x - tl.x, br.y - tl.y); ctx.clip(); ctx.fillStyle = "#fff"; ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+  ctx.fillStyle = "#e2261b"; var n = 7, sw = (br.x - tl.x) / n; for (var i = 0; i < n; i += 2) ctx.fillRect(tl.x + i * sw, tl.y, sw, br.y - tl.y); ctx.restore();
+  // crossbuck
+  var cb = P(o.x - 1.08, 2.1, z), cs = 0.5 * s; ctx.save(); ctx.translate(cb.x, cb.y); [0.6, -0.6].forEach(function (r) { ctx.save(); ctx.rotate(r); rr(-cs, -0.08 * s, cs * 2, 0.16 * s, 1, "#fff"); ctx.restore(); }); ctx.restore();
+}
+function drawBus(o, z) {
+  var bx = box(o.x, o.w, 0.25, o.yt, z, z + o.len, "#f6c21c", { top: "#ffd84a", side: "#e0a80c" });
+  if (!bx) return;
+  if (camY > o.yt) { var hz0 = Math.max(z + 2, CAMZ + 0.5); if (z + 4 > CAMZ + 0.5) poly([P(o.x - 0.5, o.yt + 0.01, hz0), P(o.x + 0.5, o.yt + 0.01, hz0), P(o.x + 0.5, o.yt + 0.01, z + 4), P(o.x - 0.5, o.yt + 0.01, z + 4)], "#e8b30f"); if (z + 8 > CAMZ + 0.5) poly([P(o.x - 0.5, o.yt + 0.01, Math.max(z + 6.5, CAMZ + 0.5)), P(o.x + 0.5, o.yt + 0.01, Math.max(z + 6.5, CAMZ + 0.5)), P(o.x + 0.5, o.yt + 0.01, z + 8), P(o.x - 0.5, o.yt + 0.01, z + 8)], "#e8b30f"); [-1, 1].forEach(function (sd) { var e0 = Math.max(z, CAMZ + 0.5); poly([P(o.x + sd * 0.92, o.yt + 0.01, e0), P(o.x + sd * 1.0, o.yt + 0.01, e0), P(o.x + sd * 1.0, o.yt + 0.01, z + o.len), P(o.x + sd * 0.92, o.yt + 0.01, z + o.len)], "#1b1d26"); }); }
+  // wheels
+  var w1 = P(o.x - o.w / 2 + 0.25, 0.45, z), w2 = P(o.x + o.w / 2 - 0.25, 0.45, z); rr(w1.x - 0.2 * w1.s, w1.y - 0.25 * w1.s, 0.4 * w1.s, 0.5 * w1.s, 3, "#16171c"); rr(w2.x - 0.2 * w2.s, w2.y - 0.25 * w2.s, 0.4 * w2.s, 0.5 * w2.s, 3, "#16171c");
+  // side windows and stripe
+  [["lv", "a", "a2", "d", "d2"], ["rv", "b", "b2", "c", "c2"]].forEach(function (k) {
+    if (!bx[k[0]]) return; var A = bx[k[1]], A2 = bx[k[2]], D = bx[k[3]], D2 = bx[k[4]];
+    function at(fz, fy) { var bot = lerpP(A, A2, fz), top = lerpP(D, D2, fz); return lerpP(bot, top, fy); }
+    poly([at(0, 0.42), at(1, 0.42), at(1, 0.46), at(0, 0.46)], "#1b1d26");
+    for (var i = 0; i < 6; i++) { var f0 = 0.08 + i * 0.145, f1 = f0 + 0.1; poly([at(f0, 0.6), at(f1, 0.6), at(f1, 0.86), at(f0, 0.86)], "#2a3b4c"); }
+  });
+  // rear face
+  var fx = bx.x, fy = bx.y, fw = bx.w, fh = bx.h;
+  rr(fx + fw * 0.12, fy + fh * 0.12, fw * 0.76, fh * 0.32, 3, "#2a3b4c");
+  ctx.fillStyle = "#1b1d26"; ctx.fillRect(fx, fy + fh * 0.5, fw, fh * 0.04);
+  ctx.font = "800 " + Math.max(5, fh * 0.1) + "px Nunito,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("SCHOOL BUS", fx + fw / 2, fy + fh * 0.62, fw * 0.9);
+  var on = Math.sin(t * 7) > 0; rr(fx + fw * 0.06, fy + fh * 0.03, fw * 0.12, fh * 0.06, 2, on ? "#ff3020" : "#7a1a12"); rr(fx + fw * 0.82, fy + fh * 0.03, fw * 0.12, fh * 0.06, 2, !on ? "#ff3020" : "#7a1a12");
+  rr(fx + fw * 0.08, fy + fh * 0.72, fw * 0.14, fh * 0.1, 2, "#e0261b"); rr(fx + fw * 0.78, fy + fh * 0.72, fw * 0.14, fh * 0.1, 2, "#e0261b");
+  rr(fx, fy + fh * 0.88, fw, fh * 0.1, 2, "#2a2c33");
+}
+function drawRamp(o, z) {
+  var l = o.x - o.w / 2, r = o.x + o.w / 2, z1 = z + o.len; if (z1 < CAMZ + 0.4) return; var z0 = Math.max(z, CAMZ + 0.4), f0 = (z0 - z) / o.len;
+  var a = P(l, f0 * o.h, z0), b = P(r, f0 * o.h, z0), c = P(r, o.h, z1), d = P(l, o.h, z1);
+  if (l > camX) poly([P(l, 0, z0), P(l, 0, z1), d, a], "#7a7f8c"); if (r < camX) poly([P(r, 0, z0), P(r, 0, z1), c, b], "#7a7f8c");
+  poly([a, b, c, d], "#a7adb8");
+  for (var i = 1; i < 5; i++) { var f = i / 5; if (f < f0) continue; var zz = z + f * o.len, p = P(o.x, f * o.h, zz), q = P(o.x - 0.6, f * o.h, zz - 0.4), q2 = P(o.x + 0.6, f * o.h, zz - 0.4); ctx.strokeStyle = "#ffd23a"; ctx.lineWidth = Math.max(1.5, 0.12 * p.s); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.lineTo(q2.x, q2.y); ctx.stroke(); }
+}
+function drawCoin(o, z) {
+  var p = P(o.x, o.y, z), s = p.s, r = 0.33 * s, sx = Math.abs(Math.cos(t * 4 + o.z * 0.3));
+  ctx.save(); ctx.translate(p.x, p.y); ctx.scale(Math.max(0.15, sx), 1);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = "#c98a00"; ctx.fill(); ctx.beginPath(); ctx.arc(0, -r * 0.06, r * 0.86, 0, 7); ctx.fillStyle = "#ffc61a"; ctx.fill();
+  if (r > 7) { ctx.fillStyle = "#a66f00"; ctx.font = "800 " + (r * 0.75) + "px 'Baloo 2',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("D", 0, 0); }
+  ctx.restore();
+}
+function drawPw(o, z) {
+  var p = P(o.x, o.y + Math.sin(t * 3) * 0.15, z), s = p.s, r = 0.5 * s;
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.35, 0, 7); ctx.fill();
+  ctx.fillStyle = o.k === "mag" ? "#e2433b" : o.k === "belt" ? "#2a78b8" : "#f5b700"; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(2, r * 0.16); ctx.lineCap = "round";
+  if (o.k === "mag") { ctx.beginPath(); ctx.arc(p.x, p.y - r * 0.05, r * 0.4, Math.PI, 0, true); ctx.moveTo(p.x - r * 0.4, p.y - r * 0.05); ctx.lineTo(p.x - r * 0.4, p.y - r * 0.4); ctx.moveTo(p.x + r * 0.4, p.y - r * 0.05); ctx.lineTo(p.x + r * 0.4, p.y - r * 0.4); ctx.stroke(); }
+  else if (o.k === "belt") { ctx.beginPath(); ctx.moveTo(p.x - r * 0.45, p.y - r * 0.45); ctx.lineTo(p.x + r * 0.45, p.y + r * 0.45); ctx.stroke(); rr(p.x - r * 0.18, p.y - r * 0.12, r * 0.36, r * 0.24, 2, "#fff"); }
+  else { ctx.fillStyle = "#fff"; ctx.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.25 : r * 0.58; ctx.lineTo(p.x + Math.cos(a) * rad, p.y + Math.sin(a) * rad); } ctx.fill(); }
+}
+function drawScen(o, z) {
+  if (o.t === "house") {
+    var bx = box(o.x, o.w, 0, o.h, z, z + o.len, o.c, { side: shade(o.c, -0.2) }); if (!bx) return;
+    var apex = P(o.x, o.h + o.w * 0.38, z); poly([bx.d, bx.c, apex], o.rc);
+    if (bx.lv || bx.rv) { var e1 = bx.lv ? bx.d : bx.c, e2 = bx.lv ? bx.d2 : bx.c2, ap2 = P(o.x, o.h + o.w * 0.38, z + o.len); poly([e1, e2, ap2, apex], shade(o.rc, -0.15)); }
+    var fx = bx.x, fy = bx.y, fw = bx.w, fh = bx.h;
+    rr(fx + fw * 0.42, fy + fh * 0.45, fw * 0.16, fh * 0.55, 2, "#6b3a2e");
+    rr(fx + fw * 0.12, fy + fh * 0.3, fw * 0.18, fh * 0.25, 2, "#bfe2f7"); rr(fx + fw * 0.7, fy + fh * 0.3, fw * 0.18, fh * 0.25, 2, "#bfe2f7");
+  } else if (o.t === "tree") {
+    var b = P(o.x, 0, z), tp = P(o.x, o.h, z), s = b.s; rr(b.x - 0.18 * s, tp.y + (b.y - tp.y) * 0.4, 0.36 * s, (b.y - tp.y) * 0.6, 2, "#7a4b2a");
+    ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(tp.x, tp.y + 0.9 * s, 1.3 * s, 0, 7); ctx.arc(tp.x - 0.8 * s, tp.y + 1.7 * s, 1.0 * s, 0, 7); ctx.arc(tp.x + 0.8 * s, tp.y + 1.7 * s, 1.0 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.arc(tp.x - 0.4 * s, tp.y + 0.6 * s, 0.6 * s, 0, 7); ctx.fill();
+  } else if (o.t === "lamp") {
+    var b2 = P(o.x, 0, z), t2 = P(o.x, 4.6, z), s2 = b2.s; ctx.strokeStyle = "#555b66"; ctx.lineWidth = Math.max(1, 0.12 * s2); ctx.beginPath(); ctx.moveTo(b2.x, b2.y); ctx.lineTo(t2.x, t2.y); var arm = P(o.x - o.side * 1.2, 4.6, z); ctx.lineTo(arm.x, arm.y); ctx.stroke(); rr(arm.x - 0.3 * s2, arm.y, 0.6 * s2, 0.18 * s2, 2, "#f7f0c0");
+  } else if (o.t === "mail") {
+    var b3 = P(o.x, 0, z), s3 = b3.s; ctx.fillStyle = "#6b4a2a"; ctx.fillRect(b3.x - 0.05 * s3, b3.y - 1.0 * s3, 0.1 * s3, 1.0 * s3); rr(b3.x - 0.25 * s3, b3.y - 1.35 * s3, 0.5 * s3, 0.38 * s3, 0.15 * s3, o.c);
+  } else if (o.t === "board") {
+    var p1 = P(o.x - 2.4, 4.6, z), p2 = P(o.x + 2.4, 2.4, z), b4 = P(o.x, 0, z), s4 = b4.s;
+    ctx.fillStyle = "#6b4a2a"; ctx.fillRect(b4.x - 1.4 * s4, p2.y, 0.15 * s4, b4.y - p2.y); ctx.fillRect(b4.x + 1.25 * s4, p2.y, 0.15 * s4, b4.y - p2.y);
+    rr(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y, 3, "#1b1d26"); rr(p1.x + 0.1 * s4, p1.y + 0.1 * s4, p2.x - p1.x - 0.2 * s4, p2.y - p1.y - 0.2 * s4, 2, "#ffd23a");
+    if (s4 > 5) { ctx.fillStyle = "#1b1d26"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "800 " + (0.6 * s4) + "px 'Baloo 2',sans-serif"; ctx.fillText("DAYTON'S DRIVING ACADEMY", (p1.x + p2.x) / 2, p1.y + (p2.y - p1.y) * 0.38, (p2.x - p1.x) * 0.9); ctx.font = "800 " + (0.42 * s4) + "px Nunito,sans-serif"; ctx.fillText("Pass your road test!", (p1.x + p2.x) / 2, p1.y + (p2.y - p1.y) * 0.72, (p2.x - p1.x) * 0.9); }
+  }
+}
+function skinOf(id) { for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i]; return SKINS[0]; }
+function render() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!S) { S = newRun(); for (var z = 0; z < 160; z += 7) spawnScenery(z); S.demo = true; }
+  if (S.demo || scene === "menu") { S.dist += 6 / 60; S.sNext = Math.max(S.sNext, 160); while (S.sNext < S.dist + 170) { spawnScenery(S.sNext); S.sNext += rnd(6, 9); } }
+  camX += (S.px * 0.72 - camX) * 0.15; camY += (CAMH + S.py * 0.55 - camY) * 0.12;
+  ctx.save();
+  if (S.shake > 0) ctx.translate(rnd(-1, 1) * S.shake * 18, rnd(-1, 1) * S.shake * 18);
+  drawSky(); drawRoad();
+  var items = [];
+  S.scen.forEach(function (o) { var z = o.z - S.dist; if (z < 170 && z + (o.len || 1) > CAMZ + 0.5) items.push({ k: z, o: o, sc: 1 }); });
+  S.objs.forEach(function (o) { var z = o.z - S.dist; if (z > 155 || z + o.len < CAMZ + 0.4) return; var key = z; if (o.bus) key = Math.min(z, o.bus.z - S.dist) - 0.01; items.push({ k: key, o: o }); });
+  var pk = 0;
+  S.objs.forEach(function (o) { if ((o.t === "bus" || o.t === "ramp") && Math.abs(o.x - S.px) < 1.8 && rel(o) < CARLEN && rel(o) + o.len > -0.5 && S.py > 0.3) pk = Math.min(pk, rel(o) - 0.02); });
+  if (scene !== "menu" && !S.demo) items.push({ k: pk, me: 1 });
+  items.sort(function (a, b) { return b.k - a.k; });
+  items.forEach(function (it) {
+    if (it.me) { drawMe(); return; }
+    var o = it.o, z = o.z - S.dist;
+    if (it.sc) { drawScen(o, z); return; }
+    if (o.t === "coin") drawCoin(o, z); else if (o.t === "pw") drawPw(o, z);
+    else if (o.t === "cone") drawCone(o, z); else if (o.t === "barr") drawBarr(o, z); else if (o.t === "gate") drawGate(o, z);
+    else if (o.t === "ramp") drawRamp(o, z); else if (o.t === "bus") drawBus(o, z);
+    else if (o.t === "car") { drawShadow(o.x, o.z, o.w, o.len); drawCar(o.x, 0, z, o.col, shade(o.col, -0.3), "rear"); }
+    else if (o.t === "onc") { drawShadow(o.x, o.z, o.w, o.len); drawCar(o.x, 0, z, o.col, shade(o.col, -0.3), "front"); }
+  });
+  // speed lines
+  if (scene === "play" && S.speed > 28 && !S.crashT) { ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; for (var i = 0; i < 6; i++) { var a = (i * 1.7 + t * 3) % 1, x = (i % 2 ? 0.05 : 0.95) * W, y = HOR + (H - HOR) * a; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (i % 2 ? -1 : 1) * 10, y + 40); ctx.stroke(); } }
+  ctx.restore();
+  // magnet / star glow edges
+  if (S.pw && S.pw.star > 0 && scene === "play") { ctx.fillStyle = "rgba(255,210,58,.12)"; ctx.fillRect(0, 0, W, H); }
+}
+function drawMe() {
+  var sk = skinOf(save.skin);
+  // shadow on the ground below
+  var gy = 0; S.objs.forEach(function (o) { if ((o.t === "bus") && Math.abs(o.x - S.px) < 1.6 && rel(o) < CARLEN * 0.6 && rel(o) + o.len > CARLEN * 0.3 && S.py >= o.yt - 0.5) gy = o.yt; });
+  var z0 = 0, sh = clamp(1 - (S.py - gy) / 3, 0.3, 1);
+  poly([P(S.px - 0.9 * sh, gy + 0.01, z0), P(S.px + 0.9 * sh, gy + 0.01, z0), P(S.px + 0.9 * sh, gy + 0.01, z0 + CARLEN), P(S.px - 0.9 * sh, gy + 0.01, z0 + CARLEN)], "rgba(0,0,0,.28)");
+  var squash = S.duck > 0 ? 0.55 : 1, wob = S.crashT ? Math.sin(S.crashT * 30) * 0.2 : (S.stumble > 3.4 ? Math.sin(t * 40) * 0.12 : 0);
+  if (S.inv > 0 && Math.floor(t * 12) % 2) ctx.globalAlpha = 0.5;
+  drawCar(S.px + wob, S.py, z0, sk.c, sk.d, "me", { squash: squash });
+  ctx.globalAlpha = 1;
+  if (S.crashT) { var p = P(S.px, S.py + 1.6, z0); ctx.font = "800 " + (0.9 * p.s) + "px 'Baloo 2',sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1b1d26"; ctx.lineWidth = 4; ctx.strokeText("CRASH!", p.x, p.y - S.crashT * 30); ctx.fillText("CRASH!", p.x, p.y - S.crashT * 30); }
+}
+
+// ---------------- saving: your best, tokens and cars; a family top 10
+var db = null, me = { id: "", name: "" };
+function lsGet() { try { var v = JSON.parse(localStorage.getItem("pp_save") || "null"); if (v) return v; } catch (e) {} return null; }
+function lsSet() { try { localStorage.setItem("pp_save", JSON.stringify(save)); } catch (e) {} }
+function first(n) { n = String(n || "").trim().split(/\s+/)[0] || ""; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ""; }
+function connect() {
+  var l = lsGet(); if (l) save = Object.assign(save, l); menuStats();
+  var C = window.gnClaude; if (!C || !C.use) { $("who").textContent = "Playing offline – scores save on this phone."; return; }
+  Promise.all([C.use("db"), C.use("user")]).then(function (r) { db = r[0]; return r[1] ? r[1].me() : null; }).then(function (m) {
+    if (!m || !db) throw 0; me.id = m.id; me.name = first(m.name);
+    return db.doc("pp/" + me.id).get();
+  }).then(function (s) {
+    var d = s && s.exists ? s.data() : null;
+    if (d) { save.best = Math.max(save.best, +d.best || 0); save.coins = Math.max(+d.coins || 0, 0); save.skin = d.skin || save.skin; save.owned = d.owned && d.owned.length ? d.owned : save.owned; }
+    $("who").textContent = "Signed in as " + (me.name || "you") + " · your best goes on the family board"; menuStats(); lsSet();
+  }).catch(function () { $("who").textContent = "Playing offline – scores save on this phone."; });
+}
+function persist() {
+  lsSet(); if (!db || !me.id) return;
+  var nm = (window.gnNames && window.gnNames[me.id]) || me.name;
+  db.doc("pp/" + me.id).set({ u: me.id, n: first(nm), best: save.best, coins: save.coins, skin: save.skin, owned: save.owned, ts: Date.now() }).catch(function () {});
+}
+function menuStats() { $("mBest").textContent = (save.best || 0).toLocaleString(); $("mCoins").textContent = (save.coins || 0).toLocaleString(); }
+function showBoard() {
+  show("board"); var L = $("bList"); L.innerHTML = '<p class="note">Loading…</p>';
+  if (!db) { L.innerHTML = '<p class="note">The family board needs Anderson\'s Game Night online. Your best here: ' + save.best.toLocaleString() + "</p>"; return; }
+  db.collection("pp").orderBy("best", "desc").limit(10).get().then(function (qs) {
+    L.innerHTML = ""; var i = 0;
+    qs.forEach(function (d) { var x = d.data(); if (!x || !(+x.best > 0)) return; i++;
+      var row = document.createElement("div"); row.className = "it" + (x.u === me.id ? " me" : "");
+      var em = document.createElement("em"); em.textContent = i === 1 ? "🏆" : String(i);
+      var sp = document.createElement("span"); sp.textContent = first((window.gnNames && window.gnNames[x.u]) || x.n) || "Driver";
+      var b = document.createElement("b"); b.textContent = (+x.best).toLocaleString();
+      row.appendChild(em); row.appendChild(sp); row.appendChild(b); L.appendChild(row); });
+    if (!i) L.innerHTML = '<p class="note">No scores yet. Be the first!</p>';
+  }).catch(function () { L.innerHTML = '<p class="note">Couldn\'t load the board. Check your internet.</p>'; });
+}
+function carSvg(sk) { return '<svg viewBox="0 0 74 50" aria-hidden="true"><rect x="22" y="2" width="30" height="8" rx="2" fill="#ffd23a" stroke="#1b1d26" stroke-width="1"/><rect x="14" y="10" width="46" height="16" rx="5" fill="' + sk.d + '"/><rect x="18" y="12" width="38" height="12" rx="3" fill="#7fb6dc"/><rect x="6" y="24" width="62" height="18" rx="5" fill="' + sk.c + '"/><rect x="9" y="28" width="12" height="6" rx="2" fill="#e0261b"/><rect x="53" y="28" width="12" height="6" rx="2" fill="#e0261b"/><rect x="29" y="31" width="16" height="7" rx="1" fill="#f4f2e8"/><rect x="8" y="41" width="10" height="7" rx="2" fill="#16171c"/><rect x="56" y="41" width="10" height="7" rx="2" fill="#16171c"/></svg>'; }
+function showGarage() {
+  show("garage"); $("gCoins").textContent = save.coins.toLocaleString(); var G2 = $("skins"); G2.innerHTML = "";
+  SKINS.forEach(function (sk) {
+    var own = save.owned.indexOf(sk.id) >= 0, b = document.createElement("button"); b.className = "skin" + (save.skin === sk.id ? " on" : "");
+    b.innerHTML = carSvg(sk); var n = document.createElement("b"); n.textContent = sk.n; b.appendChild(n);
+    var s = document.createElement("small"); s.textContent = save.skin === sk.id ? "Driving it" : own ? "Tap to drive" : sk.cost.toLocaleString() + " tokens"; b.appendChild(s);
+    b.onclick = function () {
+      if (!own) { if (save.coins < sk.cost) { s.textContent = "Need " + (sk.cost - save.coins).toLocaleString() + " more"; sfx("bump"); return; } save.coins -= sk.cost; save.owned.push(sk.id); sfx("power"); }
+      else sfx("lane");
+      save.skin = sk.id; persist(); menuStats(); showGarage();
+    };
+    G2.appendChild(b);
+  });
+}
+
+// ---------------- buttons
+function on(id, fn) { $(id).addEventListener("click", function () { ac(); fn(); }); }
+on("playBtn", startRun); on("againBtn", startRun);
+on("garageBtn", showGarage); on("oGarage", showGarage); on("gBack", function () { show(scene === "over" ? "over" : "menu"); });
+on("boardBtn", showBoard); on("bBack", function () { show("menu"); });
+on("howBtn", function () { show("how"); }); on("hBack", function () { show("menu"); });
+on("oMenu", function () { scene = "menu"; S = null; show("menu"); });
+on("pauseBtn", pause); on("resumeBtn", resume);
+on("quitBtn", function () { scene = "menu"; S = null; gameOn(false); $("hud").classList.remove("on"); $("cnt").classList.remove("on"); show("menu"); });
+on("musicBtn", function () { musicOn = !musicOn; $("musicBtn").textContent = "Music: " + (musicOn ? "on" : "off"); if (!musicOn) musicStop(); });
+function exitHub() { musicStop(); engineSet(false, 0); try { window.parent.postMessage({ lsExit: 1 }, "*"); } catch (e) {} }
+on("exitBtn", exitHub); if (!EMBED) $("exitBtn").style.display = "none";
+window.addEventListener("message", function (e) {
+  if (e.source !== window.parent || !e.data || !Array.isArray(e.data.lsSafe)) return;
+  var v = e.data.lsSafe.map(function (x) { return clamp(+x || 0, 0, 120); }), r = document.documentElement.style;
+  r.setProperty("--st", v[0] + "px"); r.setProperty("--sr", v[1] + "px"); r.setProperty("--sb", v[2] + "px"); r.setProperty("--sl", v[3] + "px");
+});
+document.addEventListener("visibilitychange", function () { if (document.hidden) { if (scene === "play" || scene === "count") pause(); musicStop(); engineSet(false, 0); } });
+
+var last = performance.now();
+function loop(now) { var dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; try { update(dt); render(); } catch (e) { if (window.console) console.error(e); } requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+connect();
+window.__pp = { get S() { return S; }, act: act, get scene() { return scene; } };
+})();
+</script>
+</body>
+</html>

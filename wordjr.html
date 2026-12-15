@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function () {
+  // Inside Anderson's Game Night, this game sends its saves and live updates to the main app, which does them with its own Claude connection.
+  if (window.parent === window) { try { Object.defineProperty(window, "gnClaude", { get: function () { return window.claude; }, configurable: true }); } catch (e) {} return; }
+  var hadOwn = typeof window.claude;
+  var seq = 0, waits = {}, subCbs = {}, roomH = {}, inited = null;
+  function onMsg(m) {
+    if (!m || m.gnb !== 1) return;
+    if (m.re && waits[m.re]) { var w = waits[m.re]; delete waits[m.re]; if (m.err) w.rej(new Error(m.err)); else w.res(m.ok); return; }
+    if (m.sub && subCbs[m.sub]) { var s = subCbs[m.sub]; if (m.err) { if (s.err) s.err(new Error(m.err)); } else s.cb(s.kind === "doc" ? docSnap(m.snap) : qSnap(m.snap)); return; }
+    if (m.room) { (roomH[m.room + "|" + m.topic] || []).forEach(function (fn) { try { fn(m.data); } catch (er) {} }); return; }
+    if (m.names) { window.gnNames = m.names; try { window.dispatchEvent(new Event("gnnames")); } catch (er) {} }
+  }
+  // The main app does every save and load itself; only plain text passes between it and this game.
+  function hubOp() { try { var f = window.parent.gnHubOp; return typeof f === "function" ? f : null; } catch (e) { return null; } }
+  function call(op, a) {
+    var hub = hubOp();
+    if (hub) {
+      try { window.parent.gnFrameDeliver = function (j) { try { onMsg(JSON.parse(j)); } catch (e) {} }; } catch (e) {}
+      return new Promise(function (resolve, reject) {
+        var t = setTimeout(function () { reject(new Error("timeout")); }, 60000);
+        var p; try { p = hub(op, JSON.stringify(a || {})); } catch (e) { clearTimeout(t); reject(new Error(String(e && e.message || e))); return; }
+        Promise.resolve(p).then(function (j) { clearTimeout(t); try { resolve(j == null ? null : JSON.parse(j)); } catch (e) { resolve(null); } },
+          function (e) { clearTimeout(t); var msg = String(e && e.message || e); if (window.gnDg) window.gnDg(op + " error: " + msg); reject(new Error(msg)); });
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var id = "c" + (++seq) + Math.random().toString(36).slice(2, 6);
+      waits[id] = { res: resolve, rej: reject };
+      try { window.parent.postMessage({ gnb: 1, id: id, op: op, a: a || {} }, "*"); } catch (e) { delete waits[id]; reject(e); }
+      setTimeout(function () { if (waits[id]) { delete waits[id]; reject(new Error("timeout")); } }, 60000);
+    });
+  }
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent) return;
+    onMsg(e.data);
+  });
+  function docSnap(s) { s = s || {}; return { exists: !!s.exists, id: s.id, data: function () { return s.data; } }; }
+  function qSnap(s) {
+    var docs = ((s && s.docs) || []).map(function (d) { return { id: d.id, exists: true, data: function () { return d.data; } }; });
+    return { docs: docs, size: docs.length, empty: !docs.length, forEach: function (fn) { docs.forEach(fn); } };
+  }
+  function isDoc(path) { return path.split("/").filter(Boolean).length % 2 === 0; }
+  function ref(path, q) {
+    q = q || {};
+    var o = {
+      doc: function (id) { return ref(path + "/" + id); },
+      where: function (f, op, v) { return ref(path, { where: (q.where || []).concat([[f, op, v]]), orderBy: q.orderBy, limit: q.limit }); },
+      orderBy: function (f, dir) { return ref(path, { where: q.where, orderBy: [f, dir || "asc"], limit: q.limit }); },
+      limit: function (n) { return ref(path, { where: q.where, orderBy: q.orderBy, limit: n }); },
+      get: function () { return call("get", { ref: { path: path, where: q.where, orderBy: q.orderBy, limit: q.limit } }).then(function (s) { return isDoc(path) ? docSnap(s) : qSnap(s); }); },
+      set: function (data) { return call("set", { path: path, data: JSON.parse(JSON.stringify(data)) }); },
+      update: function (data) { return call("update", { path: path, data: JSON.parse(JSON.stringify(data)) }); },
+      delete: function () { return call("delete", { path: path }); },
+      onSnapshot: function (cb, err) {
+        var sid = "s" + (++seq) + Math.random().toString(36).slice(2, 6);
+        subCbs[sid] = { cb: cb, err: err, kind: isDoc(path) ? "doc" : "col" };
+        call("sub", { sid: sid, ref: { path: path, where: q.where, orderBy: q.orderBy, limit: q.limit } }).catch(function (e) { if (err) err(e); });
+        return function () { delete subCbs[sid]; call("unsub", { sid: sid }).catch(function () {}); };
+      }
+    };
+    o.id = path.split("/").pop();
+    return o;
+  }
+  var db = { doc: function (p) { return ref(p); }, collection: function (p) { return ref(p); } };
+  function roomObj(rid) {
+    return {
+      emit: function (topic, data) { call("emit", { rid: rid, topic: topic, data: JSON.parse(JSON.stringify(data)) }).catch(function () {}); },
+      on: function (topic, fn) { var k = rid + "|" + topic; (roomH[k] = roomH[k] || []).push(fn); call("on", { rid: rid, topic: topic }).catch(function () {}); },
+      leave: function () { Object.keys(roomH).forEach(function (k) { if (k.indexOf(rid + "|") === 0) delete roomH[k]; }); call("leave", { rid: rid }).catch(function () {}); },
+      join: function (name) { return call("join", { rid: name }).then(function (ok) { return ok ? roomObj(name) : null; }); }
+    };
+  }
+  function init() {
+    if (!inited) inited = call("init").then(function (st) { if (!st || !st.db || !st.me) inited = null; return st; }, function () { inited = null; return null; });
+    return inited;
+  }
+  var api = {
+    use: function (name) {
+      return init().then(function (st) {
+        if (!st) return null;
+        if (name === "db") return st.db ? db : null;
+        if (name === "user") return st.user ? {
+          me: function () { return call("me").then(function (m) { dg("me: " + (m && m.id ? "ok" : "empty")); return m; }); },
+          id: function () { return call("me").then(function (m) { return m && m.id; }); },
+          profiles: function (ids) { return call("profiles", { ids: ids }); },
+          isOwner: function () { return Promise.resolve(false); }, canEdit: function () { return Promise.resolve(false); }
+        } : null;
+        if (name === "room") return st.room ? roomObj("L") : null;
+        return null;
+      });
+    }
+  };
+  // Use the main app's own connection directly (same site), falling back to messages if that isn't possible.
+  var viaMsg = api.use;
+  function parentClaude() { try { var pc = window.parent.claude; if (pc && pc !== api && typeof pc.use === "function") return pc; } catch (e) {} return null; }
+  var T0 = Date.now(); window.gnDiag = [];
+  function dg(t) { window.gnDiag.push(((Date.now() - T0) / 1000).toFixed(1) + "s " + t); try { window.dispatchEvent(new Event("gndiag")); } catch (e) {} }
+  dg("parent access: " + (function () { try { var pc = window.parent.claude; return pc ? (typeof pc.use === "function" ? "yes" : "no use()") : "no claude on parent"; } catch (e) { return "blocked (" + (e && e.name) + ")"; } })());
+  window.gnDg = dg;
+  api.use = function (name) {
+    var how = hubOp() ? "main app" : "messages";
+    return viaMsg(name).then(function (v) { dg(name + " (" + how + "): " + (v ? "ok" : "none")); return v; }, function (e) { dg(name + " (" + how + ") error: " + (e && e.message)); throw e; });
+  };
+  window.gnClaude = api;
+  var defOk = true;
+  try { Object.defineProperty(window, "claude", { get: function () { return api; }, set: function () {}, configurable: false }); } catch (e) { defOk = false; try { window.claude = api; } catch (e2) {} }
+  dg("own copy before: " + hadOwn + " · takeover: " + (defOk ? "ok" : "blocked") + " · v10");
+  window.gnBridgeRecord = function () { call("record", { args: [].slice.call(arguments) }).catch(function () {}); };
+  call("names").then(function (n) { if (n) { window.gnNames = n; try { window.dispatchEvent(new Event("gnnames")); } catch (e) {} } }).catch(function () {});
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>WordJr</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{--ink:#1b1d26;--card:#fffaf0;--line:#ddd3c2;--mute:#6b6f7c;--ok:#2f9e6a;--red:#e2433b;--blue:#2a78b8;--sun:#ffc83a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,-apple-system,system-ui,sans-serif}
+body{min-height:100vh;overflow-x:hidden;background:radial-gradient(900px 600px at 50% -120px,var(--bg2),var(--bg));-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:10px 12px 30px}
+.scr{display:none}.scr.on{display:block}
+.logo{text-align:center;color:#fff;padding:12px 0 4px}
+.logo h1{font-size:clamp(44px,14vw,68px);text-shadow:0 5px 0 rgba(0,0,0,.3)}.logo h1 span{color:var(--accent)}
+.logo p{margin:4px 0 0;color:rgba(255,255,255,.85);font-weight:700}
+.logo svg{display:block;margin:0 auto 4px;max-width:100%}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.btn{display:block;width:100%;border:0;border-radius:14px;min-height:50px;padding:10px 14px;font:800 18px Nunito,sans-serif;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 4px 0 rgba(0,0,0,.25);margin-top:10px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.blue{background:var(--blue)}.btn.green{background:var(--ok)}.btn.purple{background:#6a4fc4}.btn.gray{background:#8a8f9c}.btn.yel{background:var(--sun);color:#1b1d26}
+.btn:disabled{opacity:.45}
+input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:700 18px Nunito,sans-serif;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{font-weight:800;font-size:14px;color:var(--mute);display:block;margin-top:6px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.big{font-size:18px;font-weight:700;margin:0 0 8px}.big b{font:800 26px "Baloo 2",sans-serif;letter-spacing:2px;color:var(--red)}
+.err{background:#ffe1e1;color:#8a1020;border-radius:10px;padding:8px 12px;font-weight:700;margin-top:10px;display:none}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;gap:8px;padding-top:4px}
+.top h2{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top h2 span{color:var(--accent)}
+.mini{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:8px 12px;font:800 14px Nunito,sans-serif;cursor:pointer;min-height:40px;flex:none}
+.seat{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-weight:800;gap:10px}
+.pdot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
+.games button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;margin-top:8px;font:800 16px Nunito,sans-serif;cursor:pointer;color:var(--ink);gap:8px;text-align:left}
+.games b{font-size:13px;color:var(--mute);flex:none}.games b.yt{color:var(--ok)}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cnt button{min-width:52px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 20px "Baloo 2",sans-serif;cursor:pointer}
+.cnt button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.rules h3{font-size:20px;margin:14px 0 4px}.rules h3:first-child{margin-top:0}.rules p,.rules li{font-size:15px}.rules ul{padding-left:20px;margin:4px 0}
+.gkplayers{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.gkp{flex:1 1 0;min-width:30%;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:6px 8px;border:3px solid transparent;transition:border-color .25s,transform .25s}
+.gkp.on{border-color:var(--sun);transform:translateY(-2px)}
+.gkp .n{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.gkp .s{font:800 20px/1 "Baloo 2",sans-serif}
+.gkstatus{background:var(--card);border-radius:14px;padding:9px 12px;font-weight:800;margin-top:8px;text-align:center;min-height:44px}
+.gkstatus.yours{background:var(--sun);color:#2b1f00;animation:pulse 1.6s ease-in-out infinite}
+.gkstatus.win{background:var(--ok);color:#fff}
+.gktimer{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:#1b1d26;color:#fff;font-variant-numeric:tabular-nums}
+.gktimer.low{background:#d23a2a;animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+#gkBoard{margin-top:10px}
+.ov{position:fixed;inset:0;background:rgba(10,12,30,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.ov.on{display:flex}
+.ov .box{background:var(--card);border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.ov h2{font-size:30px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#gkCover{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+:root{--bg:#1d4250;--bg2:#2d6a7c;--accent:#e8643a;--tile:#f7e7c4;--tileD:#d9bf8c}
+.logo .tiles{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.logo .tiles span{width:48px;height:52px;border-radius:9px;background:var(--tile);color:var(--ink);font:800 34px/52px "Baloo 2",sans-serif;box-shadow:0 5px 0 var(--tileD)}
+.logo .tiles span:nth-child(odd){transform:rotate(-4deg)}.logo .tiles span:nth-child(even){transform:rotate(3deg)}
+.logo .tiles span.jr{background:var(--accent);color:#fff;box-shadow:0 5px 0 #a8401f}
+.bwrap{background:#2c5a68;border-radius:12px;padding:4px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.board{display:grid;grid-template-columns:repeat(15,1fr);gap:1.5px}
+.cell{aspect-ratio:1;border:0;border-radius:3px;background:#e9e1cf;padding:0;font:800 clamp(7px,2.1vw,11px)/1 Nunito,sans-serif;color:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.cell.b2L{background:#9fd6ef}.cell.b3L{background:#3f9fd0;color:#fff}.cell.b2W{background:#f6b4a0}.cell.b3W{background:#e8643a;color:#fff}.cell.bST{background:#f6b4a0;font-size:clamp(11px,3.4vw,18px);color:#a8401f}
+.cell.tile{background:var(--tile);color:var(--ink);font:800 clamp(11px,3.6vw,19px)/1 "Baloo 2",sans-serif;box-shadow:inset 0 -2px 0 var(--tileD)}
+.cell.tile i{position:absolute;right:1px;bottom:0;font:800 clamp(5px,1.5vw,8px)/1 Nunito,sans-serif;font-style:normal}
+.cell.tile.blank{color:#a8401f}
+.cell.tile.last{background:#ffe48a}
+.cell.tile.pend{background:#fff;box-shadow:0 0 0 2px var(--accent) inset;animation:pop .2s ease-out}
+.winfo{background:var(--card);border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:800;text-align:center;min-height:40px}
+.winfo.bad{background:#ffe1e1;color:#8a1020}.winfo.good{background:#dff5e7;color:#14532a}
+.wsmall{color:rgba(255,255,255,.75);font-size:12px;font-weight:800;text-align:center;margin-top:4px}
+.rack{display:flex;gap:5px;justify-content:center;background:linear-gradient(#a06a3a,#6e4320);border-radius:12px;padding:10px 6px;margin-top:8px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.rt{flex:1;max-width:48px;aspect-ratio:1;border:0;border-radius:8px;background:var(--tile);box-shadow:0 4px 0 var(--tileD);font:800 clamp(20px,6vw,28px)/1 "Baloo 2",sans-serif;color:var(--ink);position:relative;cursor:pointer;padding:0;transition:transform .15s}
+.rt i{position:absolute;right:3px;bottom:2px;font:800 10px/1 Nunito,sans-serif;font-style:normal}
+.rt.sel{transform:translateY(-8px);box-shadow:0 0 0 3px var(--sun),0 6px 0 var(--tileD)}
+.rt.used{opacity:.25}
+.rt.swp{background:#ffd23a;transform:translateY(-6px)}
+.wbtns .btn{margin-top:8px}
+.wrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wrow .btn{font-size:14px;padding:6px 4px;min-height:44px}
+.letters{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.letters button{aspect-ratio:1;border:0;border-radius:8px;background:var(--tile);box-shadow:0 3px 0 var(--tileD);font:800 20px "Baloo 2",sans-serif;cursor:pointer}
+.wlog{margin-top:10px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;color:#fff;font-size:13px;font-weight:700}
+.wlog div{opacity:.75;padding:1px 0}.wlog div:first-child{opacity:1}
+</style>
+</head>
+<body>
+<script>
+/* Anderson's Game Night game kit: lobby, join codes, live sync, one-phone mode, computer player, sounds, scoreboard. */
+(function () {
+  "use strict";
+  var G = null, db = null, user = null, room = null, gameRoom = null, me = { id: "", name: "" };
+  var cur = null, mode = "", code = "", unsub = null, poll = null, chain = Promise.resolve(), recorded = {}, cpuT = null, coverFor = -2;
+  var localNames = [], cpuSeats = [];
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function first(n) { n = String(n || "").trim().split(/\s+/)[0] || ""; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ""; }
+  function nameOf(p) { if (!p) return "?"; var g = window.gnNames && p.uid && window.gnNames[p.uid]; return first(g || p.name) || "Player"; }
+  function show(id) { var s = document.querySelectorAll(".scr"); for (var i = 0; i < s.length; i++) s[i].classList.toggle("on", s[i].id === id); window.scrollTo(0, 0); }
+
+  // ---------- sounds
+  var AC = null;
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+  document.addEventListener("touchstart", ac, { passive: true }); document.addEventListener("pointerdown", ac);
+  function tone(f, d, type, vol, slide, delay) {
+    var a = ac(); if (!a) return; var t = a.currentTime + (delay || 0);
+    var o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(vol || 0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  function noise(d, vol, hp, delay) {
+    var a = ac(); if (!a) return; var t = a.currentTime + (delay || 0), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0);
+    for (var i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp || 800;
+    s.buffer = b; g.gain.value = vol || 0.3; s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
+  }
+  var SFX = {
+    tap: function () { tone(660, 0.06, "triangle", 0.18); },
+    drop: function () { tone(520, 0.18, "sine", 0.3, 180); },
+    clack: function () { noise(0.06, 0.4, 2000); tone(180, 0.08, "square", 0.08); },
+    card: function () { noise(0.09, 0.25, 3000); },
+    roll: function () { for (var i = 0; i < 7; i++) { noise(0.04, 0.35, 1500, i * 0.06); } },
+    hit: function () { tone(880, 0.1, "triangle", 0.3); tone(1320, 0.18, "triangle", 0.25, null, 0.08); },
+    splash: function () { noise(0.35, 0.45, 600); tone(300, 0.3, "sine", 0.15, 120); },
+    miss: function () { tone(300, 0.25, "sawtooth", 0.12, 140); },
+    good: function () { [523, 659, 784].forEach(function (f, i) { tone(f, 0.14, "triangle", 0.25, null, i * 0.08); }); },
+    win: function () { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, 0.2, "square", 0.14, null, i * 0.12); }); },
+    turn: function () { tone(740, 0.09, "sine", 0.2); tone(988, 0.12, "sine", 0.2, null, 0.1); }
+  };
+  function sfx(k) { try { if (SFX[k]) SFX[k](); } catch (e) {} }
+
+  // ---------- connection
+  function connect() {
+    if (!window.gnClaude || !window.gnClaude.use) return Promise.resolve(false);
+    return Promise.all([window.gnClaude.use("db"), window.gnClaude.use("user"), Promise.resolve(window.gnClaude.use("room")).catch(function () { return null; })]).then(function (r) {
+      db = r[0]; user = r[1]; room = r[2];
+      return user ? user.me() : null;
+    }).then(function (m) { if (m) { me.id = m.id; me.name = first(m.name); } return !!(db && me.id); }).catch(function () { return false; });
+  }
+
+  // ---------- turn and seat helpers
+  function seatOf(d) { if (!d) return -1; for (var i = 0; i < d.players.length; i++) if (d.players[i].uid === me.id) return i; return -1; }
+  function names() { return cur ? cur.players.map(nameOf) : []; }
+  function viewerSeat() {
+    if (!cur) return -1;
+    if (mode === "online") return seatOf(cur);
+    var t = cur.status === "play" ? G.turn(cur.st) : -1;
+    if (mode === "cpu") return 0;
+    return t;
+  }
+  function canAct() {
+    if (!cur || cur.status !== "play") return false;
+    var t = G.turn(cur.st);
+    if (mode === "online") return t === seatOf(cur);
+    if (cpuSeats.indexOf(t) >= 0) return false;
+    if (G.hidden && mode === "local" && coverFor !== t) return false;
+    return true;
+  }
+
+  // ---------- render
+  var lastV = -1, prevSt = null;
+  function render() {
+    if (!cur) return;
+    if (cur.status === "lobby") { renderLobby(); return; }
+    if (!$("sGame").classList.contains("on")) show("sGame");
+    var fresh = cur.v !== lastV;
+    var t = cur.status === "play" ? G.turn(cur.st) : -1;
+    // one-phone hidden-card games: cover the screen between turns
+    var cov = $("gkCover");
+    if (G.hidden && mode === "local" && cur.status === "play" && coverFor !== t) {
+      cov.classList.add("on"); $("gkCoverName").textContent = names()[t] || "";
+    } else cov.classList.remove("on");
+    var ctx = {
+      seat: (G.hidden && mode === "local" && coverFor !== t && cur.status === "play") ? -1 : viewerSeat(),
+      myTurn: canAct(), names: names(), act: act, fresh: fresh, prev: fresh ? prevSt : null,
+      mode: mode, sfx: sfx, over: cur.status === "over", turn: t, cpu: cpuSeats.slice()
+    };
+    // player bar
+    var pb = $("gkPlayers"); pb.innerHTML = "";
+    var score = G.scores ? G.scores(cur.st) : null;
+    cur.players.forEach(function (p, i) {
+      var d = el("div", "gkp p" + i + (i === t ? " on" : ""));
+      var n = el("span", "n", names()[i] + (mode === "online" && p.uid === me.id ? " (you)" : "") + (cpuSeats.indexOf(i) >= 0 ? " 🤖" : ""));
+      var dot = el("i", "pdot"); dot.style.background = (G.colors || [])[i] || "#888";
+      d.appendChild(dot); d.appendChild(n);
+      if (score) d.appendChild(el("b", "s", String(score[i])));
+      pb.appendChild(d);
+    });
+    // status line
+    var st = $("gkStatus"), res = cur.status === "over" ? G.result(cur.st) : null;
+    if (res) { st.textContent = res.msg || (res.w.map(function (i) { return names()[i]; }).join(" & ") + " wins!"); st.className = "gkstatus win"; }
+    else if (canAct()) { st.textContent = (G.prompt ? G.prompt(cur.st, t) : "Your turn!"); st.className = "gkstatus yours"; }
+    else { st.textContent = (G.waitText ? G.waitText(cur.st, t, names()[t]) : (names()[t] + "'s turn…")); st.className = "gkstatus"; }
+    G.render($("gkBoard"), cur.st, ctx);
+    turnTimer();
+    if (fresh && lastV >= 0 && cur.status === "play" && canAct() && mode === "online") sfx("turn");
+    if (fresh) { prevSt = clone(cur.st); lastV = cur.v; }
+    if (cur.status === "over") finish(res); else $("gkOver").classList.remove("on");
+    scheduleCpu();
+  }
+  function finish(res) {
+    var key = (code || "local") + "|" + cur.created;
+    if (!recorded[key]) {
+      recorded[key] = 1;
+      setTimeout(function () {
+        $("gkOverTitle").textContent = res && res.w.length === 1 ? names()[res.w[0]] + " wins! 🏆" : (res && res.msg) || "Game over";
+        $("gkOverMsg").textContent = res && res.detail ? res.detail : "";
+        $("gkAgain").style.display = (mode !== "online" || cur.host === me.id) ? "" : "none";
+        $("gkOver").classList.add("on"); sfx("win");
+      }, G.overDelay || 900);
+      try {
+        if (res && res.w && window.gnBridgeRecord && mode !== "cpu") window.gnBridgeRecord(G.key, key, cur.players.map(function (p) { return { uid: p.uid || "", name: nameOf(p) }; }), res.w, Date.now());
+      } catch (e) {}
+    }
+  }
+
+  // ---------- turn timer: every player gets a 1:30 clock (WordJr)
+  var TT = { secs: 90, key: "", start: 0, done: "" };
+  function timedSeat(t) { return G.key === "wordjr" && t >= 0; }
+  function turnTimer() {
+    var t = cur && cur.status === "play" ? G.turn(cur.st) : -1, st = $("gkStatus");
+    if (!timedSeat(t) || cpuSeats.indexOf(t) >= 0) { TT.key = ""; return; }
+    if (G.hidden && mode === "local" && coverFor !== t) { TT.key = ""; return; }
+    var k = (code || "local") + "|" + cur.created + "|" + cur.v + "|" + t;
+    if (TT.key !== k) { TT.key = k; TT.start = Date.now(); }
+    var left = Math.max(0, TT.secs - Math.floor((Date.now() - TT.start) / 1000));
+    var b = $("gkTimer"); if (!b || b.parentNode !== st) { b = el("span", "gktimer"); b.id = "gkTimer"; st.appendChild(b); }
+    b.textContent = "⏱ " + Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2); b.classList.toggle("low", left <= 15);
+    if (left === 10 && TT.beep !== k) { TT.beep = k; if (canAct()) sfx("turn"); }
+    // time's up: the player's own phone passes the turn; the other phones step in a few seconds later if it doesn't
+    var over = (Date.now() - TT.start) / 1000 - TT.secs;
+    if (over >= 0 && TT.done !== k && (canAct() || (mode === "online" && over >= 6))) {
+      TT.done = k; setMsg("⏱ Time's up, " + names()[t] + "! Turn passed.");
+      if (canAct()) act({ pass: 1 }); else doAct({ pass: 1 }, t);
+    }
+  }
+  setInterval(function () { if (cur && cur.status === "play" && $("sGame").classList.contains("on")) turnTimer(); }, 500);
+
+  // ---------- computer player
+  function scheduleCpu() {
+    if (mode === "online" || !cur || cur.status !== "play" || cpuT) return;
+    var t = G.turn(cur.st); if (cpuSeats.indexOf(t) < 0) return;
+    cpuT = setTimeout(function () {
+      cpuT = null; if (!cur || cur.status !== "play" || G.turn(cur.st) !== t) return;
+      var a = G.cpu(clone(cur.st), t); if (a) doAct(a, t);
+    }, G.cpuDelay || 900);
+  }
+
+  // ---------- actions
+  function act(a) {
+    if (!canAct()) { sfx("miss"); return false; }
+    return doAct(a, G.turn(cur.st));
+  }
+  function doAct(a, seat) {
+    var next = clone(cur); next.st = clone(cur.st);
+    if (G.apply(next.st, a, seat) === false) { sfx("miss"); return false; }
+    stamp(next);
+    if (mode !== "online") { cur = next; render(); return true; }
+    var base = cur.v;
+    cur = next; render();
+    chain = chain.then(function () { return save(next, base, a, seat); }).catch(function () {});
+    return true;
+  }
+  function stamp(d) {
+    d.v = (d.v || 0) + 1; d.ts = Date.now();
+    var r = G.result(d.st); if (r) d.status = "over";
+  }
+  function save(next, base, a, seat) {
+    var ref = db.doc(G.pre + "/" + code);
+    return ref.get().then(function (s) {
+      var remote = s.exists ? s.data() : null;
+      var out = next;
+      if (remote && remote.v !== base) {
+        if (remote.v >= next.v || remote.status !== "play" || G.turn(remote.st) !== seat) { onDoc(remote, true); return; }
+        out = clone(remote); if (G.apply(out.st, a, seat) === false) { onDoc(remote, true); return; } stamp(out);
+      }
+      return ref.set(out).then(function () { emit(out); onDoc(out, true); });
+    }).catch(function () { setMsg("Couldn't save that move. Check your internet."); });
+  }
+  function emit(d) { try { if (gameRoom) gameRoom.emit("st", d); } catch (e) {} }
+  function onDoc(d, force) {
+    if (!d || (d.code && d.code !== code)) return;
+    if (cur && (d.v < cur.v || (d.v === cur.v && !force))) return;
+    cur = d; render();
+  }
+  function setMsg(t) { var e = $("gkMsg"); e.textContent = t; e.style.display = t ? "block" : "none"; if (t) setTimeout(function () { if (e.textContent === t) e.style.display = "none"; }, 5000); }
+
+  // ---------- online lobby
+  function newCode() { var L = "ABCDEFGHJKLMNPQRSTUVWXYZ", c = ""; for (var i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+  function needOnline() {
+    if (db && me.id) return true;
+    homeErr("Connecting to online play… one moment.");
+    connect().then(function (ok) { if (ok) { homeErr(""); $("gkWho").textContent = "✓ Online play ready – signed in as " + (me.name || "you") + ". Tap again!"; myGames(); } else homeErr("Still can't reach online play. Check your internet and try again, or play on this phone."); });
+    return false;
+  }
+  function homeErr(t) { var e = $("gkHomeErr"); e.textContent = t; e.style.display = t ? "block" : "none"; }
+  function create() {
+    if (!needOnline()) return;
+    var c = newCode();
+    db.doc(G.pre + "/" + c).get().then(function (s) {
+      if (s.exists) return create();
+      var d = { code: c, host: me.id, players: [{ uid: me.id, name: me.name }], status: "lobby", st: null, v: 0, created: Date.now(), ts: Date.now() };
+      return db.doc(G.pre + "/" + c).set(d).then(function () { enter(c, d); });
+    }).catch(function () { homeErr("Couldn't start a game. Check your internet and try again."); });
+  }
+  function join(c) {
+    c = String(c || "").toUpperCase().replace(/[^A-Z]/g, "");
+    if (c.length !== 4) { $("gkJoinErr").textContent = "Type the 4-letter code."; $("gkJoinErr").style.display = "block"; return; }
+    if (!needOnline()) return;
+    var ref = db.doc(G.pre + "/" + c);
+    ref.get().then(function (s) {
+      if (!s.exists) throw new Error("No game with that code.");
+      var d = s.data();
+      if (seatOf(d) >= 0 || d.status !== "lobby") { enter(c, d); return; }
+      if (d.players.length >= G.max) throw new Error("That game is full.");
+      d.players.push({ uid: me.id, name: me.name }); d.v = (d.v || 0) + 1; d.ts = Date.now();
+      return ref.set(d).then(function () { enter(c, d); emit(d); });
+    }).catch(function (e) { $("gkJoinErr").textContent = e && e.message && e.message.length < 60 ? e.message : "Couldn't join. Check the code and your internet."; $("gkJoinErr").style.display = "block"; });
+  }
+  function enter(c, d) {
+    leaveOnline(); mode = "online"; code = c; cur = null; lastV = -1; prevSt = null; cpuSeats = [];
+    try { localStorage.setItem("gk_" + G.pre, c); } catch (e) {}
+    onDoc(d, true);
+    var ref = db.doc(G.pre + "/" + c);
+    try { unsub = ref.onSnapshot(function (s) { if (s.exists) onDoc(s.data()); }, function () {}); } catch (e) {}
+    poll = setInterval(function () { ref.get().then(function (s) { if (s.exists) onDoc(s.data()); }).catch(function () {}); }, 2000);
+    if (room && room.join) Promise.resolve(room.join(G.pre + "-" + c)).then(function (r) { gameRoom = r; if (r) r.on("st", function (x) { onDoc(x); }); }).catch(function () {});
+  }
+  function leaveOnline() {
+    if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    if (poll) { clearInterval(poll); poll = null; }
+    if (gameRoom) { try { gameRoom.leave(); } catch (e) {} gameRoom = null; }
+  }
+  function renderLobby() {
+    show("sLobby");
+    $("gkCode").textContent = code; $("gkCode2").textContent = code;
+    var L = $("gkSeats"); L.innerHTML = "";
+    cur.players.forEach(function (p, i) {
+      var r = el("div", "seat"); var dot = el("i", "pdot"); dot.style.background = (G.colors || [])[i] || "#888";
+      r.appendChild(dot); r.appendChild(el("span", "", nameOf(p) + (p.uid === me.id ? " (you)" : "") + (p.uid === cur.host ? " · host" : ""))); L.appendChild(r);
+    });
+    $("gkLobbyCount").textContent = "Players (" + cur.players.length + "/" + G.max + ")";
+    var host = cur.host === me.id, ok = cur.players.length >= G.min;
+    $("gkStart").style.display = host ? "" : "none"; $("gkStart").disabled = !ok;
+    $("gkLobbyNote").textContent = host ? (ok ? "Everyone in? Tap Start game." : "Waiting for someone to join with the code…") : "Waiting for " + nameOf(cur.players[0]) + " to start…";
+  }
+  function startOnline() {
+    if (!cur || cur.host !== me.id) return;
+    var d = clone(cur); d.st = G.setup(d.players.length, d.players.map(nameOf)); d.status = "play"; d.v++; d.ts = Date.now();
+    cur = d; render();
+    db.doc(G.pre + "/" + code).set(d).then(function () { emit(d); }).catch(function () { setMsg("Couldn't start. Check your internet."); });
+  }
+
+  // ---------- one phone and computer modes
+  function startLocal(nm, cpus) {
+    leaveOnline(); mode = cpus.length ? "cpu" : "local"; code = ""; cpuSeats = cpus; localNames = nm; coverFor = -2; lastV = -1; prevSt = null;
+    cur = { code: "", host: me.id, players: nm.map(function (n, i) { return { uid: i === 0 && cpus.length ? me.id : "", name: n }; }), status: "play", st: G.setup(nm.length, nm), v: 1, created: Date.now(), ts: Date.now() };
+    render();
+  }
+  function again() {
+    $("gkOver").classList.remove("on");
+    if (mode === "online") {
+      if (cur.host !== me.id) return;
+      var d = clone(cur); d.st = G.setup(d.players.length, d.players.map(nameOf)); d.status = "play"; d.v++; d.created = Date.now(); d.ts = Date.now();
+      cur = d; render(); db.doc(G.pre + "/" + code).set(d).then(function () { emit(d); }).catch(function () {});
+    } else {
+      var nm = localNames.slice(); if (mode === "local") { nm.push(nm.shift()); }
+      startLocal(nm, cpuSeats);
+    }
+  }
+  function quit() {
+    leaveOnline(); if (cpuT) { clearTimeout(cpuT); cpuT = null; }
+    cur = null; mode = ""; code = ""; $("gkOver").classList.remove("on"); $("gkCover").classList.remove("on");
+    show("sHome"); myGames();
+  }
+  function myGames() {
+    var box = $("gkMine"); box.innerHTML = ""; if (!db || !me.id) return;
+    db.collection(G.pre).orderBy("ts", "desc").limit(25).get().then(function (qs) {
+      box.innerHTML = "";
+      (qs.docs || []).forEach(function (s) {
+        var d = s.data(); if (!d || seatOf(d) < 0 || d.status === "over" || Date.now() - d.ts > 3 * 864e5) return;
+        var b = el("button", "");
+        var others = d.players.filter(function (p) { return p.uid !== me.id; }).map(nameOf).join(", ") || "waiting";
+        var mine = d.status === "play" && G.turn(d.st) === seatOf(d);
+        b.appendChild(el("span", "", "Game " + d.code + " · " + others));
+        b.appendChild(el("b", mine ? "yt" : "", d.status === "lobby" ? "Lobby" : mine ? "Your turn" : "Their turn"));
+        b.onclick = function () { enter(d.code, d); };
+        box.appendChild(b);
+      });
+      if (box.children.length) box.insertBefore(el("p", "note", "Your games:"), box.firstChild);
+    }).catch(function () {});
+  }
+
+  // ---------- page shell
+  function shell() {
+    var b = document.body;
+    b.insertAdjacentHTML("afterbegin",
+      '<div class="scr on" id="sHome"><div class="wrap">' +
+      '<div class="logo">' + (G.logo || "") + '<h1>' + G.titleHTML + '</h1><p>' + G.tagline + '</p></div>' +
+      '<div class="panel">' +
+      '<button class="btn" id="gkCreate">Start an online game</button>' +
+      '<button class="btn blue" id="gkJoinScr">Join a game</button>' +
+      (G.cpu ? '<button class="btn purple" id="gkCpu">Play the computer</button>' : '') +
+      '<button class="btn green" id="gkLocal">Play on this phone</button>' +
+      '<button class="btn gray" id="gkRules">How to play</button>' +
+      '<div class="err" id="gkHomeErr"></div><div class="games" id="gkMine"></div><p class="note" id="gkWho">Connecting…</p>' +
+      '</div></div></div>' +
+      '<div class="scr" id="sJoin"><div class="wrap"><div class="top"><h2>Join a <span>game</span></h2><button class="mini" data-go="sHome">Back</button></div>' +
+      '<div class="panel"><label for="gkCodeIn">Game code</label><input id="gkCodeIn" maxlength="4" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase">' +
+      '<button class="btn blue" id="gkJoin">Join</button><div class="err" id="gkJoinErr"></div></div></div></div>' +
+      '<div class="scr" id="sLobby"><div class="wrap"><div class="top"><h2>Game <span id="gkCode"></span></h2><button class="mini" id="gkLeaveLobby">Leave</button></div>' +
+      '<div class="panel"><p class="big">Tell your family the code: <b id="gkCode2"></b></p><h3 id="gkLobbyCount"></h3><div id="gkSeats"></div>' +
+      '<button class="btn green" id="gkStart">Start game</button><p class="note" id="gkLobbyNote"></p></div></div></div>' +
+      '<div class="scr" id="sSetup"><div class="wrap"><div class="top"><h2>Play on <span>this phone</span></h2><button class="mini" data-go="sHome">Back</button></div>' +
+      '<div class="panel"><label>How many players?</label><div class="cnt" id="gkCnt"></div><div id="gkNames"></div><button class="btn green" id="gkGo">Start</button></div></div></div>' +
+      '<div class="scr" id="sRules"><div class="wrap"><div class="top"><h2>How to <span>play</span></h2><button class="mini" data-go="sHome">Back</button></div><div class="panel rules">' + G.rules + '</div></div></div>' +
+      '<div class="scr" id="sGame"><div class="wrap"><div class="top"><h2 class="gt">' + G.titleHTML + '</h2><button class="mini" id="gkQuit">Leave</button></div>' +
+      '<div class="gkplayers" id="gkPlayers"></div><div class="gkstatus" id="gkStatus"></div><div class="err" id="gkMsg"></div><div id="gkBoard"></div></div></div>' +
+      '<div class="ov" id="gkCover"><div class="box"><h2>Pass the phone to <span id="gkCoverName"></span></h2><p class="note">No peeking, everyone else!</p><button class="btn green" id="gkReady">I\'m ready</button></div></div>' +
+      '<div class="ov" id="gkOver"><div class="box"><h2 id="gkOverTitle"></h2><p class="note" id="gkOverMsg"></p><button class="btn green" id="gkAgain">Play again</button><button class="btn gray" id="gkSee">See the board</button><button class="btn blue" id="gkHome">Back to menu</button></div></div>');
+    document.addEventListener("click", function (e) { var g = e.target.closest && e.target.closest("[data-go]"); if (g) show(g.getAttribute("data-go")); });
+    $("gkCreate").onclick = function () { sfx("tap"); create(); };
+    $("gkJoinScr").onclick = function () { sfx("tap"); $("gkJoinErr").style.display = "none"; show("sJoin"); setTimeout(function () { $("gkCodeIn").focus(); }, 50); };
+    $("gkJoin").onclick = function () { join($("gkCodeIn").value); };
+    $("gkCodeIn").addEventListener("keydown", function (e) { if (e.key === "Enter") join(this.value); });
+    $("gkRules").onclick = function () { show("sRules"); };
+    $("gkLeaveLobby").onclick = quit; $("gkQuit").onclick = quit; $("gkHome").onclick = quit;
+    $("gkStart").onclick = startOnline; $("gkAgain").onclick = again;
+    $("gkSee").onclick = function () { $("gkOver").classList.remove("on"); };
+    $("gkReady").onclick = function () { coverFor = G.turn(cur.st); sfx("tap"); render(); };
+    if (G.cpu) $("gkCpu").onclick = function () { sfx("tap"); var n = G.cpuPlayers || 2, nm = [me.name || "You"]; var bots = ["Robo", "Beep", "Bolt", "Chip", "Zap"]; for (var i = 1; i < n; i++) nm.push(n > 2 ? bots[i - 1] : "Computer"); var c = []; for (var j = 1; j < n; j++) c.push(j); startLocal(nm, c); };
+    var count = G.min;
+    function drawSetup() {
+      var c = $("gkCnt"); c.innerHTML = "";
+      for (var n = Math.max(2, G.min); n <= G.max; n++) (function (n) { var b = el("button", n === count ? "on" : "", String(n)); b.onclick = function () { count = n; drawSetup(); }; c.appendChild(b); })(n);
+      var N = $("gkNames"), old = [].map.call(N.querySelectorAll("input"), function (i) { return i.value; }); N.innerHTML = "";
+      for (var i = 0; i < count; i++) { var inp = el("input"); inp.placeholder = "Player " + (i + 1); inp.value = old[i] != null ? old[i] : (i === 0 ? me.name : ""); inp.maxLength = 14; inp.style.marginTop = "8px"; N.appendChild(inp); }
+    }
+    $("gkLocal").onclick = function () { sfx("tap"); drawSetup(); show("sSetup"); };
+    $("gkGo").onclick = function () { var nm = [].map.call($("gkNames").querySelectorAll("input"), function (i, k) { return first(i.value) || "Player " + (k + 1); }); startLocal(nm, []); };
+    window.addEventListener("gnnames", function () { if (cur) render(); });
+    var dgBox = el("p", "note"); dgBox.style.cssText = "font-size:11px;opacity:.75;white-space:pre-line;margin-top:6px"; $("gkWho").parentNode.appendChild(dgBox);
+    function dgShow() { dgBox.textContent = (window.gnDiag && window.gnDiag.length) ? "Connection details:\n" + window.gnDiag.slice(-12).join("\n") : ""; }
+    window.addEventListener("gndiag", dgShow); dgShow();
+  }
+
+  window.GK = {
+    run: function (game) {
+      G = game;
+      function go() {
+        shell();
+        connect().then(function (ok) {
+          $("gkWho").textContent = ok ? "✓ Online play ready – signed in as " + (me.name || "you") : "Online play isn't connected here. \"Play on this phone\" works anytime.";
+          if (ok) myGames();
+        });
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+    },
+    sfx: sfx, el: el, clone: clone
+  };
+})();
+
+</script>
+<script>
+(function () {
+"use strict";
+var N15 = 15, CENTER = 112;
+var TILES = { A: [9, 1], B: [2, 3], C: [2, 3], D: [4, 2], E: [12, 1], F: [2, 4], G: [3, 2], H: [2, 4], I: [9, 1], J: [1, 8], K: [1, 5], L: [4, 1], M: [2, 3],
+  N: [6, 1], O: [8, 1], P: [2, 3], Q: [1, 10], R: [6, 1], S: [4, 1], T: [6, 1], U: [4, 1], V: [2, 4], W: [2, 4], X: [1, 8], Y: [2, 4], Z: [1, 10], "?": [2, 0] };
+function val(ch) { if (ch === "?" || (ch >= "a" && ch <= "z")) return 0; return TILES[ch] ? TILES[ch][1] : 0; }
+// our own bonus layout: symmetric on both diagonals
+var BONUS = (function () {
+  var q = {};
+  function set(r, c, t) {
+    [[r, c], [c, r]].forEach(function (p) {
+      [[p[0], p[1]], [14 - p[0], p[1]], [p[0], 14 - p[1]], [14 - p[0], 14 - p[1]]].forEach(function (x) { q[x[0] * 15 + x[1]] = t; });
+    });
+  }
+  set(0, 3, "3W"); set(1, 1, "2W"); set(2, 2, "2W"); set(4, 4, "2W"); set(3, 7, "2W");
+  set(3, 3, "3L"); set(5, 5, "3L"); set(1, 5, "3L");
+  set(0, 0, "2L"); set(0, 7, "2L"); set(2, 6, "2L"); set(6, 6, "2L");
+  q[CENTER] = "ST";
+  return q;
+})();
+function newBag() {
+  var b = [];
+  Object.keys(TILES).forEach(function (k) { for (var i = 0; i < TILES[k][0]; i++) b.push(k); });
+  for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; }
+  return b.join("");
+}
+function prevCell(k, d) { return d === 1 ? (k % 15 > 0 ? k - 1 : -1) : (k >= 15 ? k - 15 : -1); }
+function nextCell(k, d) { return d === 1 ? (k % 15 < 14 ? k + 1 : -1) : (k + 15 < 225 ? k + 15 : -1); }
+function nbrs(k) { return [prevCell(k, 1), nextCell(k, 1), prevCell(k, 15), nextCell(k, 15)].filter(function (x) { return x >= 0; }); }
+// pl: [{i, ch}] where ch is 'A'..'Z' or 'a'..'z' for a blank
+function evaluate(board, pl, dict, bagEmpty) {
+  if (!pl.length) return { err: "Place some tiles first" };
+  var g = board.split(""), isNew = {};
+  for (var n = 0; n < pl.length; n++) {
+    if (g[pl[n].i] !== ".") return { err: "That square is taken" };
+    g[pl[n].i] = pl[n].ch; isNew[pl[n].i] = 1;
+  }
+  var rows = {}, cols = {};
+  pl.forEach(function (p) { rows[Math.floor(p.i / 15)] = 1; cols[p.i % 15] = 1; });
+  var dir = null;
+  if (pl.length > 1) {
+    if (Object.keys(rows).length === 1) dir = 1; else if (Object.keys(cols).length === 1) dir = 15;
+    else return { err: "Tiles must be in one straight line" };
+    var idx = pl.map(function (p) { return p.i; }).sort(function (a, b) { return a - b; });
+    for (var k = idx[0]; k <= idx[idx.length - 1]; k += dir) if (g[k] === ".") return { err: "No gaps allowed in your word" };
+  }
+  var empty = board.indexOf(".") >= 0 && !/[A-Za-z]/.test(board);
+  if (empty) {
+    if (!isNew[CENTER]) return { err: "The first word must cover the ★ star" };
+    if (pl.length < 3 && !bagEmpty) return { err: "The first word needs at least 3 letters" };
+  } else if (!pl.some(function (p) { return nbrs(p.i).some(function (x) { return board[x] !== "."; }); })) {
+    return { err: "Your word must connect to tiles on the board" };
+  }
+  function wordAt(i, d) {
+    var s = i;
+    while (prevCell(s, d) >= 0 && g[prevCell(s, d)] !== ".") s = prevCell(s, d);
+    var cells = [], c = s;
+    while (c >= 0 && g[c] !== ".") { cells.push(c); c = nextCell(c, d); }
+    return cells;
+  }
+  var words = [];
+  function add(cells) {
+    if (cells.length < 2) return;
+    var sum = 0, wm = 1, w = "";
+    cells.forEach(function (c) {
+      var v = val(g[c]), b = isNew[c] ? BONUS[c] : null;
+      if (b === "2L") v *= 2; else if (b === "3L") v *= 3; else if (b === "2W" || b === "ST") wm *= 2; else if (b === "3W") wm *= 3;
+      sum += v; w += g[c].toUpperCase();
+    });
+    words.push({ w: w, cells: cells, score: sum * wm });
+  }
+  if (dir) { add(wordAt(pl[0].i, dir)); pl.forEach(function (p) { add(wordAt(p.i, dir === 1 ? 15 : 1)); }); }
+  else { add(wordAt(pl[0].i, 1)); add(wordAt(pl[0].i, 15)); }
+  if (!words.length) return { err: "Make a word of at least 2 letters" };
+  if (!bagEmpty) {
+    var two = words.filter(function (w) { return w.w.length === 2; }).map(function (w) { return w.w; });
+    if (two.length) return { err: "2-letter words only count once the bag is empty: " + two.join(", "), words: words };
+  }
+  var total = 0; words.forEach(function (w) { total += w.score; });
+  var bingo = pl.length === 7 ? 50 : 0;
+  var res = { words: words, total: total + bingo, bingo: bingo };
+  if (dict) {
+    var bad = words.filter(function (w) { return !dict.has(w.w); }).map(function (w) { return w.w; });
+    if (bad.length) { res.err = "Not in the word list: " + bad.join(", "); res.bad = bad; return res; }
+  }
+  res.ok = true;
+  return res;
+}
+function rackSum(r) { var s = 0; for (var i = 0; i < r.length; i++) s += val(r[i]); return s; }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function draw(N, p) {
+  var r = N.players[p].rack;
+  while (r.length < 7 && N.bag.length) { r.push(N.bag[N.bag.length - 1]); N.bag = N.bag.slice(0, -1); }
+}
+function newGame(players) {
+  var S = { v: 1, status: "playing", board: new Array(226).join("."), bag: newBag(), turn: 0, passes: 0, log: [], last: null, prev: null, ts: Date.now(),
+    players: players.map(function (p) { var o = clone(p); o.score = 0; o.rack = []; return o; }) };
+  S.players.forEach(function (_, i) { draw(S, i); });
+  S.turn = Math.floor(Math.random() * S.players.length);
+  return S;
+}
+function snapshot(N) { var b = clone(N); b.prev = null; return b; }
+function nextTurn(N) { N.turn = (N.turn + 1) % N.players.length; N.ts = Date.now(); N.v++; }
+function logIt(N, s) { N.log.unshift(s); N.log = N.log.slice(0, 10); }
+// pl: [{i, r, ch}] r = rack index
+function doPlay(N, pl, ev, name) {
+  var p = N.turn, before = snapshot(N);
+  var g = N.board.split("");
+  pl.forEach(function (x) { g[x.i] = x.ch; });
+  N.board = g.join("");
+  var used = pl.map(function (x) { return x.r; }).sort(function (a, b) { return b - a; });
+  used.forEach(function (r) { N.players[p].rack.splice(r, 1); });
+  N.players[p].score += ev.total;
+  draw(N, p);
+  N.passes = 0;
+  N.prev = before;
+  N.last = { p: p, cells: pl.map(function (x) { return x.i; }), words: ev.words.map(function (w) { return w.w; }), score: ev.total, v: N.v + 1 };
+  logIt(N, name + " played " + ev.words.map(function (w) { return w.w; }).join(", ") + " for " + ev.total + (ev.bingo ? " (all 7 tiles! +50)" : ""));
+  N.sfx = ev.bingo ? "bingo" : "play";
+  if (!N.players[p].rack.length && !N.bag.length) { endGame(N, p); N.v++; return; }
+  nextTurn(N);
+}
+function endGame(N, out) {
+  var bonus = 0;
+  N.players.forEach(function (pl, i) { if (i === out) return; var r = rackSum(pl.rack); pl.score -= r; bonus += r; });
+  if (out >= 0) N.players[out].score += bonus;
+  N.status = "done";
+  var hi = Math.max.apply(null, N.players.map(function (pl) { return pl.score; }));
+  N.winners = []; N.players.forEach(function (pl, i) { if (pl.score === hi) N.winners.push(i); });
+  logIt(N, out >= 0 ? pn(N, out) + " used their last tile! Game over" : "Everyone passed — game over");
+}
+function doPass(N, name, why) {
+  N.passes++; N.prev = null; N.last = null; N.sfx = "pass";
+  logIt(N, name + (why || " passed"));
+  if (N.passes >= N.players.length * 2) { endGame(N, -1); N.v++; return; }
+  nextTurn(N);
+}
+function doSwap(N, idxs, name) {
+  var p = N.turn, r = N.players[p].rack, out = [];
+  idxs.slice().sort(function (a, b) { return b - a; }).forEach(function (i) { out.push(r[i]); r.splice(i, 1); });
+  draw(N, p);
+  var bag = (N.bag + out.join("")).split("");
+  for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+  N.bag = bag.join("");
+  doPass(N, name, " swapped " + out.length + " tile" + (out.length > 1 ? "s" : ""));
+  N.sfx = "swap";
+}
+
+// ------------------------------------------------------------ WordJr on the game kit
+var PCOL = ["#e8643a", "#2a78b8", "#2a9d55", "#b07fd6"];
+var renderGame = function () { if (window.__wjRerender) window.__wjRerender(); }, S = null;
+// family house words: always allowed
+var EXTRA_WORDS = ["FLAWN", "FLAWNS"];
+var dict = null, dictState = "loading";
+(function loadDict() {
+  var urls = ["https://cdn.jsdelivr.net/npm/an-array-of-english-words@2.0.0/+esm", "https://cdn.jsdelivr.net/npm/an-array-of-english-words@1.3.1/+esm"], i = 0;
+  function next() {
+    if (i >= urls.length) { dictState = "off"; if (S) renderGame(); return; }
+    var u = urls[i++], pr;
+    try { pr = import(u); } catch (e) { next(); return; }
+    pr.then(function (m) {
+      var a = m && (Array.isArray(m.default) ? m.default : (m.words || (m.default && m.default.words)));
+      if (!Array.isArray(a) || a.length < 1000) { next(); return; }
+      var d = new Set();
+      for (var k = 0; k < a.length; k++) { var w = a[k]; if (typeof w === "string" && /^[a-z]{2,15}$/.test(w)) d.add(w.toUpperCase()); }
+      EXTRA_WORDS.forEach(function (x) { d.add(x); });
+      dict = d; dictState = "on"; if (S) renderGame(); try { window.dispatchEvent(new Event("gnnames")); } catch (e2) {}
+    }).catch(next);
+  }
+  next();
+})();
+
+// ---------- computer player: finds real words that fit the board, picks one of the best
+var dictArr = null, IDX = null, cpuLvl = "medium";
+try { cpuLvl = localStorage.getItem("wj_cpu_lvl") || "medium"; } catch (e) {}
+function cpuPrep() {
+  if (IDX) return;
+  dictArr = []; dict.forEach(function (w) { if (w.length <= 15 && /^[A-Z]+$/.test(w)) dictArr.push(w); });
+  IDX = new Map();
+  for (var n = 0; n < dictArr.length; n++) {
+    var w = dictArr[n], L = w.length;
+    for (var k = 0; k < L; k++) { var key = (L * 15 + k) * 26 + (w.charCodeAt(k) - 65), a = IDX.get(key); if (!a) IDX.set(key, a = []); a.push(n); }
+  }
+}
+function cpuFind(s, p) {
+  cpuPrep();
+  var rack = s.players[p].rack, board = s.board, t0 = Date.now(), moves = [], bagEmpty = !s.bag.length, lvl = cpuLvl;
+  var maxLen = lvl === "easy" ? 5 : 15, minLen = bagEmpty ? 2 : 3;
+  var rc = new Uint8Array(26), blanks = 0;
+  rack.forEach(function (t) { if (t === "?") blanks++; else rc[t.charCodeAt(0) - 65]++; });
+  var any = /[A-Za-z]/.test(board);
+  function at(c) { return board[c] === "." ? "" : board[c].toUpperCase(); }
+  // which letters can go in an empty square without breaking the word running the other way
+  var cross = {};
+  function crossOK(c, d) {
+    var od = d === 1 ? 15 : 1, k = c * 2 + (d === 1 ? 0 : 1);
+    if (cross[k] !== undefined) return cross[k];
+    var pre = "", suf = "", x = prevCell(c, od);
+    while (x >= 0 && board[x] !== ".") { pre = at(x) + pre; x = prevCell(x, od); }
+    x = nextCell(c, od);
+    while (x >= 0 && board[x] !== ".") { suf += at(x); x = nextCell(x, od); }
+    if (!pre && !suf) return (cross[k] = null);
+    var ok = new Uint8Array(26);
+    for (var L = 0; L < 26; L++) if (dict.has(pre + String.fromCharCode(65 + L) + suf)) ok[L] = 1;
+    return (cross[k] = ok);
+  }
+  function tryWord(w, cells, d) {
+    var used = [], pl = [], nb = 0, nS = 0;
+    for (var k = 0; k < cells.length; k++) {
+      var c = cells[k], W = w[k];
+      if (board[c] !== ".") continue;
+      var r = -1;
+      for (var x = 0; x < rack.length; x++) if (!used[x] && rack[x] === W) { r = x; break; }
+      if (r < 0) { for (var y = 0; y < rack.length; y++) if (!used[y] && rack[y] === "?") { r = y; break; } if (r < 0) return; used[r] = 1; nb++; pl.push({ i: c, r: r, ch: W.toLowerCase() }); continue; }
+      used[r] = 1; if (W === "S") nS++; pl.push({ i: c, r: r, ch: W });
+    }
+    var ev = evaluate(board, pl, dict, bagEmpty); if (!ev.ok) return;
+    moves.push({ pl: pl, score: ev.total, val: lvl === "hard" ? ev.total - nb * 8 - (ev.total < 22 ? nS * 3 : 0) + leave(used) : ev.total - nb * 8 - (ev.total < 22 ? nS * 3 : 0) });
+  }
+  var cnt = new Uint8Array(26);
+  function scan(cells, d) {
+    // cells: one window in a line. Fixed letters must match; empty squares come from the rack.
+    var L = cells.length, fixed = [], empt = [], c, k;
+    if (L > maxLen || L < minLen) return;
+    for (k = 0; k < L; k++) { c = cells[k]; if (board[c] !== ".") fixed.push(k); else empt.push(k); }
+    var cand;
+    if (fixed.length) {
+      var best = null;
+      for (k = 0; k < fixed.length; k++) { var key = (L * 15 + fixed[k]) * 26 + (at(cells[fixed[k]]).charCodeAt(0) - 65), a = IDX.get(key); if (!a) return; if (!best || a.length < best.length) best = a; }
+      cand = best;
+    } else cand = null;
+    var xc = empt.map(function (k) { return crossOK(cells[k], d); });
+    var list = cand || firstList(L);
+    for (var n = 0; n < list.length; n++) {
+      var w = dictArr[list[n]], ok = true;
+      for (k = 0; k < fixed.length; k++) if (w[fixed[k]] !== at(cells[fixed[k]])) { ok = false; break; }
+      if (!ok) continue;
+      cnt.set(rc); var bl = blanks;
+      for (k = 0; k < empt.length; k++) {
+        var cc = w.charCodeAt(empt[k]) - 65;
+        if (xc[k] && !xc[k][cc]) { ok = false; break; }
+        if (cnt[cc]) cnt[cc]--; else if (bl) bl--; else { ok = false; break; }
+      }
+      if (ok) tryWord(w, cells, d);
+    }
+  }
+  var firstCache = {};
+  function firstList(L) {
+    if (firstCache[L]) return firstCache[L];
+    var out = [];
+    for (var n = 0; n < dictArr.length; n++) if (dictArr[n].length === L) out.push(n);
+    return (firstCache[L] = out);
+  }
+  if (!any) {
+    for (var L0 = 3; L0 <= Math.min(maxLen, 7, rack.length); L0++) for (var col = Math.max(0, 8 - L0); col <= Math.min(7, 15 - L0); col++) {
+      var cs = []; for (var q = 0; q < L0; q++) cs.push(105 + col + q); scan(cs, 1);
+    }
+  } else {
+    var lines = [];
+    for (var r0 = 0; r0 < 15; r0++) { var row = [], colm = []; for (var c0 = 0; c0 < 15; c0++) { row.push(r0 * 15 + c0); colm.push(c0 * 15 + r0); } lines.push([row, 1], [colm, 15]); }
+    for (var li = 0; li < lines.length && Date.now() - t0 < 2500; li++) {
+      var line = lines[li][0], d = lines[li][1];
+      for (var st = 0; st < 15; st++) {
+        if (st > 0 && board[line[st - 1]] !== ".") continue;
+        var emp = 0, fix = 0;
+        for (var en = st; en < 15; en++) {
+          if (board[line[en]] === ".") emp++; else fix++;
+          if (emp > rack.length) break;
+          if (en === st || !fix || !emp) continue;
+          if (en < 14 && board[line[en + 1]] !== ".") continue;
+          scan(line.slice(st, en + 1), d);
+        }
+      }
+    }
+  }
+  if (!moves.length) return null;
+  moves.sort(function (a, b) { return b.val - a.val; });
+  var pick;
+  if (lvl === "hard") pick = 0;
+  else if (lvl === "easy") { var lo = Math.floor(moves.length * 0.45), hi = Math.max(lo, Math.floor(moves.length * 0.9)); pick = lo + Math.floor(Math.random() * (hi - lo + 1)); var cap = moves.filter(function (m) { return m.score <= 16; }); if (cap.length && moves[pick].score > 16) return cap[Math.floor(Math.random() * cap.length)].pl; }
+  else pick = Math.floor(Math.random() * Math.min(6, moves.length));
+  return moves[Math.min(pick, moves.length - 1)].pl;
+  // hard: keep a balanced rack (vowels/consonants, no duplicates, keep S and blanks)
+  function leave(used) {
+    var left = [], v = 0, k2, seen = {}, sc = 0;
+    for (k2 = 0; k2 < rack.length; k2++) if (!used[k2]) left.push(rack[k2]);
+    left.forEach(function (t) { if (t === "?") sc += 6; else if (t === "S") sc += 3; else if ("QVJXZ".indexOf(t) >= 0) sc -= 3; if ("AEIOU".indexOf(t) >= 0) v++; if (seen[t]) sc -= 2; seen[t] = 1; });
+    if (left.length) { var ratio = v / left.length; if (ratio < 0.25 || ratio > 0.65) sc -= 3; }
+    return sc;
+  }
+}
+function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function pn(s, i) { return (s.names && s.names[i]) || ("Player " + (i + 1)); }
+
+// what this phone is doing right now (not shared until Play)
+var pend = [], selR = -1, swapMode = false, swapSel = [], pendKey = "", lastCtx = null, lastSt = null, seenV = -1;
+function resetLocal() { pend = []; selR = -1; swapMode = false; swapSel = []; }
+// keep a practice word on the board between turns: drop tiles whose square got filled or whose letter left the rack
+function carryPend(s, me) {
+  selR = -1; swapMode = false; swapSel = [];
+  var rack = s.players[me].rack, used = {};
+  pend = pend.filter(function (x) {
+    if (s.board[x.i] !== ".") return false;
+    var t = x.t || rack[x.r], r = x.r;
+    if (rack[r] !== t || used[r]) { r = -1; for (var k = 0; k < rack.length; k++) if (rack[k] === t && !used[k]) { r = k; break; } if (r < 0) return false; x.r = r; }
+    used[r] = 1; return true;
+  });
+}
+function usedR(r) { return pend.some(function (x) { return x.r === r; }); }
+function pendAt(i) { for (var k = 0; k < pend.length; k++) if (pend[k].i === i) return pend[k]; return null; }
+
+function blankPick(cb) {
+  var ov = GK.el("div", "ov on"), box = GK.el("div", "box");
+  box.appendChild(GK.el("h2", "", "Blank tile"));
+  box.appendChild(GK.el("p", "note", "Pick the letter it stands for (worth 0 points)."));
+  var g = GK.el("div", "letters");
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function (L) { var b = GK.el("button", "", L); b.onclick = function () { ov.remove(); cb(L.toLowerCase()); }; g.appendChild(b); });
+  box.appendChild(g);
+  var x = GK.el("button", "btn gray", "Cancel"); x.onclick = function () { ov.remove(); }; box.appendChild(x);
+  ov.appendChild(box); document.body.appendChild(ov);
+}
+
+var GAME = {
+  key: "wordjr", pre: "wj2", min: 2, max: 4, colors: PCOL, hidden: true, overDelay: 1200,
+  titleHTML: "Word<span>Jr</span>", tagline: "Family word game for 2–4 players",
+  logo: '<div class="tiles"><span>W</span><span>O</span><span>R</span><span>D</span><span class="jr">Jr</span></div>',
+  rules: "<h3>Goal</h3><p>Score the most points by making words on the board, crossword-style.</p>" +
+    "<h3>Your turn</h3><ul><li><b>Tap</b> a tile in your rack, then <b>tap a square</b> on the board.</li><li>Tap a tile you just put down to send it back. <b>Recall</b> brings them all back.</li>" +
+    "<li>All your tiles go in one straight line with no gaps, and must connect to tiles already on the board.</li><li>The first word has to cover the ★ star.</li><li>Tap <b>Play</b> when you're ready. You can also <b>Swap</b> tiles or <b>Pass</b>.</li></ul>" +
+    "<h3>Points</h3><ul><li>Each tile shows its points. <b>2L/3L</b> double or triple a letter; <b>2W/3W</b> double or triple the word (the star is a 2W).</li><li>Use all 7 tiles in one turn for a <b>+50 bonus</b>.</li><li>Blank tiles can be any letter and are worth 0.</li><li><b>2-letter words</b> (like AT or IN) only count once the bag is empty. Until then, every word you make has to be 3+ letters.</li></ul>" +
+    "<h3>Word check</h3><p>WordJr checks every word against an English word list, so made-up words won't go through.</p>" +
+    "<h3>Play the computer</h3><p>Tap <b>Play the computer</b> on the menu to play 1-on-1 against the computer. Pick <b>Easy</b> (short words, low scores), <b>Medium</b>, or <b>Hard</b> (goes for the best move every time). It only plays real words from the same word list.</p>" +
+    "<h3>Game end</h3><p>The game ends when someone uses their last tile and the bag is empty, or everyone passes twice in a row. Leftover tiles are taken off your score (and given to whoever went out).</p>",
+  setup: function (n, names) {
+    var players = []; for (var i = 0; i < n; i++) players.push({ name: names[i] || "" });
+    var s = newGame(players); s.names = names || []; s.prev = null; s.turn = 0; s.seq = 0;
+    resetLocal(); return s;
+  },
+  turn: function (s) { return s.turn; },
+  scores: function (s) { return s.players.map(function (p) { return p.score; }); },
+  apply: function (s, a, p) {
+    if (s.status !== "playing" || p !== s.turn) return false;
+    var nm = pn(s, p);
+    if (a.play) {
+      var rack = s.players[p].rack, seenR = {};
+      for (var k = 0; k < a.play.length; k++) {
+        var x = a.play[k], t = rack[x.r];
+        if (t == null || seenR[x.r]) return false; seenR[x.r] = 1;
+        if (t === "?" ? !/^[a-z]$/.test(x.ch) : x.ch !== t) return false;
+      }
+      var ev = evaluate(s.board, a.play, dict, !s.bag.length);
+      if (!ev.ok) return false;
+      doPlay(s, a.play, ev, nm); s.prev = null; s.seq++; return;
+    }
+    if (a.swap) {
+      if (s.bag.length < 7 || !a.swap.length) return false;
+      doSwap(s, a.swap, nm); s.seq++; return;
+    }
+    if (a.pass) { doPass(s, nm); s.seq++; return; }
+    return false;
+  },
+  result: function (s) {
+    if (s.status !== "done") return null;
+    return { w: s.winners || [], msg: (s.winners || []).length > 1 ? "Tie game!" : "", detail: s.players.map(function (pl, i) { return pn(s, i) + ": " + pl.score; }).join(" · ") };
+  },
+  cpuPlayers: 2, cpuDelay: 1100,
+  cpu: function (s, p) {
+    if (!dict) { if (dictState === "loading") return null; return s.bag.length >= 7 ? { swap: [0, 1, 2] } : { pass: 1 }; }
+    var mv = cpuFind(s, p);
+    if (mv) return { play: mv };
+    var rack = s.players[p].rack;
+    if (s.bag.length >= 7) {
+      var seen = {}, sw = [];
+      rack.forEach(function (t, r) { if (t === "?" || t === "S") return; if ("QZXJVKWY".indexOf(t) >= 0 || seen[t]) sw.push(r); seen[t] = 1; });
+      if (!sw.length) rack.forEach(function (t, r) { if (t !== "?" && t !== "S") sw.push(r); });
+      if (!sw.length) sw = [0];
+      return { swap: sw };
+    }
+    return { pass: 1 };
+  },
+  prompt: function (s) { return "Your turn! Make a word."; },
+  waitText: function (s, t, who) { return who + " is thinking…"; },
+  render: function (root, s, ctx) {
+    lastCtx = ctx; lastSt = s; S = s;
+    var me = ctx.seat;
+    var key = s.seq + ":" + s.turn + ":" + me;
+    if (key !== pendKey) { var same = pendKey && me >= 0 && pendKey.split(":")[2] === String(me); pendKey = key; if (same && s.players[me]) carryPend(s, me); else resetLocal(); }
+    if (seenV >= 0 && s.seq !== seenV && s.last && s.sfx) ctx.sfx(s.sfx === "bingo" ? "win" : s.sfx === "play" ? "good" : "tap");
+    seenV = s.seq;
+    root.innerHTML = "";
+    var mine = ctx.myTurn && me === s.turn && me >= 0;
+    var practice = !mine && me >= 0 && !ctx.over && s.status === "playing" && !!s.players[me];
+    var canPut = mine || practice;
+    var ev = pend.length ? evaluate(s.board, pend, canPut ? dict : null, !s.bag.length) : null;
+    // board
+    var bw = GK.el("div", "bwrap"), bd = GK.el("div", "board");
+    var lastCells = {}; if (s.last && s.last.cells) s.last.cells.forEach(function (c) { lastCells[c] = 1; });
+    for (var i = 0; i < 225; i++) (function (i) {
+      var ch = s.board[i], pp = pendAt(i), b = BONUS[i], c = GK.el("button", "cell");
+      if (ch !== ".") {
+        c.className = "cell tile" + (lastCells[i] ? " last" : "") + (ch >= "a" && ch <= "z" ? " blank" : "");
+        c.innerHTML = ch.toUpperCase() + "<i>" + (val(ch) || "") + "</i>";
+      } else if (pp) {
+        c.className = "cell tile pend" + (pp.ch >= "a" && pp.ch <= "z" ? " blank" : "");
+        c.innerHTML = pp.ch.toUpperCase() + "<i>" + (val(pp.ch) || "") + "</i>";
+        c.onclick = function () { pend = pend.filter(function (x) { return x.i !== i; }); ctx.sfx("tap"); redraw(); };
+      } else {
+        if (b) { c.classList.add("b" + b); c.textContent = b === "ST" ? "★" : b; }
+        c.onclick = function () {
+          if (!canPut || selR < 0) { if (canPut) ctx.sfx("miss"); return; }
+          var t = s.players[me].rack[selR], r = selR;
+          function put(chx) { pend.push({ i: i, r: r, ch: chx, t: t }); selR = -1; ctx.sfx("card"); redraw(); }
+          if (t === "?") blankPick(put); else put(t);
+        };
+      }
+      bd.appendChild(c);
+    })(i);
+    bw.appendChild(bd); root.appendChild(bw);
+    // info line
+    var info = GK.el("div", "winfo");
+    var msg;
+    if (ev && ev.words && ev.words.length && !ev.err) msg = "✓ " + ev.words.map(function (w) { return w.w; }).join(", ") + " = " + ev.total + " pts" + (ev.bingo ? " (+50 bonus!)" : "");
+    else if (ev && ev.err) msg = ev.err;
+    else msg = s.log[0] || "";
+    if (practice && pend.length) msg = "Practice: " + msg;
+    info.textContent = msg; if (ev && ev.err) info.classList.add("bad"); else if (ev) info.classList.add("good");
+    root.appendChild(info);
+    var tag = GK.el("div", "wsmall", (ctx.mode === "cpu" ? "Computer: " + LV[cpuLvl] + " · " : "") + "Tiles in bag: " + s.bag.length + (s.bag.length ? " · 3+ letter words" : " · 2-letter words OK now") + " · Word check: " + (dictState === "on" ? "on" : dictState === "loading" ? "loading…" : "off"));
+    root.appendChild(tag);
+    if (me < 0 || s.status !== "playing" && me < 0) { addLog(root, s); return; }
+    // rack
+    var rk = GK.el("div", "rack");
+    s.players[me].rack.forEach(function (t, r) {
+      var b = GK.el("button", "rt" + (usedR(r) ? " used" : "") + (selR === r ? " sel" : "") + (swapMode && swapSel.indexOf(r) >= 0 ? " swp" : ""));
+      b.innerHTML = (t === "?" ? "&nbsp;" : t) + "<i>" + (val(t) || "") + "</i>";
+      b.onclick = function () {
+        if (!canPut) return;
+        if (swapMode) { var k = swapSel.indexOf(r); if (k >= 0) swapSel.splice(k, 1); else swapSel.push(r); ctx.sfx("tap"); redraw(); return; }
+        if (usedR(r)) return;
+        selR = selR === r ? -1 : r; ctx.sfx("tap"); redraw();
+      };
+      rk.appendChild(b);
+    });
+    root.appendChild(rk);
+    if (practice) {
+      var pb = GK.el("div", "wbtns");
+      pb.appendChild(GK.el("div", "wsmall", pend.length ? "✏️ Practice word — it stays on the board for your turn. Tiles get bumped if someone plays on those squares." : "✏️ Not your turn yet — tap your tiles and the board to practice your next word."));
+      var prow = GK.el("div", "wrow");
+      var prc = GK.el("button", "btn gray", "Recall"); prc.onclick = function () { pend = []; selR = -1; redraw(); };
+      var psh = GK.el("button", "btn blue", "Shuffle"); psh.onclick = function () {
+        var r = s.players[me].rack, keep = pend.map(function (x) { return x.t || r[x.r]; });
+        for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), q = r[i]; r[i] = r[j]; r[j] = q; }
+        var used = {}; pend.forEach(function (x, n) { for (var k = 0; k < r.length; k++) if (r[k] === keep[n] && !used[k]) { used[k] = 1; x.r = k; x.t = keep[n]; break; } });
+        selR = -1; redraw();
+      };
+      prow.appendChild(prc); prow.appendChild(psh); pb.appendChild(prow); root.appendChild(pb);
+    }
+    if (mine && s.status === "playing") {
+      var bar = GK.el("div", "wbtns");
+      if (swapMode) {
+        var go = GK.el("button", "btn yel", swapSel.length ? "Swap " + swapSel.length + " tile" + (swapSel.length > 1 ? "s" : "") : "Pick tiles to swap");
+        go.disabled = !swapSel.length; go.onclick = function () { ctx.act({ swap: swapSel.slice() }); };
+        var cn = GK.el("button", "btn gray", "Cancel"); cn.onclick = function () { swapMode = false; swapSel = []; redraw(); };
+        bar.appendChild(go); bar.appendChild(cn);
+      } else {
+        var pl = GK.el("button", "btn green", pend.length ? (ev && ev.ok ? "Play " + ev.total : "Play") : "Play");
+        pl.disabled = !(ev && ev.ok);
+        pl.onclick = function () { var e2 = evaluate(s.board, pend, dict, !s.bag.length); if (!e2.ok) { ctx.sfx("miss"); return; } ctx.act({ play: pend.map(function (x) { return { i: x.i, r: x.r, ch: x.ch }; }) }); };
+        bar.appendChild(pl);
+        var row = GK.el("div", "wrow");
+        var rc = GK.el("button", "btn gray", "Recall"); rc.onclick = function () { pend = []; selR = -1; redraw(); };
+        var sh = GK.el("button", "btn blue", "Shuffle"); sh.onclick = function () {
+          if (pend.length) { pend = []; }
+          var r = s.players[me].rack; for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = r[i]; r[i] = r[j]; r[j] = t; }
+          selR = -1; redraw();
+        };
+        var sw = GK.el("button", "btn purple", "Swap"); sw.disabled = s.bag.length < 7; sw.onclick = function () { pend = []; selR = -1; swapMode = true; swapSel = []; redraw(); };
+        var ps = GK.el("button", "btn gray", "Pass"); ps.onclick = function () { if (confirmPass()) ctx.act({ pass: 1 }); };
+        row.appendChild(rc); row.appendChild(sh); row.appendChild(sw); row.appendChild(ps);
+        bar.appendChild(row);
+      }
+      root.appendChild(bar);
+    }
+    addLog(root, s);
+  }
+};
+GK.run(GAME);
+var passArm = 0;
+function confirmPass() { if (Date.now() - passArm < 3000) { passArm = 0; return true; } passArm = Date.now(); var i = document.querySelector(".winfo"); if (i) { i.textContent = "Tap Pass again to skip your turn."; i.className = "winfo bad"; } return false; }
+function addLog(root, s) {
+  if (!s.log.length) return;
+  var lg = GK.el("div", "wlog");
+  s.log.slice(0, 5).forEach(function (t) { lg.appendChild(GK.el("div", "", t)); });
+  root.appendChild(lg);
+}
+function redraw() { if (lastCtx && lastSt) { var root = document.getElementById("gkBoard"); var y = window.scrollY; lastCtx.fresh = false; GAME.render(root, lastSt, lastCtx); window.scrollTo(0, y); } }
+window.__wjRerender = function () { redraw(); };
+var LV = { easy: "Easy", medium: "Medium", hard: "Hard" };
+function pickLevel(go) {
+  var ov = GK.el("div", "ov on"), box = GK.el("div", "box");
+  box.appendChild(GK.el("h2", "", "How tough?"));
+  box.appendChild(GK.el("p", "note", "Pick how good the computer is."));
+  [["easy", "green", "Easy — short words, small scores"], ["medium", "blue", "Medium — solid player"], ["hard", "", "Hard — best move every time"]].forEach(function (o) {
+    var b = GK.el("button", "btn " + o[1], o[2]); if (o[0] === cpuLvl) b.style.outline = "3px solid #ffc83a";
+    b.onclick = function () { cpuLvl = o[0]; try { localStorage.setItem("wj_cpu_lvl", o[0]); } catch (e) {} ov.remove(); go(); };
+    box.appendChild(b);
+  });
+  var x = GK.el("button", "btn gray", "Cancel"); x.onclick = function () { ov.remove(); }; box.appendChild(x);
+  ov.appendChild(box); document.body.appendChild(ov);
+}
+(function hookCpu() {
+  var b = document.getElementById("gkCpu");
+  if (!b || !b.onclick) { setTimeout(hookCpu, 150); return; }
+  var orig = b.onclick;
+  b.onclick = function (e) { pickLevel(function () { orig.call(b, e); }); };
+})();
+
+})();
+</script>
+</body>
+</html>

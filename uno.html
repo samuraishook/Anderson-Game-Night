@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function () {
+  // Inside Anderson's Game Night, this game sends its saves and live updates to the main app, which does them with its own Claude connection.
+  if (window.parent === window) { try { Object.defineProperty(window, "gnClaude", { get: function () { return window.claude; }, configurable: true }); } catch (e) {} return; }
+  var hadOwn = typeof window.claude;
+  var seq = 0, waits = {}, subCbs = {}, roomH = {}, inited = null;
+  function onMsg(m) {
+    if (!m || m.gnb !== 1) return;
+    if (m.re && waits[m.re]) { var w = waits[m.re]; delete waits[m.re]; if (m.err) w.rej(new Error(m.err)); else w.res(m.ok); return; }
+    if (m.sub && subCbs[m.sub]) { var s = subCbs[m.sub]; if (m.err) { if (s.err) s.err(new Error(m.err)); } else s.cb(s.kind === "doc" ? docSnap(m.snap) : qSnap(m.snap)); return; }
+    if (m.room) { (roomH[m.room + "|" + m.topic] || []).forEach(function (fn) { try { fn(m.data); } catch (er) {} }); return; }
+    if (m.names) { window.gnNames = m.names; try { window.dispatchEvent(new Event("gnnames")); } catch (er) {} }
+  }
+  // The main app does every save and load itself; only plain text passes between it and this game.
+  function hubOp() { try { var f = window.parent.gnHubOp; return typeof f === "function" ? f : null; } catch (e) { return null; } }
+  function call(op, a) {
+    var hub = hubOp();
+    if (hub) {
+      try { window.parent.gnFrameDeliver = function (j) { try { onMsg(JSON.parse(j)); } catch (e) {} }; } catch (e) {}
+      return new Promise(function (resolve, reject) {
+        var t = setTimeout(function () { reject(new Error("timeout")); }, 60000);
+        var p; try { p = hub(op, JSON.stringify(a || {})); } catch (e) { clearTimeout(t); reject(new Error(String(e && e.message || e))); return; }
+        Promise.resolve(p).then(function (j) { clearTimeout(t); try { resolve(j == null ? null : JSON.parse(j)); } catch (e) { resolve(null); } },
+          function (e) { clearTimeout(t); var msg = String(e && e.message || e); if (window.gnDg) window.gnDg(op + " error: " + msg); reject(new Error(msg)); });
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var id = "c" + (++seq) + Math.random().toString(36).slice(2, 6);
+      waits[id] = { res: resolve, rej: reject };
+      try { window.parent.postMessage({ gnb: 1, id: id, op: op, a: a || {} }, "*"); } catch (e) { delete waits[id]; reject(e); }
+      setTimeout(function () { if (waits[id]) { delete waits[id]; reject(new Error("timeout")); } }, 60000);
+    });
+  }
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent) return;
+    onMsg(e.data);
+  });
+  function docSnap(s) { s = s || {}; return { exists: !!s.exists, id: s.id, data: function () { return s.data; } }; }
+  function qSnap(s) {
+    var docs = ((s && s.docs) || []).map(function (d) { return { id: d.id, exists: true, data: function () { return d.data; } }; });
+    return { docs: docs, size: docs.length, empty: !docs.length, forEach: function (fn) { docs.forEach(fn); } };
+  }
+  function isDoc(path) { return path.split("/").filter(Boolean).length % 2 === 0; }
+  function ref(path, q) {
+    q = q || {};
+    var o = {
+      doc: function (id) { return ref(path + "/" + id); },
+      where: function (f, op, v) { return ref(path, { where: (q.where || []).concat([[f, op, v]]), orderBy: q.orderBy, limit: q.limit }); },
+      orderBy: function (f, dir) { return ref(path, { where: q.where, orderBy: [f, dir || "asc"], limit: q.limit }); },
+      limit: function (n) { return ref(path, { where: q.where, orderBy: q.orderBy, limit: n }); },
+      get: function () { return call("get", { ref: { path: path, where: q.where, orderBy: q.orderBy, limit: q.limit } }).then(function (s) { return isDoc(path) ? docSnap(s) : qSnap(s); }); },
+      set: function (data) { return call("set", { path: path, data: JSON.parse(JSON.stringify(data)) }); },
+      update: function (data) { return call("update", { path: path, data: JSON.parse(JSON.stringify(data)) }); },
+      delete: function () { return call("delete", { path: path }); },
+      onSnapshot: function (cb, err) {
+        var sid = "s" + (++seq) + Math.random().toString(36).slice(2, 6);
+        subCbs[sid] = { cb: cb, err: err, kind: isDoc(path) ? "doc" : "col" };
+        call("sub", { sid: sid, ref: { path: path, where: q.where, orderBy: q.orderBy, limit: q.limit } }).catch(function (e) { if (err) err(e); });
+        return function () { delete subCbs[sid]; call("unsub", { sid: sid }).catch(function () {}); };
+      }
+    };
+    o.id = path.split("/").pop();
+    return o;
+  }
+  var db = { doc: function (p) { return ref(p); }, collection: function (p) { return ref(p); } };
+  function roomObj(rid) {
+    return {
+      emit: function (topic, data) { call("emit", { rid: rid, topic: topic, data: JSON.parse(JSON.stringify(data)) }).catch(function () {}); },
+      on: function (topic, fn) { var k = rid + "|" + topic; (roomH[k] = roomH[k] || []).push(fn); call("on", { rid: rid, topic: topic }).catch(function () {}); },
+      leave: function () { Object.keys(roomH).forEach(function (k) { if (k.indexOf(rid + "|") === 0) delete roomH[k]; }); call("leave", { rid: rid }).catch(function () {}); },
+      join: function (name) { return call("join", { rid: name }).then(function (ok) { return ok ? roomObj(name) : null; }); }
+    };
+  }
+  function init() {
+    if (!inited) inited = call("init").then(function (st) { if (!st || !st.db || !st.me) inited = null; return st; }, function () { inited = null; return null; });
+    return inited;
+  }
+  var api = {
+    use: function (name) {
+      return init().then(function (st) {
+        if (!st) return null;
+        if (name === "db") return st.db ? db : null;
+        if (name === "user") return st.user ? {
+          me: function () { return call("me").then(function (m) { dg("me: " + (m && m.id ? "ok" : "empty")); return m; }); },
+          id: function () { return call("me").then(function (m) { return m && m.id; }); },
+          profiles: function (ids) { return call("profiles", { ids: ids }); },
+          isOwner: function () { return Promise.resolve(false); }, canEdit: function () { return Promise.resolve(false); }
+        } : null;
+        if (name === "room") return st.room ? roomObj("L") : null;
+        return null;
+      });
+    }
+  };
+  // Use the main app's own connection directly (same site), falling back to messages if that isn't possible.
+  var viaMsg = api.use;
+  function parentClaude() { try { var pc = window.parent.claude; if (pc && pc !== api && typeof pc.use === "function") return pc; } catch (e) {} return null; }
+  var T0 = Date.now(); window.gnDiag = [];
+  function dg(t) { window.gnDiag.push(((Date.now() - T0) / 1000).toFixed(1) + "s " + t); try { window.dispatchEvent(new Event("gndiag")); } catch (e) {} }
+  dg("parent access: " + (function () { try { var pc = window.parent.claude; return pc ? (typeof pc.use === "function" ? "yes" : "no use()") : "no claude on parent"; } catch (e) { return "blocked (" + (e && e.name) + ")"; } })());
+  window.gnDg = dg;
+  api.use = function (name) {
+    var how = hubOp() ? "main app" : "messages";
+    return viaMsg(name).then(function (v) { dg(name + " (" + how + "): " + (v ? "ok" : "none")); return v; }, function (e) { dg(name + " (" + how + ") error: " + (e && e.message)); throw e; });
+  };
+  window.gnClaude = api;
+  var defOk = true;
+  try { Object.defineProperty(window, "claude", { get: function () { return api; }, set: function () {}, configurable: false }); } catch (e) { defOk = false; try { window.claude = api; } catch (e2) {} }
+  dg("own copy before: " + hadOwn + " · takeover: " + (defOk ? "ok" : "blocked") + " · v10");
+  window.gnBridgeRecord = function () { call("record", { args: [].slice.call(arguments) }).catch(function () {}); };
+  call("names").then(function (n) { if (n) { window.gnNames = n; try { window.dispatchEvent(new Event("gnnames")); } catch (e) {} } }).catch(function () {});
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Color Clash</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1d26;--card:#fffaf0;--line:#ddd3c2;--mute:#6b6f7c;--ok:#2f9e6a;--red:#e2433b;--blue:#2a78b8;--sun:#ffc83a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,-apple-system,system-ui,sans-serif}
+body{min-height:100vh;overflow-x:hidden;background:radial-gradient(900px 600px at 50% -120px,var(--bg2),var(--bg));-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:10px 12px 30px}
+.scr{display:none}.scr.on{display:block}
+.logo{text-align:center;color:#fff;padding:12px 0 4px}
+.logo h1{font-size:clamp(44px,14vw,68px);text-shadow:0 5px 0 rgba(0,0,0,.3)}.logo h1 span{color:var(--accent)}
+.logo p{margin:4px 0 0;color:rgba(255,255,255,.85);font-weight:700}
+.logo svg{display:block;margin:0 auto 4px;max-width:100%}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.btn{display:block;width:100%;border:0;border-radius:14px;min-height:50px;padding:10px 14px;font:800 18px Nunito,sans-serif;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 4px 0 rgba(0,0,0,.25);margin-top:10px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.blue{background:var(--blue)}.btn.green{background:var(--ok)}.btn.purple{background:#6a4fc4}.btn.gray{background:#8a8f9c}.btn.yel{background:var(--sun);color:#1b1d26}
+.btn:disabled{opacity:.45}
+input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:700 18px Nunito,sans-serif;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{font-weight:800;font-size:14px;color:var(--mute);display:block;margin-top:6px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.big{font-size:18px;font-weight:700;margin:0 0 8px}.big b{font:800 26px "Baloo 2",sans-serif;letter-spacing:2px;color:var(--red)}
+.err{background:#ffe1e1;color:#8a1020;border-radius:10px;padding:8px 12px;font-weight:700;margin-top:10px;display:none}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;gap:8px;padding-top:4px}
+.top h2{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top h2 span{color:var(--accent)}
+.mini{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:8px 12px;font:800 14px Nunito,sans-serif;cursor:pointer;min-height:40px;flex:none}
+.seat{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-weight:800;gap:10px}
+.pdot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
+.games button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;margin-top:8px;font:800 16px Nunito,sans-serif;cursor:pointer;color:var(--ink);gap:8px;text-align:left}
+.games b{font-size:13px;color:var(--mute);flex:none}.games b.yt{color:var(--ok)}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cnt button{min-width:52px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 20px "Baloo 2",sans-serif;cursor:pointer}
+.cnt button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.rules h3{font-size:20px;margin:14px 0 4px}.rules h3:first-child{margin-top:0}.rules p,.rules li{font-size:15px}.rules ul{padding-left:20px;margin:4px 0}
+.gkplayers{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.gkp{flex:1 1 0;min-width:30%;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:6px 8px;border:3px solid transparent;transition:border-color .25s,transform .25s}
+.gkp.on{border-color:var(--sun);transform:translateY(-2px)}
+.gkp .n{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.gkp .s{font:800 20px/1 "Baloo 2",sans-serif}
+.gkstatus{background:var(--card);border-radius:14px;padding:9px 12px;font-weight:800;margin-top:8px;text-align:center;min-height:44px}
+.gkstatus.yours{background:var(--sun);color:#2b1f00;animation:pulse 1.6s ease-in-out infinite}
+.gkstatus.win{background:var(--ok);color:#fff}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+#gkBoard{margin-top:10px}
+.ov{position:fixed;inset:0;background:rgba(10,12,30,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.ov.on{display:flex}
+.ov .box{background:var(--card);border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.ov h2{font-size:30px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#gkCover{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--bg:#3a0f4f;--bg2:#8b2fb5;--accent:#ffd23a}
+.table{background:radial-gradient(circle at 50% 40%,#c0392b,#7a1610);border-radius:22px;padding:16px 10px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.15),0 6px 0 rgba(0,0,0,.3);display:flex;justify-content:center;align-items:center;gap:22px;position:relative;min-height:170px}
+.crd{width:78px;height:116px;border-radius:12px;background:#fff;padding:6px;box-shadow:0 4px 0 rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.3);position:relative;flex:none;border:0;cursor:pointer;display:block}
+.crd .in{position:absolute;inset:6px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.crd .in::before{content:"";position:absolute;width:120%;height:70%;background:#fff;border-radius:50%;transform:rotate(-35deg)}
+.crd b{position:relative;font:800 34px/1 "Baloo 2",sans-serif;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.crd i{position:absolute;font:800 14px/1 "Baloo 2",sans-serif;color:#fff;font-style:normal}
+.crd i.a{top:5px;left:6px}.crd i.z{bottom:5px;right:6px;transform:rotate(180deg)}
+.c-r .in{background:#e2261b}.c-r b{color:#e2261b}.c-y .in{background:#f6b800}.c-y b{color:#e0a400}.c-g .in{background:#21a04a}.c-g b{color:#21a04a}.c-b .in{background:#1b6fd6}.c-b b{color:#1b6fd6}
+.c-w .in{background:conic-gradient(#e2261b 0 25%,#f6b800 0 50%,#21a04a 0 75%,#1b6fd6 0)}.c-w b{color:#222;font-size:24px}
+.back .in{background:repeating-linear-gradient(45deg,#222 0 6px,#333 6px 12px)}.back .in::before{background:#e2261b}.back b{color:#fff;font-size:18px;transform:rotate(-20deg)}
+.pile{position:relative}
+.pile .crd.fly{animation:fly .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes fly{from{transform:translate(var(--fx),var(--fy)) rotate(-30deg) scale(.7);opacity:.3}to{transform:none;opacity:1}}
+.colorring{position:absolute;inset:-10px;border-radius:18px;border:6px solid var(--cc);box-shadow:0 0 18px var(--cc);pointer-events:none;animation:ring 1.4s ease-in-out infinite}
+@keyframes ring{50%{opacity:.5}}
+.dirArrow{position:absolute;top:6px;left:10px;color:#fff;font:800 26px "Baloo 2",sans-serif;opacity:.6}
+.deckc{cursor:pointer}.deckc.can{animation:wig 1s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.deckn{display:block;text-align:center;color:#fff;font-weight:800;font-size:12px;margin-top:4px}
+.hand{display:flex;gap:0;overflow-x:auto;padding:24px 8px 12px;margin-top:8px;-webkit-overflow-scrolling:touch}
+.hand .crd{margin-left:-24px;transition:transform .2s}.hand .crd:first-child{margin-left:0}
+.hand .crd.ok{transform:translateY(-14px)}
+.hand .crd.no{filter:brightness(.6)}
+.hand .crd.newc{animation:dealin .4s ease-out}
+@keyframes dealin{from{transform:translateY(-120px) scale(.6);opacity:0}}
+.mine{background:rgba(0,0,0,.25);border-radius:16px;margin-top:10px;padding:4px 6px 6px}
+.mine h3{color:#fff;font-size:16px;padding:6px 4px 0}
+.opp{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.opp span{background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}
+.passb{margin-top:8px}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.picker button{height:80px;border:0;border-radius:14px;font:800 20px Nunito,sans-serif;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.shout{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:800 60px "Baloo 2",sans-serif;color:#fff;text-shadow:0 5px 0 #b3170c,0 0 24px #ffd23a;pointer-events:none;animation:sh 1.6s ease-out forwards;z-index:40;white-space:nowrap}
+@keyframes sh{0%{transform:translate(-50%,-50%) scale(.2) rotate(-15deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.2);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-70%);opacity:0}}
+
+</style>
+</head>
+<body>
+<script>
+/* Anderson's Game Night game kit: lobby, join codes, live sync, one-phone mode, computer player, sounds, scoreboard. */
+(function () {
+  "use strict";
+  var G = null, db = null, user = null, room = null, gameRoom = null, me = { id: "", name: "" };
+  var cur = null, mode = "", code = "", unsub = null, poll = null, chain = Promise.resolve(), recorded = {}, cpuT = null, coverFor = -2;
+  var localNames = [], cpuSeats = [];
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function first(n) { n = String(n || "").trim().split(/\s+/)[0] || ""; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ""; }
+  function nameOf(p) { if (!p) return "?"; var g = window.gnNames && p.uid && window.gnNames[p.uid]; return first(g || p.name) || "Player"; }
+  function show(id) { var s = document.querySelectorAll(".scr"); for (var i = 0; i < s.length; i++) s[i].classList.toggle("on", s[i].id === id); window.scrollTo(0, 0); }
+
+  // ---------- sounds
+  var AC = null;
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+  document.addEventListener("touchstart", ac, { passive: true }); document.addEventListener("pointerdown", ac);
+  function tone(f, d, type, vol, slide, delay) {
+    var a = ac(); if (!a) return; var t = a.currentTime + (delay || 0);
+    var o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(vol || 0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  function noise(d, vol, hp, delay) {
+    var a = ac(); if (!a) return; var t = a.currentTime + (delay || 0), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0);
+    for (var i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp || 800;
+    s.buffer = b; g.gain.value = vol || 0.3; s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
+  }
+  var SFX = {
+    tap: function () { tone(660, 0.06, "triangle", 0.18); },
+    drop: function () { tone(520, 0.18, "sine", 0.3, 180); },
+    clack: function () { noise(0.06, 0.4, 2000); tone(180, 0.08, "square", 0.08); },
+    card: function () { noise(0.09, 0.25, 3000); },
+    roll: function () { for (var i = 0; i < 7; i++) { noise(0.04, 0.35, 1500, i * 0.06); } },
+    hit: function () { tone(880, 0.1, "triangle", 0.3); tone(1320, 0.18, "triangle", 0.25, null, 0.08); },
+    splash: function () { noise(0.35, 0.45, 600); tone(300, 0.3, "sine", 0.15, 120); },
+    miss: function () { tone(300, 0.25, "sawtooth", 0.12, 140); },
+    good: function () { [523, 659, 784].forEach(function (f, i) { tone(f, 0.14, "triangle", 0.25, null, i * 0.08); }); },
+    win: function () { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, 0.2, "square", 0.14, null, i * 0.12); }); },
+    turn: function () { tone(740, 0.09, "sine", 0.2); tone(988, 0.12, "sine", 0.2, null, 0.1); }
+  };
+  function sfx(k) { try { if (SFX[k]) SFX[k](); } catch (e) {} }
+
+  // ---------- connection
+  function connect() {
+    if (!window.gnClaude || !window.gnClaude.use) return Promise.resolve(false);
+    return Promise.all([window.gnClaude.use("db"), window.gnClaude.use("user"), Promise.resolve(window.gnClaude.use("room")).catch(function () { return null; })]).then(function (r) {
+      db = r[0]; user = r[1]; room = r[2];
+      return user ? user.me() : null;
+    }).then(function (m) { if (m) { me.id = m.id; me.name = first(m.name); } return !!(db && me.id); }).catch(function () { return false; });
+  }
+
+  // ---------- turn and seat helpers
+  function seatOf(d) { if (!d) return -1; for (var i = 0; i < d.players.length; i++) if (d.players[i].uid === me.id) return i; return -1; }
+  function names() { return cur ? cur.players.map(nameOf) : []; }
+  function viewerSeat() {
+    if (!cur) return -1;
+    if (mode === "online") return seatOf(cur);
+    var t = cur.status === "play" ? G.turn(cur.st) : -1;
+    if (mode === "cpu") return 0;
+    return t;
+  }
+  function canAct() {
+    if (!cur || cur.status !== "play") return false;
+    var t = G.turn(cur.st);
+    if (mode === "online") return t === seatOf(cur);
+    if (cpuSeats.indexOf(t) >= 0) return false;
+    if (G.hidden && mode === "local" && coverFor !== t) return false;
+    return true;
+  }
+
+  // ---------- render
+  var lastV = -1, prevSt = null;
+  function render() {
+    if (!cur) return;
+    if (cur.status === "lobby") { renderLobby(); return; }
+    if (!$("sGame").classList.contains("on")) show("sGame");
+    var fresh = cur.v !== lastV;
+    var t = cur.status === "play" ? G.turn(cur.st) : -1;
+    // one-phone hidden-card games: cover the screen between turns
+    var cov = $("gkCover");
+    if (G.hidden && mode === "local" && cur.status === "play" && coverFor !== t) {
+      cov.classList.add("on"); $("gkCoverName").textContent = names()[t] || "";
+    } else cov.classList.remove("on");
+    var ctx = {
+      seat: (G.hidden && mode === "local" && coverFor !== t && cur.status === "play") ? -1 : viewerSeat(),
+      myTurn: canAct(), names: names(), act: act, fresh: fresh, prev: fresh ? prevSt : null,
+      mode: mode, sfx: sfx, over: cur.status === "over", turn: t, cpu: cpuSeats.slice()
+    };
+    // player bar
+    var pb = $("gkPlayers"); pb.innerHTML = "";
+    var score = G.scores ? G.scores(cur.st) : null;
+    cur.players.forEach(function (p, i) {
+      var d = el("div", "gkp p" + i + (i === t ? " on" : ""));
+      var n = el("span", "n", names()[i] + (mode === "online" && p.uid === me.id ? " (you)" : "") + (cpuSeats.indexOf(i) >= 0 ? " 🤖" : ""));
+      var dot = el("i", "pdot"); dot.style.background = (G.colors || [])[i] || "#888";
+      d.appendChild(dot); d.appendChild(n);
+      if (score) d.appendChild(el("b", "s", String(score[i])));
+      pb.appendChild(d);
+    });
+    // status line
+    var st = $("gkStatus"), res = cur.status === "over" ? G.result(cur.st) : null;
+    if (res) { st.textContent = res.msg || (res.w.map(function (i) { return names()[i]; }).join(" & ") + " wins!"); st.className = "gkstatus win"; }
+    else if (canAct()) { st.textContent = (G.prompt ? G.prompt(cur.st, t) : "Your turn!"); st.className = "gkstatus yours"; }
+    else { st.textContent = (G.waitText ? G.waitText(cur.st, t, names()[t]) : (names()[t] + "'s turn…")); st.className = "gkstatus"; }
+    G.render($("gkBoard"), cur.st, ctx);
+    if (fresh && lastV >= 0 && cur.status === "play" && canAct() && mode === "online") sfx("turn");
+    if (fresh) { prevSt = clone(cur.st); lastV = cur.v; }
+    if (cur.status === "over") finish(res); else $("gkOver").classList.remove("on");
+    scheduleCpu();
+  }
+  function finish(res) {
+    var key = (code || "local") + "|" + cur.created;
+    if (!recorded[key]) {
+      recorded[key] = 1;
+      setTimeout(function () {
+        $("gkOverTitle").textContent = res && res.w.length === 1 ? names()[res.w[0]] + " wins! 🏆" : (res && res.msg) || "Game over";
+        $("gkOverMsg").textContent = res && res.detail ? res.detail : "";
+        $("gkAgain").style.display = (mode !== "online" || cur.host === me.id) ? "" : "none";
+        $("gkOver").classList.add("on"); sfx("win");
+      }, G.overDelay || 900);
+      try {
+        if (res && res.w && window.gnBridgeRecord && mode !== "cpu") window.gnBridgeRecord(G.key, key, cur.players.map(function (p) { return { uid: p.uid || "", name: nameOf(p) }; }), res.w, Date.now());
+      } catch (e) {}
+    }
+  }
+
+  // ---------- computer player
+  function scheduleCpu() {
+    if (mode === "online" || !cur || cur.status !== "play" || cpuT) return;
+    var t = G.turn(cur.st); if (cpuSeats.indexOf(t) < 0) return;
+    cpuT = setTimeout(function () {
+      cpuT = null; if (!cur || cur.status !== "play" || G.turn(cur.st) !== t) return;
+      var a = G.cpu(clone(cur.st), t); if (a) doAct(a, t);
+    }, G.cpuDelay || 900);
+  }
+
+  // ---------- actions
+  function act(a) {
+    if (!canAct()) { sfx("miss"); return false; }
+    return doAct(a, G.turn(cur.st));
+  }
+  function doAct(a, seat) {
+    var next = clone(cur); next.st = clone(cur.st);
+    if (G.apply(next.st, a, seat) === false) { sfx("miss"); return false; }
+    stamp(next);
+    if (mode !== "online") { cur = next; render(); return true; }
+    var base = cur.v;
+    cur = next; render();
+    chain = chain.then(function () { return save(next, base, a, seat); }).catch(function () {});
+    return true;
+  }
+  function stamp(d) {
+    d.v = (d.v || 0) + 1; d.ts = Date.now();
+    var r = G.result(d.st); if (r) d.status = "over";
+  }
+  function save(next, base, a, seat) {
+    var ref = db.doc(G.pre + "/" + code);
+    return ref.get().then(function (s) {
+      var remote = s.exists ? s.data() : null;
+      var out = next;
+      if (remote && remote.v !== base) {
+        if (remote.v >= next.v || remote.status !== "play" || G.turn(remote.st) !== seat) { onDoc(remote, true); return; }
+        out = clone(remote); if (G.apply(out.st, a, seat) === false) { onDoc(remote, true); return; } stamp(out);
+      }
+      return ref.set(out).then(function () { emit(out); onDoc(out, true); });
+    }).catch(function () { setMsg("Couldn't save that move. Check your internet."); });
+  }
+  function emit(d) { try { if (gameRoom) gameRoom.emit("st", d); } catch (e) {} }
+  function onDoc(d, force) {
+    if (!d || (d.code && d.code !== code)) return;
+    if (cur && (d.v < cur.v || (d.v === cur.v && !force))) return;
+    cur = d; render();
+  }
+  function setMsg(t) { var e = $("gkMsg"); e.textContent = t; e.style.display = t ? "block" : "none"; if (t) setTimeout(function () { if (e.textContent === t) e.style.display = "none"; }, 5000); }
+
+  // ---------- online lobby
+  function newCode() { var L = "ABCDEFGHJKLMNPQRSTUVWXYZ", c = ""; for (var i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+  function needOnline() {
+    if (db && me.id) return true;
+    homeErr("Connecting to online play… one moment.");
+    connect().then(function (ok) { if (ok) { homeErr(""); $("gkWho").textContent = "✓ Online play ready – signed in as " + (me.name || "you") + ". Tap again!"; myGames(); } else homeErr("Still can't reach online play. Check your internet and try again, or play on this phone."); });
+    return false;
+  }
+  function homeErr(t) { var e = $("gkHomeErr"); e.textContent = t; e.style.display = t ? "block" : "none"; }
+  function create() {
+    if (!needOnline()) return;
+    var c = newCode();
+    db.doc(G.pre + "/" + c).get().then(function (s) {
+      if (s.exists) return create();
+      var d = { code: c, host: me.id, players: [{ uid: me.id, name: me.name }], status: "lobby", st: null, v: 0, created: Date.now(), ts: Date.now() };
+      return db.doc(G.pre + "/" + c).set(d).then(function () { enter(c, d); });
+    }).catch(function () { homeErr("Couldn't start a game. Check your internet and try again."); });
+  }
+  function join(c) {
+    c = String(c || "").toUpperCase().replace(/[^A-Z]/g, "");
+    if (c.length !== 4) { $("gkJoinErr").textContent = "Type the 4-letter code."; $("gkJoinErr").style.display = "block"; return; }
+    if (!needOnline()) return;
+    var ref = db.doc(G.pre + "/" + c);
+    ref.get().then(function (s) {
+      if (!s.exists) throw new Error("No game with that code.");
+      var d = s.data();
+      if (seatOf(d) >= 0 || d.status !== "lobby") { enter(c, d); return; }
+      if (d.players.length >= G.max) throw new Error("That game is full.");
+      d.players.push({ uid: me.id, name: me.name }); d.v = (d.v || 0) + 1; d.ts = Date.now();
+      return ref.set(d).then(function () { enter(c, d); emit(d); });
+    }).catch(function (e) { $("gkJoinErr").textContent = e && e.message && e.message.length < 60 ? e.message : "Couldn't join. Check the code and your internet."; $("gkJoinErr").style.display = "block"; });
+  }
+  function enter(c, d) {
+    leaveOnline(); mode = "online"; code = c; cur = null; lastV = -1; prevSt = null; cpuSeats = [];
+    try { localStorage.setItem("gk_" + G.pre, c); } catch (e) {}
+    onDoc(d, true);
+    var ref = db.doc(G.pre + "/" + c);
+    try { unsub = ref.onSnapshot(function (s) { if (s.exists) onDoc(s.data()); }, function () {}); } catch (e) {}
+    poll = setInterval(function () { ref.get().then(function (s) { if (s.exists) onDoc(s.data()); }).catch(function () {}); }, 2000);
+    if (room && room.join) Promise.resolve(room.join(G.pre + "-" + c)).then(function (r) { gameRoom = r; if (r) r.on("st", function (x) { onDoc(x); }); }).catch(function () {});
+  }
+  function leaveOnline() {
+    if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    if (poll) { clearInterval(poll); poll = null; }
+    if (gameRoom) { try { gameRoom.leave(); } catch (e) {} gameRoom = null; }
+  }
+  function renderLobby() {
+    show("sLobby");
+    $("gkCode").textContent = code; $("gkCode2").textContent = code;
+    var L = $("gkSeats"); L.innerHTML = "";
+    cur.players.forEach(function (p, i) {
+      var r = el("div", "seat"); var dot = el("i", "pdot"); dot.style.background = (G.colors || [])[i] || "#888";
+      r.appendChild(dot); r.appendChild(el("span", "", nameOf(p) + (p.uid === me.id ? " (you)" : "") + (p.uid === cur.host ? " · host" : ""))); L.appendChild(r);
+    });
+    $("gkLobbyCount").textContent = "Players (" + cur.players.length + "/" + G.max + ")";
+    var host = cur.host === me.id, ok = cur.players.length >= G.min;
+    $("gkStart").style.display = host ? "" : "none"; $("gkStart").disabled = !ok;
+    $("gkLobbyNote").textContent = host ? (ok ? "Everyone in? Tap Start game." : "Waiting for someone to join with the code…") : "Waiting for " + nameOf(cur.players[0]) + " to start…";
+  }
+  function startOnline() {
+    if (!cur || cur.host !== me.id) return;
+    var d = clone(cur); d.st = G.setup(d.players.length, d.players.map(nameOf)); d.status = "play"; d.v++; d.ts = Date.now();
+    cur = d; render();
+    db.doc(G.pre + "/" + code).set(d).then(function () { emit(d); }).catch(function () { setMsg("Couldn't start. Check your internet."); });
+  }
+
+  // ---------- one phone and computer modes
+  function startLocal(nm, cpus) {
+    leaveOnline(); mode = cpus.length ? "cpu" : "local"; code = ""; cpuSeats = cpus; localNames = nm; coverFor = -2; lastV = -1; prevSt = null;
+    cur = { code: "", host: me.id, players: nm.map(function (n, i) { return { uid: i === 0 && cpus.length ? me.id : "", name: n }; }), status: "play", st: G.setup(nm.length, nm), v: 1, created: Date.now(), ts: Date.now() };
+    render();
+  }
+  function again() {
+    $("gkOver").classList.remove("on");
+    if (mode === "online") {
+      if (cur.host !== me.id) return;
+      var d = clone(cur); d.st = G.setup(d.players.length, d.players.map(nameOf)); d.status = "play"; d.v++; d.created = Date.now(); d.ts = Date.now();
+      cur = d; render(); db.doc(G.pre + "/" + code).set(d).then(function () { emit(d); }).catch(function () {});
+    } else {
+      var nm = localNames.slice(); if (mode === "local") { nm.push(nm.shift()); }
+      startLocal(nm, cpuSeats);
+    }
+  }
+  function quit() {
+    leaveOnline(); if (cpuT) { clearTimeout(cpuT); cpuT = null; }
+    cur = null; mode = ""; code = ""; $("gkOver").classList.remove("on"); $("gkCover").classList.remove("on");
+    show("sHome"); myGames();
+  }
+  function myGames() {
+    var box = $("gkMine"); box.innerHTML = ""; if (!db || !me.id) return;
+    db.collection(G.pre).orderBy("ts", "desc").limit(25).get().then(function (qs) {
+      box.innerHTML = "";
+      (qs.docs || []).forEach(function (s) {
+        var d = s.data(); if (!d || seatOf(d) < 0 || d.status === "over" || Date.now() - d.ts > 3 * 864e5) return;
+        var b = el("button", "");
+        var others = d.players.filter(function (p) { return p.uid !== me.id; }).map(nameOf).join(", ") || "waiting";
+        var mine = d.status === "play" && G.turn(d.st) === seatOf(d);
+        b.appendChild(el("span", "", "Game " + d.code + " · " + others));
+        b.appendChild(el("b", mine ? "yt" : "", d.status === "lobby" ? "Lobby" : mine ? "Your turn" : "Their turn"));
+        b.onclick = function () { enter(d.code, d); };
+        box.appendChild(b);
+      });
+      if (box.children.length) box.insertBefore(el("p", "note", "Your games:"), box.firstChild);
+    }).catch(function () {});
+  }
+
+  // ---------- page shell
+  function shell() {
+    var b = document.body;
+    b.insertAdjacentHTML("afterbegin",
+      '<div class="scr on" id="sHome"><div class="wrap">' +
+      '<div class="logo">' + (G.logo || "") + '<h1>' + G.titleHTML + '</h1><p>' + G.tagline + '</p></div>' +
+      '<div class="panel">' +
+      '<button class="btn" id="gkCreate">Start an online game</button>' +
+      '<button class="btn blue" id="gkJoinScr">Join a game</button>' +
+      (G.cpu ? '<button class="btn purple" id="gkCpu">Play the computer</button>' : '') +
+      '<button class="btn green" id="gkLocal">Play on this phone</button>' +
+      '<button class="btn gray" id="gkRules">How to play</button>' +
+      '<div class="err" id="gkHomeErr"></div><div class="games" id="gkMine"></div><p class="note" id="gkWho">Connecting…</p>' +
+      '</div></div></div>' +
+      '<div class="scr" id="sJoin"><div class="wrap"><div class="top"><h2>Join a <span>game</span></h2><button class="mini" data-go="sHome">Back</button></div>' +
+      '<div class="panel"><label for="gkCodeIn">Game code</label><input id="gkCodeIn" maxlength="4" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase">' +
+      '<button class="btn blue" id="gkJoin">Join</button><div class="err" id="gkJoinErr"></div></div></div></div>' +
+      '<div class="scr" id="sLobby"><div class="wrap"><div class="top"><h2>Game <span id="gkCode"></span></h2><button class="mini" id="gkLeaveLobby">Leave</button></div>' +
+      '<div class="panel"><p class="big">Tell your family the code: <b id="gkCode2"></b></p><h3 id="gkLobbyCount"></h3><div id="gkSeats"></div>' +
+      '<button class="btn green" id="gkStart">Start game</button><p class="note" id="gkLobbyNote"></p></div></div></div>' +
+      '<div class="scr" id="sSetup"><div class="wrap"><div class="top"><h2>Play on <span>this phone</span></h2><button class="mini" data-go="sHome">Back</button></div>' +
+      '<div class="panel"><label>How many players?</label><div class="cnt" id="gkCnt"></div><div id="gkNames"></div><button class="btn green" id="gkGo">Start</button></div></div></div>' +
+      '<div class="scr" id="sRules"><div class="wrap"><div class="top"><h2>How to <span>play</span></h2><button class="mini" data-go="sHome">Back</button></div><div class="panel rules">' + G.rules + '</div></div></div>' +
+      '<div class="scr" id="sGame"><div class="wrap"><div class="top"><h2 class="gt">' + G.titleHTML + '</h2><button class="mini" id="gkQuit">Leave</button></div>' +
+      '<div class="gkplayers" id="gkPlayers"></div><div class="gkstatus" id="gkStatus"></div><div class="err" id="gkMsg"></div><div id="gkBoard"></div></div></div>' +
+      '<div class="ov" id="gkCover"><div class="box"><h2>Pass the phone to <span id="gkCoverName"></span></h2><p class="note">No peeking, everyone else!</p><button class="btn green" id="gkReady">I\'m ready</button></div></div>' +
+      '<div class="ov" id="gkOver"><div class="box"><h2 id="gkOverTitle"></h2><p class="note" id="gkOverMsg"></p><button class="btn green" id="gkAgain">Play again</button><button class="btn gray" id="gkSee">See the board</button><button class="btn blue" id="gkHome">Back to menu</button></div></div>');
+    document.addEventListener("click", function (e) { var g = e.target.closest && e.target.closest("[data-go]"); if (g) show(g.getAttribute("data-go")); });
+    $("gkCreate").onclick = function () { sfx("tap"); create(); };
+    $("gkJoinScr").onclick = function () { sfx("tap"); $("gkJoinErr").style.display = "none"; show("sJoin"); setTimeout(function () { $("gkCodeIn").focus(); }, 50); };
+    $("gkJoin").onclick = function () { join($("gkCodeIn").value); };
+    $("gkCodeIn").addEventListener("keydown", function (e) { if (e.key === "Enter") join(this.value); });
+    $("gkRules").onclick = function () { show("sRules"); };
+    $("gkLeaveLobby").onclick = quit; $("gkQuit").onclick = quit; $("gkHome").onclick = quit;
+    $("gkStart").onclick = startOnline; $("gkAgain").onclick = again;
+    $("gkSee").onclick = function () { $("gkOver").classList.remove("on"); };
+    $("gkReady").onclick = function () { coverFor = G.turn(cur.st); sfx("tap"); render(); };
+    if (G.cpu) $("gkCpu").onclick = function () { sfx("tap"); var n = G.cpuPlayers || 2, nm = [me.name || "You"]; var bots = ["Robo", "Beep", "Bolt", "Chip", "Zap"]; for (var i = 1; i < n; i++) nm.push(n > 2 ? bots[i - 1] : "Computer"); var c = []; for (var j = 1; j < n; j++) c.push(j); startLocal(nm, c); };
+    var count = G.min;
+    function drawSetup() {
+      var c = $("gkCnt"); c.innerHTML = "";
+      for (var n = Math.max(2, G.min); n <= G.max; n++) (function (n) { var b = el("button", n === count ? "on" : "", String(n)); b.onclick = function () { count = n; drawSetup(); }; c.appendChild(b); })(n);
+      var N = $("gkNames"), old = [].map.call(N.querySelectorAll("input"), function (i) { return i.value; }); N.innerHTML = "";
+      for (var i = 0; i < count; i++) { var inp = el("input"); inp.placeholder = "Player " + (i + 1); inp.value = old[i] != null ? old[i] : (i === 0 ? me.name : ""); inp.maxLength = 14; inp.style.marginTop = "8px"; N.appendChild(inp); }
+    }
+    $("gkLocal").onclick = function () { sfx("tap"); drawSetup(); show("sSetup"); };
+    $("gkGo").onclick = function () { var nm = [].map.call($("gkNames").querySelectorAll("input"), function (i, k) { return first(i.value) || "Player " + (k + 1); }); startLocal(nm, []); };
+    window.addEventListener("gnnames", function () { if (cur) render(); });
+    var dgBox = el("p", "note"); dgBox.style.cssText = "font-size:11px;opacity:.75;white-space:pre-line;margin-top:6px"; $("gkWho").parentNode.appendChild(dgBox);
+    function dgShow() { dgBox.textContent = (window.gnDiag && window.gnDiag.length) ? "Connection details:\n" + window.gnDiag.slice(-12).join("\n") : ""; }
+    window.addEventListener("gndiag", dgShow); dgShow();
+  }
+
+  window.GK = {
+    run: function (game) {
+      G = game;
+      function go() {
+        shell();
+        connect().then(function (ok) {
+          $("gkWho").textContent = ok ? "✓ Online play ready – signed in as " + (me.name || "you") : "Online play isn't connected here. \"Play on this phone\" works anytime.";
+          if (ok) myGames();
+        });
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+    },
+    sfx: sfx, el: el, clone: clone
+  };
+})();
+
+</script>
+<script>
+(function () {
+  var COL = ["#e2261b", "#1b6fd6", "#21a04a", "#f6b800", "#9b4fd1", "#ff7a1a"];
+  var CN = { r: "Red", y: "Yellow", g: "Green", b: "Blue" }, CH = { r: "#e2261b", y: "#f6b800", g: "#21a04a", b: "#1b6fd6" };
+  function deck() { var d = [], cs = "rygb"; for (var c = 0; c < 4; c++) { var k = cs[c]; d.push(k + "0"); for (var n = 1; n <= 9; n++) { d.push(k + n); d.push(k + n); } ["S", "R", "+"].forEach(function (x) { d.push(k + x); d.push(k + x); }); } for (var i = 0; i < 4; i++) { d.push("W"); d.push("W4"); } return shuf(d); }
+  function shuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function isWild(c) { return c[0] === "W"; }
+  function face(c) { if (c === "W") return "★"; if (c === "W4") return "+4"; var v = c.slice(1); return v === "S" ? "⊘" : v === "R" ? "⇄" : v === "+" ? "+2" : v; }
+  function canPlay(s, c) { if (isWild(c)) return true; var top = s.disc[s.disc.length - 1]; return c[0] === s.col || (!isWild(top) && c.slice(1) === top.slice(1)); }
+  function draw(s, p, n) { for (var i = 0; i < n; i++) { if (!s.deck.length) { var top = s.disc.pop(); s.deck = shuf(s.disc.map(function (x) { return x; })); s.disc = [top]; } if (!s.deck.length) return; s.hands[p].push(s.deck.pop()); } }
+  function nxt(s, k) { return ((s.t + s.dir * (k || 1)) % s.n + s.n) % s.n; }
+  function cardEl(c, cls) {
+    var col = isWild(c) ? "w" : c[0], e = GK.el(cls === "btn" ? "button" : "div", "crd c-" + col);
+    e.innerHTML = '<span class="in"><b>' + face(c) + '</b><i class="a">' + face(c) + '</i><i class="z">' + face(c) + "</i></span>";
+    e.setAttribute("aria-label", (isWild(c) ? (c === "W" ? "Wild" : "Wild draw four") : CN[c[0]] + " " + face(c)));
+    return e;
+  }
+  var seen = "", mySeenHand = [], picking = -1;
+  GK.run({
+    key: "uno", pre: "uno", min: 2, max: 6, colors: COL, hidden: true, cpuPlayers: 3, overDelay: 1200,
+    cpu: function (s, p) {
+      var h = s.hands[p], opts = [];
+      h.forEach(function (c, i) { if (canPlay(s, c)) opts.push(i); });
+      if (s.drew >= 0) { return canPlay(s, h[s.drew]) ? { play: s.drew, col: best(h) } : { pass: 1 }; }
+      if (!opts.length) return { draw: 1 };
+      opts.sort(function (a, b) { return rank(h[b]) - rank(h[a]); });
+      var i = opts[0]; return { play: i, col: best(h) };
+      function rank(c) { return c === "W4" ? -2 : c === "W" ? -1 : /[S R+]/.test(c[1]) ? 2 : 1; }
+      function best(h) { var n = { r: 0, y: 0, g: 0, b: 0 }; h.forEach(function (c) { if (!isWild(c)) n[c[0]]++; }); return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0]; }
+    },
+    titleHTML: "Color <span>Clash</span>", tagline: "Match colors and numbers. Empty your hand first!",
+    logo: '<svg width="150" height="80" viewBox="0 0 150 80">' + [["#e2261b", -14, "7"], ["#21a04a", 0, "+2"], ["#1b6fd6", 14, "⇄"]].map(function (c, i) { return '<g transform="translate(' + (34 + i * 30) + ' 8) rotate(' + c[1] + ' 20 30)"><rect width="42" height="62" rx="7" fill="#fff"/><rect x="4" y="4" width="34" height="54" rx="5" fill="' + c[0] + '"/><ellipse cx="21" cy="31" rx="19" ry="12" transform="rotate(-35 21 31)" fill="#fff"/><text x="21" y="38" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="' + c[0] + '">' + c[2] + "</text></g>"; }).join("") + "</svg>",
+    rules: "<h3>Goal</h3><p>Be the first to get rid of all your cards.</p><h3>Your turn</h3><ul><li>Play a card that matches the <b>color</b> or the <b>number/symbol</b> on top of the pile.</li><li>Can't (or don't want to)? Tap the deck to <b>draw one</b>. If it fits you can play it, or tap Pass.</li></ul><h3>Special cards</h3><ul><li><b>⊘ Skip:</b> next player loses their turn.</li><li><b>⇄ Reverse:</b> flips the direction (with 2 players it works like a Skip).</li><li><b>+2:</b> next player draws 2 and loses their turn.</li><li><b>★ Wild:</b> play any time and pick the new color.</li><li><b>+4 Wild:</b> pick the color, and the next player draws 4 and loses their turn.</li></ul><p>When someone gets down to one card, everyone sees <b>ONE CARD!</b></p>",
+    setup: function (n) { var s = { n: n, deck: deck(), disc: [], hands: [], t: 0, dir: 1, col: "", drew: -1, last: null, seq: 0 }; for (var p = 0; p < n; p++) { s.hands.push([]); draw(s, p, 7); } var top; do { top = s.deck.pop(); if (isWild(top) || /[SR+]/.test(top[1])) { s.deck.unshift(top); top = null; } } while (!top); s.disc.push(top); s.col = top[0]; return s; },
+    turn: function (s) { return s.t; },
+    scores: function (s) { return s.hands.map(function (h) { return h.length; }); },
+    apply: function (s, a, p) {
+      if (p !== s.t || s.hands.some(function (h) { return !h.length; })) return false;
+      var h = s.hands[p];
+      if (a.draw) { if (s.drew >= 0) return false; draw(s, p, 1); s.drew = h.length - 1; s.last = { p: p, draw: 1, seq: ++s.seq }; if (!canPlay(s, h[s.drew])) { s.drew = -1; s.t = nxt(s); } return; }
+      if (a.pass) { if (s.drew < 0) return false; s.drew = -1; s.t = nxt(s); s.last = { p: p, pass: 1, seq: ++s.seq }; return; }
+      var i = a.play | 0, c = h[i]; if (!c || (s.drew >= 0 && i !== s.drew) || !canPlay(s, c)) return false;
+      if (isWild(c) && !CN[a.col]) return false;
+      h.splice(i, 1); s.disc.push(c); if (s.disc.length > 30) s.disc.splice(0, s.disc.length - 30 > 0 ? 0 : 0);
+      s.col = isWild(c) ? a.col : c[0]; s.drew = -1;
+      s.last = { p: p, card: c, seq: ++s.seq, one: h.length === 1 };
+      if (!h.length) return;
+      var v = c.slice(1);
+      if (v === "R") { if (s.n === 2) { s.t = p; return; } s.dir = -s.dir; s.t = nxt(s); return; }
+      if (v === "S") { s.t = nxt(s, 2); return; }
+      if (v === "+" || c === "W4") { var vic = nxt(s); draw(s, vic, c === "W4" ? 4 : 2); s.last.hit = vic; s.t = nxt(s, 2); return; }
+      s.t = nxt(s);
+    },
+    result: function (s) { for (var p = 0; p < s.n; p++) if (!s.hands[p].length) return { w: [p] }; return null; },
+    prompt: function (s) { return s.drew >= 0 ? "You drew a card that fits! Play it or pass." : "Your turn! Play a card or tap the deck."; },
+    render: function (root, s, ctx) {
+      var me = ctx.seat, fresh = s.seq + ":" + s.t !== seen; seen = s.seq + ":" + s.t;
+      if (fresh && s.last) {
+        if (s.last.card) ctx.sfx(s.last.hit != null ? "hit" : "card"); else if (s.last.draw) ctx.sfx("tap");
+        if (s.last.one) shout("ONE CARD!"); else if (s.last.card === "W4") shout("+4!"); else if (s.last.card && s.last.card.slice(1) === "+") shout("+2!"); else if (s.last.card && s.last.card.slice(1) === "S") shout("SKIP!");
+      }
+      root.innerHTML = "";
+      var opp = GK.el("div", "opp");
+      ctx.names.forEach(function (n, i) { if (i !== me) opp.appendChild(GK.el("span", "", n + ": " + s.hands[i].length + " card" + (s.hands[i].length === 1 ? "" : "s") + (i === s.t ? " ⏳" : ""))); });
+      root.appendChild(opp);
+      var tb = GK.el("div", "table"); tb.appendChild(GK.el("span", "dirArrow", s.dir > 0 ? "↻" : "↺"));
+      var dk = GK.el("div", "pile"), back = GK.el("button", "crd back deckc" + (ctx.myTurn && s.drew < 0 ? " can" : "")); back.innerHTML = '<span class="in"><b>CLASH</b></span>'; back.setAttribute("aria-label", "Draw a card");
+      back.onclick = function () { if (s.drew < 0) ctx.act({ draw: 1 }); };
+      dk.appendChild(back); dk.appendChild(GK.el("span", "deckn", s.deck.length + " left")); tb.appendChild(dk);
+      var pile = GK.el("div", "pile"), top = s.disc[s.disc.length - 1], tc = cardEl(top);
+      if (fresh && s.last && s.last.card) { tc.classList.add("fly"); tc.style.setProperty("--fx", (s.last.p === me ? "0px" : "-60px")); tc.style.setProperty("--fy", (s.last.p === me ? "200px" : "-160px")); }
+      pile.appendChild(tc); var ring = GK.el("div", "colorring"); ring.style.setProperty("--cc", CH[s.col]); pile.appendChild(ring);
+      pile.appendChild(GK.el("span", "deckn", CN[s.col] + " is up"));
+      tb.appendChild(pile); root.appendChild(tb);
+      if (me < 0) return;
+      var mine = GK.el("div", "mine"); mine.appendChild(GK.el("h3", "", "Your cards (" + s.hands[me].length + ")"));
+      var hand = GK.el("div", "hand");
+      s.hands[me].forEach(function (c, i) {
+        var ok = ctx.myTurn && canPlay(s, c) && (s.drew < 0 || i === s.drew);
+        var e = cardEl(c, "btn"); e.classList.add(ok ? "ok" : ctx.myTurn ? "no" : "x");
+        if (fresh && i >= mySeenHand.length && s.last && s.last.p !== undefined) e.classList.add("newc");
+        e.onclick = function () { if (!ok) { ctx.sfx("miss"); return; } if (isWild(c)) { pickColor(i); return; } ctx.act({ play: i }); };
+        hand.appendChild(e);
+      });
+      mySeenHand = s.hands[me].slice();
+      mine.appendChild(hand);
+      if (ctx.myTurn && s.drew >= 0) { var pb = GK.el("button", "btn gray passb", "Pass (keep the card)"); pb.onclick = function () { ctx.act({ pass: 1 }); }; mine.appendChild(pb); }
+      root.appendChild(mine);
+      setTimeout(function () { var ok = hand.querySelector(".ok"); if (ok && ok.scrollIntoView) { try { ok.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} } }, 50);
+      function pickColor(i) {
+        var ov = GK.el("div", "ov on"), box = GK.el("div", "box"); box.appendChild(GK.el("h2", "", "Pick a color"));
+        var g = GK.el("div", "picker");
+        ["r", "y", "g", "b"].forEach(function (k) { var b = GK.el("button", "", CN[k]); b.style.background = CH[k]; b.onclick = function () { ov.remove(); ctx.act({ play: i, col: k }); }; g.appendChild(b); });
+        box.appendChild(g); var x = GK.el("button", "btn gray", "Never mind"); x.onclick = function () { ov.remove(); }; box.appendChild(x);
+        ov.appendChild(box); document.body.appendChild(ov);
+      }
+    }
+  });
+  function shout(t) { var b = GK.el("div", "shout", t); document.body.appendChild(b); setTimeout(function () { b.remove(); }, 1700); }
+})();
+
+</script>
+</body>
+</html>
