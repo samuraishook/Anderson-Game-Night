@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.1 (in progress)
+## 1.2 (in progress)
+_No changes yet._
+
+## 1.1 (released 2026-12-15)
 - Online play in the installed app: online games with codes, live rooms, the shared
   scoreboard, chat and family names now work outside Claude, using Firebase.
   Needs the one-time Firebase setup in README.md.
