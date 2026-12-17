@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.4 (in progress)
+## 1.5 (in progress)
+_No changes yet._
+
+## 1.4 (released 2026-12-16)
 - Updates show up right away: the app now always asks the site for the newest pages instead of
   using the phone's saved copy (which could be up to 10 minutes old), and looks for a new
   version whenever it comes back on screen.
