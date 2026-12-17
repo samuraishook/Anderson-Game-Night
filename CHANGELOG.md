@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.8 (in progress)
+## 1.9 (in progress)
+_No changes yet._
+
+## 1.8 (released 2026-12-16)
 - Aspen Ridge Disc Golf: 15 new courses (30 courses, 270 holes in all), under "New" on the
   course picker. 40 downhill cliff holes of 515 ft or more, canyon carries, rivers, waterfalls,
   lava, night golf, boulder gardens and 23 new par 5s. Every new hole has its own name.
