@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.5 (in progress)
+## 1.6 (in progress)
+_No changes yet._
+
+## 1.5 (released 2026-12-16)
 - Aspen Ridge Disc Golf: the thrower now has real joints and a full motion for each throw:
   a backhand x-step with reach back and follow-through, a sidearm forehand flick, an overhand
   tomahawk, and a putting stroke. The disc leaves the hand at the release point, and the camera
