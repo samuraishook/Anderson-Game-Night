@@ -117,7 +117,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Aspen Ridge Disc Golf</title>
-<meta name="claude:search" content="A 3D disc golf game for one to four players on one phone, with fifteen courses of nine holes each, sorted into beginner, medium and advanced: city parks, spring meadows, creeks, mountain pines, red-rock desert, sunset mesas, lakes, dark forests, autumn woods and snowy alpine courses. Players aim and throw by hand, earn XP and levels, and unlock 20 discs with real flight numbers. Chain baskets, wind, water hazards, scorecards and course records.">
+<meta name="claude:search" content="A 3D disc golf game for one to four players on one phone, with fifteen courses of nine holes each, sorted into beginner, medium and advanced: city parks, spring meadows, creeks, mountain pines, red-rock desert, sunset mesas, lakes, dark forests, autumn woods and snowy alpine courses. Players aim and throw by hand, earn XP and levels, and unlock 47 discs with real flight numbers, throwing backhand, forehand or tomahawk and aiming up or down. Chain baskets, wind, water hazards, scorecards and course records.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -173,10 +173,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #mLbl{display:flex;justify-content:space-between;font-size:13px;margin-top:4px;text-shadow:0 1px 4px rgba(0,0,0,.85)}
 #aimPad{position:absolute;left:50%;bottom:calc(66px + var(--sb));transform:translateX(-50%);display:flex;gap:70px;pointer-events:auto}
 #aimPad .chip{width:62px;height:50px;font-size:20px;flex:none}
+#loftPad{position:absolute;right:calc(12px + var(--sr));bottom:calc(138px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}
+#loftPad .chip{width:54px;height:46px;font-size:18px;flex:none;padding:0}
+#loftT{min-width:48px;text-align:center;font-size:14px;padding:3px 6px;border-radius:999px;pointer-events:none}
 #throw{position:absolute;right:calc(16px + var(--sr));bottom:calc(16px + var(--sb));width:104px;height:104px;border-radius:50%;pointer-events:auto;font-size:22px;border:4px solid #fff;background:radial-gradient(circle at 40% 35%,#ffa056,#ff7a1a 55%,#d4560a);box-shadow:0 5px 0 #8a3606,0 10px 20px rgba(0,0,0,.3);color:#fff;text-shadow:0 2px 0 #8a3606}
 #throw:active,#throw.act{transform:translateY(3px);box-shadow:0 2px 0 #8a3606}
 #aimHint{position:absolute;left:50%;top:56%;transform:translateX(-50%);font-size:14px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);white-space:nowrap;display:none}
-@media (max-width:640px){#meterW{bottom:calc(132px + var(--sb));width:70vw}#aimPad{bottom:calc(176px + var(--sb))}#aimHint{top:42%}#land{top:calc(96px + var(--st))}.chip{padding:0 9px;font-size:13px}#throw{width:92px;height:92px}#info{bottom:calc(240px + var(--sb))}}
+@media (min-width:641px) and (max-width:1000px){#meterW{left:calc(50% + 42px);width:34vw}#aimPad{left:calc(50% + 42px)}}
+@media (max-width:640px){#meterW{bottom:calc(132px + var(--sb));width:70vw}#aimPad{bottom:calc(176px + var(--sb))}#loftPad{bottom:calc(184px + var(--sb))}#aimHint{top:42%}#land{top:calc(96px + var(--st))}.chip{padding:0 9px;font-size:13px}#throw{width:92px;height:92px}#info{bottom:calc(240px + var(--sb))}}
 
 /* screens */
 .screen{position:fixed;inset:0;z-index:8;display:none;overflow-y:auto;touch-action:pan-y;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
@@ -230,6 +234,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 .dcard .t{font-size:16px;line-height:1.1}
 .dcard small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
 .dcard .nums{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:#fff}
+.dcard .nums{white-space:nowrap}.dgrid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}@media (min-width:641px){.dgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .dcard.sel{border-color:var(--gold);background:rgba(255,210,63,.18)}
 .dcard.lock{opacity:.5}
 .dcard.lock .dot{filter:grayscale(1)}
@@ -260,13 +265,14 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   </div>
   <div id="meterW"><div id="meter"><div id="mFill"></div><div id="mZone"></div><div id="mOver"></div><div id="mMark"></div></div><div id="mLbl"><span id="mL">Power</span><span id="mR"></span></div></div>
   <div id="aimPad"><button class="chip" id="nL" aria-label="Aim left">◀</button><button class="chip" id="nR" aria-label="Aim right">▶</button></div>
-  <div id="aimHint">Drag the screen or hold ◀ ▶ to aim — you do the aiming</div>
+  <div id="loftPad"><button class="chip" id="nU" aria-label="Aim up">▲</button><span id="loftT" class="glass">+7°</span><button class="chip" id="nD" aria-label="Aim down">▼</button></div>
+  <div id="aimHint">Drag sideways to aim · drag up or down for height</div>
   <button id="throw" class="lil" aria-label="Hold to throw">THROW</button>
 </div>
 
 <div class="screen on" id="title"><div class="in">
   <h1 class="lil">Aspen Ridge<br>Disc Golf</h1>
-  <div class="tag">15 courses · 135 holes · 20 discs to unlock</div>
+  <div class="tag">15 courses · 135 holes · 47 discs to unlock</div>
   <div id="cTier"><button data-tier="" data-nav>All</button><button data-tier="B" data-nav>Beginner</button><button data-tier="M" data-nav>Medium</button><button data-tier="A" data-nav>Advanced</button></div>
   <div id="cPick" class="sign"><button id="cPrev" data-nav aria-label="Previous course">◀</button><div class="ci"><div class="lil" id="cName"></div><div id="cSub"></div><div id="cMeta"></div><div id="cDots"></div></div><button id="cNext" data-nav aria-label="Next course">▶</button></div>
   <div id="players"></div>
@@ -280,12 +286,13 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 <div class="screen" id="how"><div class="panel sign">
   <h2 class="lil">How to play</h2>
   <div style="font-size:15px;line-height:1.45;font-weight:600">
-  <p style="margin:0 0 8px"><b>Aim yourself.</b> Drag left or right on the screen, or hold ◀ ▶. Every throw starts a little off line, so line it up yourself. The white line shows the flight and the <b>gold ring</b> shows where it lands at that power.</p>
+  <p style="margin:0 0 8px"><b>Aim yourself.</b> Drag left or right on the screen, or hold ◀ ▶. Drag <b>up or down</b>, or hold ▲ ▼, to throw higher or lower: go up over trees, or keep it low under branches. Too high and the disc stalls. Every throw starts a little off line, so line it up yourself. The white line shows the flight and the <b>gold ring</b> shows where it lands at that power.</p>
   <p style="margin:0 0 8px"><b>Hold THROW</b> and let go in the <b>green zone</b> for a clean release. Holding into the red stripes adds distance but makes it wild. Inside 40 ft with a putter, it becomes a putt.</p>
   <p style="margin:0 0 8px"><b>Discs have four flight numbers</b> — <b>Speed | Glide | Turn | Fade</b>. Speed = how far it can go. Glide = how long it floats. Turn (negative) = drifts right early on a backhand. Fade = hooks left at the end. Tap the disc to open your bag.</p>
-  <p style="margin:0 0 8px"><b>Level up</b> by playing: par +20 XP, birdie +40, eagle +80, ace +200, finishing a round +50, winning +40. New levels unlock new discs — 20 in all. Levels save to each player's name.</p>
+  <p style="margin:0 0 8px"><b>Three throws.</b> Tap <b>Backhand</b> to switch to <b>Forehand</b> (bends the other way) or <b>Tomahawk</b> (overhand: it goes up and over, flips upside down and finishes left). Tomahawks are great for getting over trees. Discs with more fade go farther.</p>
+  <p style="margin:0 0 8px"><b>Level up</b> by playing: par +20 XP, birdie +40, eagle +80, ace +200, finishing a round +50, winning +40. New levels unlock new discs — 47 in all. Levels save to each player's name.</p>
   <p style="margin:0 0 8px"><b>Water is out of bounds</b>: one penalty throw. Hyzer bends the disc more, anhyzer bends it the other way. Wind pushes it too.</p>
-  <p style="margin:0"><b>Controller:</b> left stick aims (right stick fine aim) · hold A or RT to throw · LB/RB change disc · X backhand/forehand · D-pad up/down angle · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim (Shift = fine), hold Space, Q/E disc, B bag, F, M, Tab, Esc.</p>
+  <p style="margin:0"><b>Controller:</b> left stick aims (right stick fine aim, and up/down for height) · hold A or RT to throw · LB/RB change disc · X throw style · D-pad up/down angle · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim, up/down for height (Shift = fine), hold Space, Q/E disc, B bag, F throw style, R angle, M map, Tab card, Esc pause.</p>
   </div>
   <button class="btn go lil" id="bHowBack" data-nav data-back>Got it</button>
 </div></div>
@@ -307,7 +314,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <h2 class="lil">Disc locker</h2>
   <div class="ptabs" id="lockTabs"></div>
   <div class="lvl" id="lockLvl"></div>
-  <div class="dkey">Speed | Glide | Turn | Fade. Play rounds to earn XP and unlock all 20.</div>
+  <div class="dkey">Speed | Glide | Turn | Fade. Play rounds to earn XP and unlock all 47.</div>
   <div class="dgrid" id="lockGrid"></div>
   <button class="btn go lil" id="bLockBack" data-nav data-back>Back</button>
 </div></div>
@@ -355,13 +362,23 @@ const DISCS = [
   ['Juniper', 'Midrange', 5, 6, -2, 0, 8, '#3fbf9f'], ['Moab', 'Distance', 12, 5, -1, 3, 9, '#e0662f'], ['Canyon Wren', 'Putter', 2, 4, 0, 1, 10, '#b07cff'],
   ['Wasatch', 'Distance', 12, 6, -2, 2, 11, '#3d7bff'], ['Hoodoo', 'Fairway', 9, 4, 0, 4, 12, '#a0683a'], ['Brighton', 'Midrange', 6, 5, -1, 2, 13, '#ff5e8a'],
   ['Timpanogos', 'Distance', 13, 5, -1, 3, 14, '#4b5d8f'], ['Glider', 'Fairway', 7, 7, -4, 1, 15, '#9ef0ff'], ['Arches', 'Distance', 13, 6, -3, 2, 16, '#ff9f1c'],
-  ['Thunderhead', 'Distance', 14, 5, 0, 4, 18, '#6a7080'], ['Golden Spike', 'Distance', 14, 6, -2, 3, 20, '#ffd23f']
+  ['Thunderhead', 'Distance', 14, 5, 0, 4, 18, '#6a7080'], ['Golden Spike', 'Distance', 14, 6, -2, 3, 20, '#ffd23f'],
+  ['Cottontail', 'Fairway', 6, 6, -3, 0, 2, '#f6e6f0'], ['Beaver Tail', 'Midrange', 4, 5, -2, 1, 2, '#8a5a3c'], ['Magpie', 'Fairway', 7, 5, -1, 1, 3, '#33415c'], ['Marmalade', 'Putter', 1, 3, 0, 0, 3, '#ff8c2e'],
+  ['Sandstone', 'Approach', 3, 2, 1, 4, 4, '#d9a066'], ['Stonefly', 'Midrange', 6, 4, 0, 1, 5, '#7f8f6a'], ['Quicksand', 'Fairway', 10, 5, -2, 1, 6, '#e3c567'], ['Feather', 'Midrange', 4, 7, -4, 0, 7, '#dff3ff'],
+  ['Switchback', 'Distance', 11, 6, -4, 1, 8, '#4fc3a1'], ['Dandelion', 'Putter', 2, 5, -2, 0, 8, '#ffe23d'], ['Black Ice', 'Distance', 11, 4, 0, 3, 9, '#2c3644'], ['Lodgepole', 'Fairway', 8, 4, 1, 3, 10, '#2f7d4f'],
+  ['Acorn', 'Midrange', 5, 3, 1, 4, 11, '#b5763a'], ['Zephyr', 'Fairway', 8, 6, -5, 0, 12, '#a9e8dc'], ['Powder Day', 'Distance', 12, 7, -5, 1, 13, '#eaf6ff'], ['Rattler', 'Fairway', 10, 4, 0, 3, 14, '#9a8f3c'],
+  ['Anvil', 'Approach', 4, 1, 1, 5, 15, '#565d68'], ['Harvest Moon', 'Midrange', 5, 7, -3, 1, 16, '#ffb347'], ['Monsoon', 'Distance', 13, 4, 0, 5, 17, '#2a6f97'], ['Cobblestone', 'Putter', 3, 2, 0, 3, 18, '#9d9a92'],
+  ['Bristlecone', 'Fairway', 9, 3, 1, 5, 19, '#7a4b2a'], ['Slipstream', 'Distance', 14, 6, -4, 1, 21, '#36d1ff'], ['Skyline', 'Distance', 15, 5, -1, 3, 22, '#c84bd6'], ['Puffball', 'Putter', 1, 5, -1, 1, 24, '#ffd9ec'],
+  ["King's Peak", 'Distance', 15, 6, -3, 3, 25, '#e8b923'],
+  ['Sidewinder', 'Fairway', 9, 5, -3, 1, 1, '#ff3fa4'], ['Jade', 'Fairway', 9, 6, -2, 1, 1, '#00b77a']
 ].map(a => { const d = { n: a[0], t: a[1], s: a[2], g: a[3], u: a[4], f: a[5], lv: a[6], css: a[7] };
   d.vmax = 19 + d.s * .8; d.k = .23 - d.s * .0045 - d.g * .008; d.vl = 12.6 + d.s * .4 - (d.g - 4) * .45; d.lift = Math.min(.997, .965 + d.g * .005);
   d.col = parseInt(d.css.slice(1), 16); d.putter = d.t === 'Putter'; d.nums = d.s + ' | ' + d.g + ' | ' + d.u + ' | ' + d.f; return d; });
 const TORDER = { Distance: 0, Fairway: 1, Midrange: 2, Approach: 3, Putter: 4 };
 const DORDER = DISCS.map((d, i) => i).sort((a, b) => TORDER[DISCS[a].t] - TORDER[DISCS[b].t] || DISCS[b].s - DISCS[a].s || DISCS[a].lv - DISCS[b].lv);
-const ANGLES = [{ n: 'Hyzer', b: .3 }, { n: 'Flat', b: 0 }, { n: 'Anhyzer', b: -.3 }];
+const ANGLES = [{ n: 'Hyzer', t: 'Tilt left', b: .3 }, { n: 'Flat', t: 'Upright', b: 0 }, { n: 'Anhyzer', t: 'Tilt right', b: -.3 }];
+// lo / hi / def: how far down and up you can aim, and where each throw starts (degrees)
+const STYLES = [{ n: 'Backhand', hand: 1, lo: -8, hi: 40, def: 7 }, { n: 'Forehand', hand: -1, lo: -8, hi: 40, def: 7 }, { n: 'Tomahawk', hand: 1, lo: 0, hi: 65, def: 28 }];
 
 /* ================= levels ================= */
 const MAXL = 25, xpFor = L => 20 * (L - 1) * (L + 2);
@@ -876,19 +893,27 @@ function sndCheer() { if (!AC) return; const t = AC.currentTime; for (let i = 0;
 function sndLevel() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1046, 1318].forEach((f, i) => tone(t + i * .08, .35, f, .1, 'triangle')); }
 
 /* ================= game state ================= */
-let PL = [], hole = 0, cur = -1, state = 'title', stT = 0, aimYaw = 0, power = 0, charging = false, F = null, angleI = 1, hand = 1, turnN = 0;
+let PL = [], hole = 0, cur = -1, state = 'title', stT = 0, aimYaw = 0, power = 0, charging = false, F = null, angleI = 1, hand = 1, turnN = 0, style = 0, loft = 7;
 const camPos = new V3(0, 30, -40), camLook = new V3(0, 0, 40), camGoalP = new V3(), camGoalL = new V3();
 let predict = null, predKey = '', mapView = false, introT = 0, paused = false;
 function player() { return PL[cur]; }
 function distToBasket(p) { return Math.hypot(H.bx - p.x, H.bz - p.z); }
-function puttMode() { const p = player(); return !!p && distToBasket(p) <= PUTT_R && DISCS[p.disc].putter; }
+function puttMode() { const p = player(); return !!p && distToBasket(p) <= PUTT_R && DISCS[p.disc].putter && style !== 2; }
+// one place builds every throw, so the aim line and the real throw always agree
+function makeFl(p, pw, yaw, b0) {
+  const d = DISCS[p.disc], putt = puttMode(), tm = style === 2, gy = groundH(p.x, p.z), fx_ = Math.sin(yaw), fz = Math.cos(yaw), over = Math.max(0, pw - 1);
+  const Fl = { x: p.x + fx_ * .5, y: gy + (tm ? 2 : 1.15), z: p.z + fz * .5, vx: 0, vy: 0, vz: 0, d: d, putt: putt, tm: tm, roll: tm ? b0 * 1.3 : 0, ta: 0, fa: 0, b0: putt ? 0 : b0, hand: hand, t: 0, mode: 'air', bank: 0, dr: 1 };
+  if (putt) { const dist = distToBasket(p), D = pw * (dist * 1.25 + 1.5), vh = (5.5 + D * .38) * clamp(1 - (loft - 7) / 33 * .58, .42, 1.3), T = Math.max(.4, D - .9) / vh, dy = H.by + 1.14 - Fl.y; Fl.vx = fx_ * vh; Fl.vz = fz * vh; Fl.vy = (dy + .5 * G * T * T) / T; }
+  else { const v0 = d.vmax * (.4 + .6 * Math.min(pw, 1)) * (1 + over * .35), la = loft * Math.PI / 180; Fl.vx = fx_ * v0 * Math.cos(la); Fl.vz = fz * v0 * Math.cos(la); Fl.vy = v0 * Math.sin(la); if (!tm) Fl.dr = 1 + Math.max(0, loft - 10) * .035; } // a steep nose-up throw stalls
+  return Fl;
+}
 const bagOf = p => DORDER.filter(i => DISCS[i].lv <= p.level);
 const rangeCat = d => d <= 45 ? 's' : d < 82 ? 'm' : 'l';
 function pickDisc(p, d) {
   const cat = rangeCat(d), bag = bagOf(p);
   if (p.pref[cat] != null && bag.includes(p.pref[cat])) return p.pref[cat];
   const want = cat === 's' ? ['Putter'] : cat === 'm' ? ['Midrange', 'Approach'] : ['Distance', 'Fairway'];
-  let best = -1; for (const i of bag) if (want.includes(DISCS[i].t) && (best < 0 || DISCS[i].lv > DISCS[best].lv)) best = i;
+  let best = -1; for (const i of bag) if (want.includes(DISCS[i].t) && Math.abs(DISCS[i].u + DISCS[i].f) <= 2 && (best < 0 || DISCS[i].lv > DISCS[best].lv)) best = i;
   return best < 0 ? bag[0] : best;
 }
 function newRound() {
@@ -914,7 +939,7 @@ function nextTurn() {
   const tee = left.filter(k => PL[k].strokes === 0).sort((a, b) => PL[a].teeOrder - PL[b].teeOrder);
   cur = tee.length ? tee[0] : left.sort((a, b) => distToBasket(PL[b]) - distToBasket(PL[a]))[0];
   const p = player(), d = distToBasket(p);
-  p.disc = pickDisc(p, d); angleI = 1; hand = 1;
+  style = 0; loft = STYLES[0].def; p.disc = pickDisc(p, d); angleI = 1; hand = 1;
   // face roughly down the line, but never exactly at the target: the aiming is yours
   let base = Math.atan2(H.bx - p.x, H.bz - p.z); if (p.strokes === 0) { const q = pathPt(HOLES[hole], d > 70 ? .45 : .9); base = Math.atan2(q.x, q.z); }
   const off = (d <= PUTT_R ? .035 + Math.random() * .05 : .06 + Math.random() * .1) * (Math.random() < .5 ? -1 : 1);
@@ -926,24 +951,25 @@ function nextTurn() {
   $('turnDot').style.background = p.color; renderBag(); updMeter(true);
 }
 function launch(pw) {
-  const p = player(), d = DISCS[p.disc], putt = puttMode(), gy = groundH(p.x, p.z);
+  const p = player(), d = DISCS[p.disc], putt = puttMode();
   const over = Math.max(0, pw - 1), pr0 = predictPower(), sweet = pr0 && pr0.p != null && Math.abs(pw - pr0.p) <= ZONE, err = (putt ? gauss() * (sweet ? .0025 : .006) : gauss() * (sweet ? .004 : .01) * Math.min(pw, 1)) + gauss() * over * (putt ? .35 : .45);
   if (sweet && !putt) setInfo('Clean release!', 1.2);
   pw *= 1 + gauss() * (sweet ? .012 : .025);
-  const yaw = aimYaw + err, fx_ = Math.sin(yaw), fz = Math.cos(yaw);
-  F = { x: p.x + fx_ * .5, y: gy + 1.15, z: p.z + fz * .5, vx: 0, vy: 0, vz: 0, d: d, putt: putt, ta: 0, fa: 0, b0: ANGLES[angleI].b * (putt ? 0 : 1) - over * 1.1 * Math.random(), hand: hand, t: 0, mode: 'air', bank: 0, spin: 0, sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null };
-  if (!putt) { const v0 = d.vmax * (.4 + .6 * Math.min(pw, 1)) * (1 + over * .35), la = 7 * Math.PI / 180; F.vx = fx_ * v0 * Math.cos(la); F.vz = fz * v0 * Math.cos(la); F.vy = v0 * Math.sin(la); }
-  else { const dist = distToBasket(p), D = pw * (dist * 1.25 + 1.5), vh = 5.5 + D * .38, T = D / vh, dy = H.by + 1.02 - F.y; F.vx = fx_ * vh; F.vz = fz * vh; F.vy = (dy + .5 * G * T * T) / T; }
+  F = Object.assign(makeFl(p, pw, aimYaw + err, ANGLES[angleI].b - over * 1.1 * Math.random()), { spin: 0, sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null });
   p.strokes++; p.lastX = p.x; p.lastZ = p.z; state = 'flight'; stT = 0; disc.visible = true; shadow.visible = true; discMat.color.setHex(d.col); trailCount = 0;
   trail.material.color.set(p.color); sndThrow(pw); rumble(120, .5);
   p.person.userData.hd.visible = false; p.throwT = 0;
 }
 function step(Fl, dt, wrld) {
   if (Fl.mode === 'air') {
-    if (!Fl.putt) { const d = Fl.d, rx = Fl.vx - H.wx, rz = Fl.vz - H.wz, h = Math.hypot(rx, rz) || 1e-3, dx = rx / h, dz = rz / h;
+    if (Fl.tm) { // tomahawk: starts on edge drifting right, rolls onto its back, then floats down to the left. Overstable discs roll over slower and go farther.
+      const d = Fl.d, rx = Fl.vx - H.wx, rz = Fl.vz - H.wz, h = Math.hypot(rx, rz) || 1e-3, dx = rx / h, dz = rz / h; Fl.roll = Math.min(2.6, Fl.roll + clamp(1.45 - (d.u + d.f) * .1, .8, 1.9) * dt);
+      const flat = Math.max(0, Math.sin(Fl.roll)), dec = (d.k * .72 + flat * .04) * h, al = (Fl.roll < Math.PI / 2 ? -1.9 : -9) * Math.cos(Fl.roll) * Math.min(1, h / 11); Fl.bank = Math.PI / 2 + Fl.roll;
+      Fl.vx += (-dx * dec + dz * al) * dt; Fl.vz += (-dz * dec - dx * al) * dt; Fl.vy += (flat * 3.6 * Math.min(1, h / 12) - G) * dt - Fl.vy * (.08 + flat * .5) * dt;
+    } else if (!Fl.putt) { const d = Fl.d, rx = Fl.vx - H.wx, rz = Fl.vz - H.wz, h = Math.hypot(rx, rz) || 1e-3, dx = rx / h, dz = rz / h;
       if (h > d.vmax * .8) { const tg = d.u * .075, r = Math.abs(d.u) * .4 * dt; Fl.ta += clamp(tg - Fl.ta, -r, r); }
       if (h < d.vl * 1.05) Fl.fa = Math.min(d.f * .26, Fl.fa + (d.f * .6 + .05) * dt);
-      const bank = Fl.b0 + Fl.ta + Fl.fa, lift = G * Math.min(1, (h / d.vl) * (h / d.vl)) * d.lift, dec = d.k * h, al = lift * Math.sin(bank) * .9 * Fl.hand; Fl.bank = bank;
+      const bank = Fl.b0 + Fl.ta + Fl.fa, lift = G * Math.min(1, (h / d.vl) * (h / d.vl)) * d.lift, dec = d.k * h * Fl.dr, al = lift * Math.sin(bank) * .9 * Fl.hand; Fl.bank = bank;
       Fl.vx += (-dx * dec + dz * al) * dt; Fl.vz += (-dz * dec - dx * al) * dt; Fl.vy += (lift * Math.cos(bank) - G) * dt - Fl.vy * .25 * dt;
     } else Fl.vy -= G * dt;
     Fl.x += Fl.vx * dt; Fl.y += Fl.vy * dt; Fl.z += Fl.vz * dt; Fl.t += dt;
@@ -1022,12 +1048,12 @@ function roundDone() {
 
 /* ================= power prediction & flight preview ================= */
 function predictPower() {
-  const p = player(), d = DISCS[p.disc], key = [cur, turnN, p.disc, angleI, hand, Math.round(aimYaw * 20)].join();
+  const p = player(), key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 2), Math.round(aimYaw * 20)].join();
   if (key === predKey) return predict; predKey = key;
   const dist = distToBasket(p);
   if (puttMode()) { predict = { putt: true, p: dist / (dist * 1.25 + 1.5) }; return predict; }
-  const fx_ = Math.sin(aimYaw), fz = Math.cos(aimYaw), gy = groundH(p.x, p.z); let best = null, maxD = 0;
-  const reach = pw => { const v0 = d.vmax * (.4 + .6 * pw), la = 7 * Math.PI / 180, Fl = { x: p.x + fx_ * .5, y: gy + 1.15, z: p.z + fz * .5, vx: fx_ * v0 * Math.cos(la), vz: fz * v0 * Math.cos(la), vy: v0 * Math.sin(la), d: d, putt: false, ta: 0, fa: 0, b0: ANGLES[angleI].b, hand: hand, t: 0, mode: 'air' };
+  let best = null, maxD = 0;
+  const reach = pw => { const Fl = makeFl(p, pw, aimYaw, ANGLES[angleI].b);
     while (Fl.mode === 'air') step(Fl, 1 / 40, false); return Math.hypot(Fl.x - p.x, Fl.z - p.z); };
   let lo = 0;
   for (let pw = .05; pw <= 1.001; pw += .05) { const D = reach(pw); maxD = Math.max(maxD, D); if (D >= dist) { best = pw; break; } lo = pw; }
@@ -1035,17 +1061,12 @@ function predictPower() {
   predict = { putt: false, p: best, maxFt: Math.round(maxD * FT) }; return predict;
 }
 function simPath(pw) {
-  const p = player(), d = DISCS[p.disc], gy = groundH(p.x, p.z), fx_ = Math.sin(aimYaw), fz = Math.cos(aimYaw), pts = [];
-  let Fl;
-  if (puttMode()) { const dist = distToBasket(p), D = pw * (dist * 1.25 + 1.5), vh = 5.5 + D * .38, T = D / vh, y0 = gy + 1.15, dy = H.by + 1.02 - y0;
-    Fl = { x: p.x + fx_ * .5, y: y0, z: p.z + fz * .5, vx: fx_ * vh, vz: fz * vh, vy: (dy + .5 * G * T * T) / T, d: d, putt: true, ta: 0, fa: 0, b0: 0, hand: hand, t: 0, mode: 'air' }; }
-  else { const over = Math.max(0, pw - 1), v0 = d.vmax * (.4 + .6 * Math.min(pw, 1)) * (1 + over * .35), la = 7 * Math.PI / 180;
-    Fl = { x: p.x + fx_ * .5, y: gy + 1.15, z: p.z + fz * .5, vx: fx_ * v0 * Math.cos(la), vz: fz * v0 * Math.cos(la), vy: v0 * Math.sin(la), d: d, putt: false, ta: 0, fa: 0, b0: ANGLES[angleI].b, hand: hand, t: 0, mode: 'air' }; }
+  const pts = [], Fl = makeFl(player(), pw, aimYaw, ANGLES[angleI].b), deg = Math.round(Math.atan2(Fl.vy, Math.hypot(Fl.vx, Fl.vz)) * 57.3);
   pts.push(new V3(Fl.x, Fl.y, Fl.z)); let k = 0;
   while (Fl.mode === 'air' && k < 800) { step(Fl, 1 / 40, false); k++; if (k % 2 === 0) pts.push(new V3(Fl.x, Fl.y, Fl.z));
     if (Fl.putt && Math.hypot(Fl.x - H.bx, Fl.z - H.bz) < .3 && Fl.y < H.by + 1.4) break; }
   pts.push(new V3(Fl.x, Fl.y, Fl.z));
-  return { pts: pts, land: { x: Fl.x, z: Fl.z } };
+  return { pts: pts, land: { x: Fl.x, z: Fl.z }, deg: deg };
 }
 // flight line: a camera-facing ribbon updated in place (no geometry rebuilds while aiming)
 const RIB_N = 200, ribPos = new Float32Array(RIB_N * 2 * 3), ribGeo = new THREE.BufferGeometry();
@@ -1073,9 +1094,9 @@ function drawAim(now) {
   const p = player(); if (!p) return; p.person.rotation.y = aimYaw;
   const pr = predictPower(), pt = puttMode();
   const pw = state === 'charge' ? Math.max(.08, Math.min(power, 1)) : (pr.p != null ? pr.p : 1);
-  const key = [cur, turnN, p.disc, angleI, hand, Math.round(aimYaw * 600), Math.round(pw * 80)].join();
+  const key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 4), Math.round(aimYaw * 600), Math.round(pw * 80)].join();
   if (key !== PV.key) {
-    PV.key = key; const s = simPath(pw); PV.pts = s.pts; PV.land = s.land; PV.w = pt ? .022 : .06;
+    PV.key = key; const s = simPath(pw); setTxt('loftT', (s.deg > 0 ? '+' : s.deg < 0 ? '−' : '') + Math.abs(s.deg) + '°'); PV.pts = s.pts; PV.land = s.land; PV.w = pt ? .022 : .06;
     const L = s.pts.length, W = pt ? .1 : .3;
     for (let i = 0; i < stripN; i++) { const ia = Math.round(i * (L - 1) / (stripN - 1)), a = s.pts[ia], b = s.pts[Math.min(L - 1, ia + 1)], b0 = s.pts[Math.max(0, ia - 1)];
       let dx = b.x - b0.x, dz = b.z - b0.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const y = groundH(a.x, a.z) + .07;
@@ -1094,7 +1115,7 @@ function aimCam() {
   const p = player(), gy = groundH(p.x, p.z), fx_ = Math.sin(aimYaw), fz = Math.cos(aimYaw), lx = Math.cos(aimYaw), lz = -Math.sin(aimYaw), pt = puttMode();
   const back = pt ? 3.6 : 5.2, up = pt ? 2.1 : 2.6;
   camGoalP.set(p.x - fx_ * back + lx * .6, gy + up, p.z - fz * back + lz * .6);
-  const ahead = pt ? Math.max(2, distToBasket(p)) : 26; camGoalL.set(p.x + fx_ * ahead, (pt ? H.by + .9 : gy + 1.6), p.z + fz * ahead);
+  const ahead = pt ? Math.max(2, distToBasket(p)) : 26, tilt = clamp(loft - 7, -15, 45) * Math.PI / 180 * .42; camGoalL.set(p.x + fx_ * ahead, (pt ? H.by + .9 : gy + 1.6) + ahead * Math.tan(tilt), p.z + fz * ahead);
   const sy = groundH(camGoalP.x, camGoalP.z) + .8; if (camGoalP.y < sy) camGoalP.y = sy;
 }
 function mapCam() { const p = player(), mx = (p.x + H.bx) / 2, mz = (p.z + H.bz) / 2, d = Math.max(30, distToBasket(p)); camGoalP.set(mx - Math.sin(aimYaw) * d * .35, groundH(mx, mz) + d * .95 + 14, mz - Math.cos(aimYaw) * d * .35); camGoalL.set(mx, groundH(mx, mz), mz); }
@@ -1113,19 +1134,24 @@ function updateCamera(dt) {
 
 /* ================= input ================= */
 const K = {}, KE = {};
-let padPrev = [], padState = null, padOn = false, stickNav = 0, stickX = 0, dragId = null, dragX = 0;
+let padPrev = [], padState = null, padOn = false, stickNav = 0, stickX = 0, dragId = null, dragX = 0, dragY = 0, dragAx = 0, dragSx = 0, dragSy = 0;
+const aimUp = v => { const S = STYLES[style]; loft = clamp(loft + v, S.lo, S.hi); };
 addEventListener('keydown', e => { audioInit(); if (e.target && e.target.tagName === 'INPUT') return; K[e.code] = true; if (!e.repeat) KE[e.code] = true; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.code) && !curScr) e.preventDefault(); });
 addEventListener('keyup', e => { K[e.code] = false; });
 const cv = renderer.domElement;
-cv.addEventListener('pointerdown', e => { audioInit(); if (state === 'intro') { introT = Math.max(introT, 3.3); return; } if (state !== 'aim') return; dragId = e.pointerId; dragX = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
-cv.addEventListener('pointermove', e => { if (e.pointerId !== dragId || state !== 'aim') return; const dx = e.clientX - dragX; dragX = e.clientX; aimYaw -= dx * (puttMode() ? .0006 : .0021) * (mapView ? 1.6 : 1); });
+cv.addEventListener('pointerdown', e => { audioInit(); if (state === 'intro') { introT = Math.max(introT, 3.3); return; } if (state !== 'aim') return; dragId = e.pointerId; dragX = dragSx = e.clientX; dragY = dragSy = e.clientY; dragAx = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+cv.addEventListener('pointermove', e => { if (e.pointerId !== dragId || state !== 'aim') return; const dx = e.clientX - dragX, dy = e.clientY - dragY; dragX = e.clientX; dragY = e.clientY;
+  if (!dragAx) { const ax = Math.abs(dragX - dragSx), ay = Math.abs(dragY - dragSy); if (Math.max(ax, ay) < 7) return; dragAx = ay > ax && !mapView ? 2 : 1; } // each drag goes sideways or up/down, so one never spoils the other
+  if (dragAx === 2) { aimUp(-dy * .13); return; }
+  aimYaw -= dx * (puttMode() ? .0006 : .0021) * (mapView ? 1.6 : 1); });
 cv.addEventListener('pointerup', e => { if (e.pointerId === dragId) dragId = null; });
 cv.addEventListener('pointercancel', e => { if (e.pointerId === dragId) dragId = null; });
 const thr = $('throw');
 thr.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); try { thr.setPointerCapture(e.pointerId); } catch (er) {} startCharge(); thr.classList.add('act'); });
 const relT = () => { thr.classList.remove('act'); releaseCharge(); };
 thr.addEventListener('pointerup', relT); thr.addEventListener('pointercancel', relT);
-let nudge = 0;
+let nudge = 0, nudgeV = 0;
+for (const [id, v] of [['nU', 1], ['nD', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudgeV = v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudgeV = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['nL', 1], ['nR', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudge = -v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudge = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 function startCharge() { if (state !== 'aim' || paused || curScr) return; state = 'charge'; charging = true; power = 0; mapView = false; }
 function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } launch(power); } }
@@ -1142,12 +1168,15 @@ function gameInput(dt) {
   const p = padState, aimRate = puttMode() ? .25 : .8;
   let ax = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0); if (K.ShiftLeft || K.ShiftRight) ax *= .25;
   if (p) { const lx = p.ax[0] || 0, rx = p.ax[2] || 0; if (Math.abs(lx) > .15) ax += Math.sign(lx) * Math.pow((Math.abs(lx) - .15) / .85, 1.6); if (Math.abs(rx) > .15) ax += Math.sign(rx) * (Math.abs(rx) - .15) / .85 * .18; }
+  let ay = (K.ArrowUp || K.KeyW ? 1 : 0) - (K.ArrowDown || K.KeyS ? 1 : 0); if (K.ShiftLeft || K.ShiftRight) ay *= .3;
+  if (p) { const ry = p.ax[3] || 0; if (Math.abs(ry) > .25) ay -= Math.sign(ry) * (Math.abs(ry) - .25) / .75; }
+  ay += nudgeV * .7; if (state === 'aim' && ay) aimUp(ay * 20 * dt);
   ax += nudge * .32; if (state === 'aim') aimYaw -= ax * aimRate * dt;
   const holdDown = !!K.Space || (p && (p.cur[0] || (p.gp.buttons[7] && p.gp.buttons[7].value > .4)));
   if (holdDown && state === 'aim' && !charging) startCharge(); else if (!holdDown && charging && !thr.classList.contains('act')) releaseCharge();
   if (state === 'aim') {
     if (KE.KeyQ || (p && p.edge(4))) cycleDisc(-1); if (KE.KeyE || (p && p.edge(5))) cycleDisc(1); if (KE.KeyB) openBag();
-    if (KE.KeyF || (p && p.edge(2))) toggleStyle(); if (KE.ArrowUp || (p && p.edge(12))) setAngle(angleI - 1); if (KE.ArrowDown || (p && p.edge(13))) setAngle(angleI + 1);
+    if (KE.KeyF || (p && p.edge(2))) toggleStyle(); if (KE.KeyR) setAngle((angleI + 1) % 3); if (p && p.edge(12)) setAngle(angleI - 1); if (p && p.edge(13)) setAngle(angleI + 1);
     if (KE.KeyM || (p && p.edge(3))) toggleMap();
   }
   if (state === 'intro' && (KE.Space || KE.Enter || (p && p.edge(0)))) introT = 3.3;
@@ -1165,9 +1194,10 @@ function pumpToast(dt) { if (toastBusy > 0) toastBusy -= dt; else if (toastQ.len
 function setInfo(t, s) { setTxt('info', t); infoT = s; }
 function renderBag() { const p = player(); if (!p) return; const d = DISCS[p.disc];
   $('dDot').style.background = d.css; setTxt('dName', d.n); setTxt('dNums', d.t + ' · ' + d.nums);
-  setTxt('bStyle', hand > 0 ? 'Backhand' : 'Forehand'); setTxt('bAngle', ANGLES[angleI].n); p.person.userData.hm.color.setHex(d.col); }
+  setTxt('bStyle', STYLES[style].n); setTxt('bAngle', style === 2 ? ANGLES[angleI].t : ANGLES[angleI].n); p.person.userData.hd.rotation.set(style === 2 ? 0 : Math.PI / 2, 0, style === 2 ? -Math.PI / 2 : 0); p.person.userData.hm.color.setHex(d.col); }
 function setDisc(i) { const p = player(); if (state !== 'aim' || !p || DISCS[i].lv > p.level) return; p.disc = i; p.pref[rangeCat(distToBasket(p))] = i; renderBag(); predKey = ''; }
-function toggleStyle() { if (state !== 'aim') return; hand = -hand; renderBag(); }
+function toggleStyle() { if (state !== 'aim') return; const was = STYLES[style], keep = loft - was.def; style = (style + 1) % 3; const S = STYLES[style]; hand = S.hand; loft = style === 1 ? clamp(S.def + keep, S.lo, S.hi) : S.def; angleI = 1; renderBag(); updMeter(true);
+  if (style === 2) setInfo('Up and over, finishes left', 2.2); }
 function setAngle(i) { if (state !== 'aim') return; angleI = clamp(i, 0, 2); renderBag(); }
 function toggleMap() { if (state === 'aim') mapView = !mapView; }
 $('bStyle').onclick = toggleStyle; $('bAngle').onclick = () => setAngle((angleI + 1) % 3); $('bMap').onclick = toggleMap; $('bDisc').onclick = () => openBag();
@@ -1199,9 +1229,10 @@ function fillCard(tbl) {
 }
 function discCard(i, lvl, sel) { const d = DISCS[i], lock = d.lv > lvl;
   return '<button class="dcard' + (sel ? ' sel' : '') + (lock ? ' lock' : '') + '" data-d="' + i + '" data-nav' + (lock ? ' aria-disabled="true"' : '') + '><b class="dot" style="background:' + d.css + '"></b><span><span class="t lil">' + esc(d.n) + '</span><small>' + d.t + (lock ? ' · 🔒 Level ' + d.lv : '') + '</small><small class="nums">' + d.nums + '</small></span></button>'; }
+const byLock = lv => DORDER.filter(i => DISCS[i].lv <= lv).concat(DORDER.filter(i => DISCS[i].lv > lv).sort((a, b) => DISCS[a].lv - DISCS[b].lv)); // yours first, then whatever unlocks next
 function openBag() { const p = player(); if (!p || state !== 'aim' || curScr) return; paused = true;
   $('bagTitle').textContent = p.name + '’s bag · Level ' + p.level;
-  $('bagGrid').innerHTML = DORDER.map(i => discCard(i, p.level, i === p.disc)).join('');
+  $('bagGrid').innerHTML = byLock(p.level).map(i => discCard(i, p.level, i === p.disc)).join('');
   for (const b of $('bagGrid').querySelectorAll('[data-d]')) b.onclick = () => { const i = +b.dataset.d; if (DISCS[i].lv > p.level) { setInfo(DISCS[i].n + ' unlocks at level ' + DISCS[i].lv, 2); return; } paused = false; show(null); setDisc(i); };
   show('bagS'); }
 $('bBagBack').onclick = () => { paused = false; show(null); };
@@ -1210,8 +1241,8 @@ function renderLocker() { readNames(); const names = ST.names; lockFor = clamp(l
   $('lockTabs').innerHTML = names.length > 1 ? names.map((n, i) => '<button class="ptab' + (i === lockFor ? ' sel' : '') + '" data-p="' + i + '" data-nav>' + esc(n) + '</button>').join('') : '';
   for (const b of $('lockTabs').querySelectorAll('[data-p]')) b.onclick = () => { lockFor = +b.dataset.p; renderLocker(); };
   const xp = peekXP(names[lockFor]), L = lvlOf(xp), got = DISCS.filter(d => d.lv <= L).length;
-  $('lockLvl').textContent = names[lockFor] + ' · Level ' + L + (L < MAXL ? ' · ' + (xpFor(L + 1) - xp) + ' XP to next' : ' · max level') + ' · ' + got + ' of 20 discs';
-  $('lockGrid').innerHTML = DORDER.map(i => discCard(i, L, false)).join(''); }
+  $('lockLvl').textContent = names[lockFor] + ' · Level ' + L + (L < MAXL ? ' · ' + (xpFor(L + 1) - xp) + ' XP to next' : ' · max level') + ' · ' + got + ' of ' + DISCS.length + ' discs';
+  $('lockGrid').innerHTML = byLock(L).map(i => discCard(i, L, false)).join(''); }
 
 /* ================= menus ================= */
 let curScr = $('title');
@@ -1302,16 +1333,18 @@ function frame(now) {
 }
 function drawDisc(dt) {
   disc.position.set(F.x, F.y, F.z); const hv = Math.hypot(F.vx, F.vz), yaw = Math.atan2(F.vx, F.vz);
-  disc.rotation.order = 'YXZ'; disc.rotation.set(F.mode === 'air' ? -.08 : 0, yaw, F.mode === 'air' ? F.bank * F.hand : 0);
+  disc.rotation.order = 'YXZ'; disc.rotation.set(F.mode === 'air' ? -.08 : 0, yaw, F.mode === 'air' ? -F.bank * F.hand : F.tm && F.roll > .8 ? Math.PI : 0);
   F.spin += dt * (F.mode === 'air' ? 28 : hv * 4); disc.userData.st.rotation.y = F.spin;
   const gy = groundH(F.x, F.z), ht = F.y - gy; shadow.position.set(F.x, gy + .03, F.z); shadow.scale.setScalar(.5 * (1 + ht * .08)); shadow.material.opacity = clamp(1 - ht / 30, .15, 1);
   if (F.mode === 'air' && trailCount < trailN) { trailPos[trailCount * 3] = F.x; trailPos[trailCount * 3 + 1] = F.y; trailPos[trailCount * 3 + 2] = F.z; trailCount++; trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, trailCount); }
 }
 function animPerson(dt) {
   const p = player(); if (!p || !p.person) return; const arm = p.person.userData.arm;
-  if (state === 'charge') { arm.rotation.z = lerp(arm.rotation.z, hand > 0 ? -1.3 : .3, 1 - Math.exp(-8 * dt)); arm.rotation.x = lerp(arm.rotation.x, -.2 * power, .2); p.person.rotation.y = aimYaw + (hand > 0 ? .5 : -.4) * Math.min(power, 1); }
+  if (style === 2 && state === 'charge') { arm.rotation.x = lerp(arm.rotation.x, 2.5, 1 - Math.exp(-8 * dt)); arm.rotation.z = lerp(arm.rotation.z, 0, .2); p.person.rotation.y = aimYaw; }
+  else if (style === 2 && (state === 'flight' || state === 'rest')) { p.throwT = (p.throwT || 0) + dt; arm.rotation.x = lerp(2.5, 5, ease(clamp(p.throwT / .25, 0, 1))); arm.rotation.z = 0; p.person.rotation.y = aimYaw; }
+  else if (state === 'charge') { arm.rotation.z = lerp(arm.rotation.z, hand > 0 ? -1.3 : .3, 1 - Math.exp(-8 * dt)); arm.rotation.x = lerp(arm.rotation.x, -.2 * power, .2); p.person.rotation.y = aimYaw + (hand > 0 ? .5 : -.4) * Math.min(power, 1); }
   else if (state === 'flight' || state === 'rest') { p.throwT = (p.throwT || 0) + dt; const k = ease(clamp(p.throwT / .25, 0, 1)); arm.rotation.z = lerp(hand > 0 ? -1.3 : .3, hand > 0 ? .9 : -1.2, k); p.person.rotation.y = aimYaw - (hand > 0 ? .4 : -.3) * k; }
-  else if (state === 'aim') { arm.rotation.z = lerp(arm.rotation.z, 0, .1); p.person.userData.hd.visible = true; }
+  else if (state === 'aim') { arm.rotation.z = lerp(arm.rotation.z, 0, .1); arm.rotation.x = lerp(arm.rotation.x, 0, .1); p.person.userData.hd.visible = true; }
 }
 try { buildHole(0); renderPlayers(); renderCourse(); resize(); applyShadows(); $('boot').style.display = 'none'; requestAnimationFrame(frame); cloudInit(); }
 catch (err) { $('boot').textContent = 'Could not start: ' + (err && err.message || err) + ' — screenshot this for Claude'; $('boot').style.fontSize = '18px'; $('boot').style.padding = '24px'; $('boot').style.textAlign = 'center'; }

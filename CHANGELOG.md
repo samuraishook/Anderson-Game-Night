@@ -5,6 +5,11 @@
   with separate leaves, detailed bark, roots and limbs, needled pine boughs, leaf-shaped
   shadows and a light sway in the wind. Hole layouts are unchanged.
 - Leaves between the camera and the player fade while aiming, so trees don't block a throw.
+- Aspen Ridge Disc Golf: aim up and down (drag, the up/down buttons, right stick or arrow keys).
+- New tomahawk throw, next to backhand and forehand.
+- 27 more discs (47 in all), including Sidewinder and Jade, which everyone has from level 1.
+- The bag lists your unlocked discs first, then the next ones to unlock.
+- Fixed: well-released putts from past about 20 ft clanked off the top of the basket.
 
 ## 1.2 (released 2026-12-16)
 - Online play is switched on: the app is linked to the family's Firebase project.
