@@ -1350,8 +1350,8 @@ const backOf = pw => puttMode() ? .2 + .8 * Math.min(pw, 1) : .3 + .7 * Math.min
 const _S = new V3(), _H = new V3(), _C = new V3(), _a2 = new V3(), _fz = new V3(), _ax = new V3(), _m = new THREE.Matrix4(), RD = Math.PI / 180;
 function swingAt(p) { const t = p.throwT; if (t < p.tb) return -lerp(p.b0, p.B, ease(clamp(t / p.tb, 0, 1))); if (t < p.rel) { const s = (t - p.tb) / (p.rel - p.tb); return -p.B * (1 - s * s); } const s = clamp((t - p.rel) / (puttMode() ? .45 : .55), 0, 1), e = 1 - (1 - s) * (1 - s); return (puttMode() ? p.B : .4 + .6 * p.B) * e; }
 function poseGolfer(p, u) {
-  setClub(p); p.person.userData.club.visible = true; p.person.userData.bl.visible = true; const g = p.person, U = g.userData, d = DISCS[p.disc], pt = d.putter, bk = Math.max(0, -u), fw = Math.max(0, u), T = performance.now(), gy = topH(p.x, p.z), cy = Math.cos(aimYaw), sy = Math.sin(aimYaw); p.sw = u;
-  g.position.set(p.x, gy, p.z); g.rotation.set(0, aimYaw, 0); const lift = (x, z) => topH(p.x + x * cy + z * sy, p.z - x * sy + z * cy) - gy;
+  setClub(p); p.person.userData.club.visible = true; p.person.userData.bl.visible = true; const g = p.person, U = g.userData, d = DISCS[p.disc], pt = d.putter, bk = Math.max(0, -u), fw = Math.max(0, u), T = performance.now(), gy = topH(p.ox, p.oz), cy = Math.cos(aimYaw), sy = Math.sin(aimYaw); p.sw = u;
+  g.position.set(p.ox, gy, p.oz); g.rotation.set(0, aimYaw, 0); const lift = (x, z) => topH(p.ox + x * cy + z * sy, p.oz - x * sy + z * cy) - gy;
   const L = (pt ? .6 : .5) * (1 - .72 * (pt ? 0 : sstep(fw))), hipY = .8 + (pt ? 0 : fw * .06), ay = -.975, axx = -.22, rh = .53, sh0 = .5, L0 = pt ? .6 : .5, hy = .8 + Math.cos(L0) * sh0 + ay * rh - .03, hx = Math.sqrt(Math.max(.05, d.len * d.len - hy * hy)), x0 = hx - axx * rh + Math.sin(L0) * sh0, gl = lift(x0, 0), bx = x0 + (pt ? 0 : bk * .02 - fw * .04), bz = pt ? 0 : -bk * .05 + fw * .13;
   const turn = pt ? u * 10 : u < 0 ? u * 88 : u * 102, hipT = pt ? 0 : u < 0 ? u * 42 : u * 86, yw = (-90 + turn) * RD, hw = (-90 + hipT) * RD;
   U.pelvis.position.set(bx, hipY + gl, bz); U.pelvis.rotation.y = hw; U.bl.position.set(x0, gl + .03, 0);
@@ -1884,6 +1884,7 @@ function drawDisc(dt) {
 }
 function animPerson(dt) {
   const p = player(); if (!p || !p.person || !p.person.visible || state === 'drive' || (state === 'watch' && NET.look && NET.look.c)) return;
+  if (p.ox == null || state === 'aim' || state === 'watch' || state === 'charge' || state === 'windup') { p.ox = p.x; p.oz = p.z; } // the golfer stays where the shot was hit
   if (state === 'aim' || state === 'watch') poseGolfer(p, Math.abs(p.sw || 0) < .004 ? 0 : (p.sw || 0) * Math.exp(-9 * dt)); // holding SWING takes the club back, so letting go swings it through
   else if (state === 'charge') poseGolfer(p, lerp(p.sw || 0, -backOf(Math.max(power, .05)), 1 - Math.exp(-10 * dt)));
   else { if (state !== 'windup') p.throwT += dt; poseGolfer(p, swingAt(p)); }

@@ -1,6 +1,11 @@
 # Changelog
 
 ## 1.9 (in progress)
+- Aspen Ridge Disc Golf: characters to unlock. Taylor at level 3, Dayton at level 5 and
+  Mr. Therapist Wyatt at level 8. Each has their own look and things to say. Picks save to the
+  player's name and show up in online games.
+- Aspen Ridge: the thrower no longer jumps into the basket (or to the disc) after a throw, and
+  steps back for very short putts. Same fix for the golfer in Birdie Hollow.
 - New game: Birdie Hollow, a 3D golf game (`par3.html`). 12 par-3 courses plus six 18-hole,
   par-72 courses with par 4s and 5s (216 holes):
   ponds with ducks, island greens, cliffs, rivers, canyons, redwoods, night golf and lava.
