@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.11 (in progress)
+## 1.12 (in progress)
+
+## 1.11 (released 2026-12-17)
+- Aspen Ridge Disc Golf: Dry Creek, the real 12-hole course at Dry Creek Trail Park in Lehi, Utah
+  (31 courses, 282 holes). Laid out from the city's 2026 course map, with the real distances and
+  pars, the creek, trails, trees and fences. It is first on the course picker under "Real course".
+- Dry Creek hole 1 throws over the sunken grass field, and hole 11 throws down off the hill.
 
 ## 1.10 (released 2026-12-17)
 - Birdie Hollow: a detailed golf ball with real dimples, a logo, a number and an alignment line.
