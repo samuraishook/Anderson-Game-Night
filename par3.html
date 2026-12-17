@@ -117,7 +117,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Birdie Hollow Golf</title>
-<meta name="claude:search" content="A 3D golf game for one to four players on one phone or up to six online with a game code, with twelve par-3 courses and six 18-hole courses of par 3s, 4s and 5s. You drive a golf cart to every shot, with ramps to jump and gnomes to bowl over. Courses have: duck ponds, island greens, sea cliffs, rivers, bunkers, canyon carries, night golf, redwoods and lava. Fourteen clubs from driver to 72 degree wedge plus a spider putter, and each player can set how far they hit every club. Works with touch, keyboard or a game controller.">
+<meta name="claude:search" content="A 3D golf game for one to four players on one phone or up to six online with a game code, with twelve par-3 courses and eight 18-hole courses of par 3s, 4s and 5s, including long driver courses with holes over 600 yards. Greens have real slopes, ridges and two levels to read. You drive a golf cart to every shot, with ramps to jump, gnomes to bowl over and a cooler of cold ones (or root beer) to sip. Courses have: duck ponds, island greens, sea cliffs, rivers, bunkers, canyon carries, night golf, redwoods and lava. Fourteen clubs from driver to 72 degree wedge plus a spider putter, and each player can set how far they hit every club. Works with touch, keyboard or a game controller.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -260,6 +260,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 #drv{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}#drv.on{display:block}
 #dZone{position:absolute;left:0;bottom:0;width:58%;height:52%;pointer-events:auto;touch-action:none}#dBase{position:absolute;left:calc(26px + var(--sl));top:calc(100% - 166px - var(--sb));width:124px;height:124px;border-radius:50%;background:rgba(18,14,10,.38);border:3px solid rgba(255,255,255,.55);pointer-events:none}#dNub{position:absolute;left:32px;top:32px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 8px rgba(0,0,0,.4)}
 #dBoost,#dHonk{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:4px solid #fff;color:#fff;overflow:hidden;text-shadow:0 2px 0 rgba(0,0,0,.5)}#dBoost{right:calc(18px + var(--sr));bottom:calc(22px + var(--sb));width:108px;height:108px;font-size:21px;background:#5a3210}#dBoost span{position:relative}#dFuel{position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(#ffb03a,#ff5a1a);transform-origin:bottom}
+#dBeer{position:absolute;pointer-events:auto;touch-action:none;right:calc(30px + var(--sr));bottom:calc(236px + var(--sb));width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:#d9a21b;color:#fff;font-size:13px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center}#dBeer i{font-style:normal;font-size:26px}#dBeer.no{filter:grayscale(1) brightness(.8)}#dBeer:active{filter:brightness(1.2)}
 #dHonk{right:calc(26px + var(--sr));bottom:calc(144px + var(--sb));width:78px;height:78px;font-size:17px;background:#2379c9}#dBoost:active,#dHonk:active{filter:brightness(1.2)}#dSkip{position:absolute;right:calc(10px + var(--sr));top:calc(62px + var(--st));height:42px;padding:0 14px;font-size:14px;pointer-events:auto}@media (max-width:640px){#dSkip{top:calc(176px + var(--st))}}
 #endFun{font-size:15px;color:var(--gold);margin-top:8px}
 #mGreen{position:absolute;top:0;bottom:0;background:rgba(60,200,90,.45);display:none}
@@ -291,11 +292,11 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <button id="throw" class="lil" aria-label="Hold to swing">SWING</button>
 </div>
 
-<div id="drv"><div id="dZone"><div id="dBase"><i id="dNub"></i></div></div><button id="dSkip" class="sign" data-nav>Skip ride ›</button><button id="dHonk" class="lil">HONK</button><button id="dBoost" class="lil"><b id="dFuel"></b><span>BOOST</span></button></div>
+<div id="drv"><div id="dZone"><div id="dBase"><i id="dNub"></i></div></div><button id="dSkip" class="sign" data-nav>Skip ride ›</button><button id="dHonk" class="lil">HONK</button><button id="dBeer" class="lil"><i id="dBeerI">🍺</i><span id="dBeerN">SIP</span></button><button id="dBoost" class="lil"><b id="dFuel"></b><span>BOOST</span></button></div>
 
 <div class="screen on" id="title"><div class="in">
   <h1 class="lil">Birdie<br>Hollow</h1>
-  <div class="tag">18 courses · 216 holes · drive the cart to every shot</div>
+  <div class="tag">20 courses · 252 holes · drive the cart to every shot</div>
   <div id="cTier"><button data-tier="" data-nav>All</button><button data-tier="P" data-nav>Par 3s</button><button data-tier="F" data-nav>18 holes</button><button data-tier="B" data-nav>Beginner</button><button data-tier="M" data-nav>Medium</button><button data-tier="A" data-nav>Advanced</button></div>
   <div id="cPick" class="sign"><button id="cPrev" data-nav aria-label="Previous course">◀</button><div class="ci"><div class="lil" id="cName"></div><div id="cSub"></div><div id="cMeta"></div><div id="cDots"></div></div><button id="cNext" data-nav aria-label="Next course">▶</button></div>
   <div id="players"></div>
@@ -315,12 +316,12 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <p><b>Aim yourself.</b> Drag left or right, or use ◀ ▶. Drag up or down, or use ▲ ▼, to hit it higher or lower. Wind pushes the ball, so line up a little into it.</p>
   <p><b>Set your distances.</b> Tap <b>My distances</b> on the main screen (or in the pause menu) and put in how far you carry each club. They save to your name.</p>
   <p><b>Shots.</b> Tap <b>Full shot</b> to switch to a <b>Punch</b> (low, runs out) or a <b>Flop</b> (high, stops fast). <b>Draw</b> bends left and <b>Fade</b> bends right.</p>
-  <p><b>Golf cart.</b> After each shot you drive to your ball. Push the stick the way you want to go and follow the colored beam. Hold <b>BOOST</b>, hit the ramps, bowl over the gnomes (each one refills some boost) and <b>HONK</b> at anything that moves. It floats, and it has a parachute. In a hurry? Tap <b>Skip ride</b>, or turn rides off in the pause menu.</p>
-  <p><b>Par 4s and 5s.</b> Your first shots aim for the fairway, not the flag. If the green is out of reach, let go at the top of the meter for a full swing.</p>
-  <p><b>Putting.</b> The white dots on the green run downhill. Aim above the slope and let the ball fall into the cup. Hit it too hard and it can lip out.</p>
+  <p><b>Golf cart.</b> After each shot you drive to your ball. Just hold the stick forward and the cart steers itself to your ball and round the trees, or push it left or right to go your own way. Hold <b>BOOST</b>, hit the ramps, bowl over the gnomes (each one refills some boost) and <b>HONK</b> at anything that moves. Tap <b>SIP</b> for a cold one from the cooler: three a hole, and every third one gets a big burp. Want root beer instead? Switch the cooler in the pause menu. It floats, and it has a parachute. In a hurry? Tap <b>Skip ride</b>, or turn rides off in the pause menu.</p>
+  <p><b>Par 4s and 5s.</b> Your first shots aim for the fairway, not the flag. If the green is out of reach, let go at the top of the meter for a full swing. Want to let the driver loose? <b>Big Sky Ranch</b> and <b>Thunder Ridge</b> are the long ones, with par 5s over 600 yards. The aim line on full shots only shows where the ball first lands, not how far it rolls.</p>
+  <p><b>Putting.</b> Greens roll now, with slopes, ridges and two-level greens. The line only shows the first half of the putt, and the white mark on the meter is the speed for a <b>flat</b> green: hit it a bit past the mark going uphill and a bit short of it going downhill. The white dots on the green run downhill, so aim above the slope and let the ball fall in. Hit it too hard and it can lip out.</p>
   <p><b>Lies.</b> Rough takes a little distance, bunkers take more, and both make you less accurate. Water, lava and canyons cost a penalty stroke.</p>
   <p><b>Play online.</b> Tap <b>Play online with a code</b> and share the 4 letters. Up to 6 people play on their own phones, each with their own distances.</p>
-  <p><b>Controller:</b> left stick aims · hold A or RT to swing · LB/RB change club · X shot type · D-pad up/down draw or fade · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim (Shift = fine), hold Space, Q/E club, B clubs, F shot type, R draw or fade, M map, Tab card, Esc pause. <b>In the cart:</b> left stick or arrows drive, X or Space boosts, Y or H honks, View or Enter skips.</p>
+  <p><b>Controller:</b> left stick aims · hold A or RT to swing · LB/RB change club · X shot type · D-pad up/down draw or fade · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim (Shift = fine), hold Space, Q/E club, B clubs, F shot type, R draw or fade, M map, Tab card, Esc pause. <b>In the cart:</b> left stick or arrows drive, X or Space boosts, Y or H honks, LB or G sips, View or Enter skips.</p>
   </div>
   <button class="btn go lil" id="bHowBack" data-nav data-back>Got it</button>
 </div></div>
@@ -373,6 +374,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <button class="btn sec" id="bPDist" data-nav>My distances</button>
   <button class="btn sec" id="bPHow" data-nav>How to play</button>
   <button class="btn sec" id="bRide" data-nav>Cart rides: On</button>
+  <button class="btn sec" id="bDrink" data-nav>Cart cooler: Beer</button>
   <button class="btn sec" id="bQuality" data-nav>Graphics: High</button>
   <button class="btn sec" id="bQuit" data-nav>Quit round</button>
   <button class="btn sec" id="bHub2" data-nav style="display:none">‹ Back to Game Night</button>
@@ -422,7 +424,7 @@ const STYLES = [{ n: 'Full shot', lo: -6, hi: 12, def: 0, la: 0, c: 1, sp: 1 }, 
 const ydRange = i => [Math.round(DISCS[i].yd * .4 / 5) * 5, Math.round(DISCS[i].yd * 1.5 / 5) * 5];
 const ydOf = (name, i) => { const d = ST.dist[pkey(name)], v = d && +d[i]; return v > 0 ? clamp(v, ...ydRange(i)) : DISCS[i].yd; };
 // what each kind of ground does: how much of a full shot you keep, how far it kicks, how fast it rolls out, how well spin bites
-const LIES = { tee: { n: 'Tee', c: 1, e: .34, f: .72, r: 1.5, g: .7, er: 1 }, fair: { n: 'Fairway', c: 1, e: .34, f: .7, r: 1.7, g: .8, er: 1 }, green: { n: 'Green', c: 1, e: .3, f: .68, r: .62, g: 1, er: 1 }, fringe: { n: 'Apron', c: 1, e: .3, f: .66, r: 1.15, g: .9, er: 1 }, rough: { n: 'Rough', c: .9, e: .2, f: .46, r: 4.6, g: .4, er: 1.5 }, sand: { n: 'Bunker', c: .8, e: .04, f: .2, r: 9, g: .6, er: 1.7 } };
+const LIES = { tee: { n: 'Tee', c: 1, e: .34, f: .72, r: 1.5, g: .7, er: 1 }, fair: { n: 'Fairway', c: 1, e: .34, f: .7, r: 1.7, g: .8, er: 1 }, green: { n: 'Green', c: 1, e: .3, f: .68, r: .55, g: 1, er: 1 }, fringe: { n: 'Apron', c: 1, e: .3, f: .66, r: 1.15, g: .9, er: 1 }, rough: { n: 'Rough', c: .9, e: .2, f: .46, r: 4.6, g: .4, er: 1.5 }, sand: { n: 'Bunker', c: .8, e: .04, f: .2, r: 9, g: .6, er: 1.7 } };
 const LCODE = ['rough', 'fair', 'fringe', 'green', 'sand'];
 
 /* ================= levels ================= */
@@ -482,10 +484,10 @@ function mkHole(ch, r, e) {
   if (ch === 'L') { h.len = yd(186, 232); h.slope = u(-6, 1); h.R = u(12.5, 15); h.nb = 3; }
   if (ch === 'B') { h.len = yd(112, 172); h.slope = u(-4, 3); h.nb = 6; }
   if (ch === 'G') { h.len = yd(112, 168); h.slope = u(-5, 0); h.gap = [u(.24, .28), u(.58, .64), u(18, 28)]; h.bl = 2; }
-  if ('abcdeuvwx'.indexOf(ch) >= 0) { // longer holes: the middle of the path swings out to make a dogleg
-    const s = e.s || 1, L = { a: [330, 395], b: [345, 415], c: [335, 400], d: [355, 425], e: [262, 298], u: [480, 535], v: [470, 530], w: [505, 560], x: [505, 555] }[ch], par5 = ch >= 'u'; h.par = par5 ? 5 : 4; h.len = yd(L[0], L[1]) * s; h.R = u(11, 14.5); h.nb = 2 + (r() * 3 | 0); h.slope = u(-9, 4); h.bl = 4;
-    const b = { a: [4, 22], b: [58, 88], c: [10, 40], d: [10, 46], e: [6, 34], u: [70, 105], v: [40, 70], w: [26, 60], x: [40, 80] }[ch]; h.bend = sg * u(b[0], b[1]); h.end = -sg * u(0, 14); h.fb = par5 ? 4 : 3; h.ponds = [];
-    if (ch === 'c' || ch === 'v' || ch === 'x') h.rv.push({ t: ch === 'c' ? u(.4, .52) : u(.6, .7), w: u(3.4, 5.4), ang: u(-.35, .35), am: u(4, 9), ph: u(0, 6) });
+  if ('abcdefuvwxyz'.indexOf(ch) >= 0) { // longer holes: the middle of the path swings out to make a dogleg
+    const s = e.s || 1, L = { a: [330, 395], b: [345, 415], c: [335, 400], d: [355, 425], e: [262, 298], f: [430, 475], u: [480, 535], v: [470, 530], w: [505, 560], x: [505, 555], y: [580, 630], z: [560, 610] }[ch], par5 = ch >= 'u'; h.par = par5 ? 5 : 4; h.len = yd(L[0], L[1]) * s; h.R = u(11, 14.5); h.nb = 2 + (r() * 3 | 0); h.slope = u(-9, 4); h.bl = 4;
+    const b = { a: [4, 22], b: [58, 88], c: [10, 40], d: [10, 46], e: [6, 34], f: [18, 50], u: [70, 105], v: [40, 70], w: [26, 60], x: [40, 80], y: [55, 95], z: [24, 56] }[ch]; h.bend = sg * u(b[0], b[1]); h.end = -sg * u(0, 14); h.fb = ch === 'y' || ch === 'z' ? 5 : ch === 'f' ? 4 : par5 ? 4 : 3; h.ponds = [];
+    if (ch === 'c' || ch === 'v' || ch === 'x' || ch === 'z') h.rv.push({ t: ch === 'c' ? u(.4, .52) : ch === 'z' ? u(.5, .58) : u(.6, .7), w: u(3.4, 5.4), ang: u(-.35, .35), am: u(4, 9), ph: u(0, 6) });
     if (ch === 'd' || ch === 'x') { h.cl.push({ t: 7.5 / h.len, drop: u(24, 42) }); h.fall = -sg; h.slope = 0; h.bl = 6; }
     if (ch === 'v' || ch === 'e' || (ch === 'a' && r() < .5) || ch === 'w') { const pr = u(8, 12); h.ponds.push({ t: ch === 'v' ? .93 : u(.5, .68), off: (ch === 'v' ? -sg : sg) * (ch === 'v' ? pr + 17 : pr + 18), r: pr }); }
     h.len = Math.round(h.len * 10) / 10; return h; }
@@ -507,7 +509,7 @@ for (const [ci, a] of [
   ['emerald', 'Emerald Isles', 'A', 'jungle', 'Island greens deep in the jungle', 'IRIWBIRGI', .65, 'Castaway|River Cats|Lost Lagoon|Crocodile|Temple Sands|Parrot Key|Rapids|The Chasm|Treasure'],
   ['lavalinks', 'Lava Links', 'A', 'volcano', 'Green grass, black rock, hot lava', 'IRGCIBRGI', .3, 'Hot Seat|Slow Burn|Fire Pit|Crater Rim|Molten Core|Ash Heap|Red River|Fissure|Eruption']].entries())
   COURSES.push({ id: a[0], n: a[1], tier: a[2], th: a[3], sub: a[4], holes: a[5].split('').map((ch, i) => { const h = mkHole(ch, rng(9001 + ci * 157 + i * 23), { dens: a[6] }); h.name = a[7].split('|')[i]; h.kind = ch; return h; }) });
-/* Eighteen-hole courses. Small letters are longer holes: a straight par 4 · b dogleg par 4 · c river par 4 · d cliff par 4 · e short par 4 you can reach · u sweeping par 5 · v par 5 with a river and a pond · w long par 5 · x cliff par 5 */
+/* Eighteen-hole courses. Small letters are longer holes: a straight par 4 · b dogleg par 4 · c river par 4 · d cliff par 4 · e short par 4 you can reach · f big par 4 that wants a driver · u sweeping par 5 · v par 5 with a river and a pond · w long par 5 · x cliff par 5 · y monster par 5 · z monster par 5 over a river */
 THEMES.sherbet = thm('glacier', { fair: [.42, .66, .4] });
 for (const [ci, a] of [
   ['grandmallard', 'Grand Mallard', 'B', 'riverside', 'Wide fairways, lazy rivers, bossy ducks', 'aWbuePavbaSwbeIabv', .3, 'Quack of Dawn|Puddle Jumper|Elbow Room|The Scenic Route|Shortcut|Lunchbox|Straight Shooter|Drake’s Passage|Snack Bar|Turn Signal|Thimble Two|Are We There Yet|Left at the Duck|Cannonball|Lily Landing|Feather Bed|Detour|Duck, Duck, Home'],
@@ -517,6 +519,12 @@ for (const [ci, a] of [
   ['gullwing', 'Gullwing Coast', 'A', 'coast', 'Cliffs, sea wind and thieving gulls', 'dLcxaBbucaCbvdGcax', .18, 'Walk the Plank|Long John|Tide Pool|Man Overboard|Boardwalk|Sandcastle City|Crab Walk|The Mainsail|Soggy Socks|Seagull Stole My Fries|Lookout Below|Shipwreck Bend|Message in a Bottle|Anchor Drop|The Blowhole|Barnacle|Plain Sailing|Davy’s Locker'],
   ['snowcone', 'Snowcone Summit', 'A', 'sherbet', 'Ice cliffs, glacier water, cold hands', 'dTbxcGaudbCcvaRdbx', .42, 'Brain Freeze|Chairlift|Slushy Bend|Avalanche Alley|Frozen Assets|Crevasse Class|Ice Ice Maybe|Sled Run|Black Diamond|Yellow Snow|Goggles On|Meltdown|The Yeti’s Driveway|Mitten|Cocoa Break|Cold Shoulder|Penguin Crossing|Abominable']].entries())
   COURSES.push({ id: a[0], n: a[1], tier: a[2], th: a[3], sub: a[4], holes: a[5].split('').map((ch, i) => { const h = mkHole(ch, rng(15001 + ci * 157 + i * 23), { dens: a[6], s: { B: .9, M: 1, A: 1.05 }[a[2]] }); h.name = a[7].split('|')[i]; h.kind = ch; return h; }) });
+THEMES.ranch = thm('highland', { fog: 0xe6e0cf, lo: [.94, .9, .8], hi: [.32, .56, .88], rough: [.56, .54, .28], fair: [.44, .64, .26], dry: [.7, .6, .38], tuft: [.78, .7, .42], tuftN: 1.4, rockN: 1.2, pine: .35, kin: ['cow', 'rabbit', 'deer'], fly: ['hawk', 'vee'] });
+// the driver courses: big holes for big drives (added after the others so saved course picks stay put)
+for (const [ci, a] of [
+  ['bigsky', 'Big Sky Ranch', 'M', 'ranch', 'Wide open range: grip it and rip it', 'fbyLfazPfbyLfdufWf', .3, 'Saddle Up|Cattle Drive|The Long Trail|Horseshoe|Big Sky|Fence Post|Stampede|Hay Bale|Lasso|Tumbleweed|Wagon Train|Prairie Dog|Open Range|Rattlesnake Ridge|Chuck Wagon|Water Trough|Sunset Ride|Back to the Barn'],
+  ['thunder', 'Thunder Ridge', 'A', 'gorge', 'Monster drives over canyons and cliffs', 'fdyCfbxGffzLdfyCbf', .25, 'First Thunder|Lightning Rod|The Long Haul|Canyon Hop|Big Boom|Hawk’s Turn|Cliff Diver|Rock Slide|Rumble|Echo|River Monster|Mesa Top|Free Fall|Dust Devil|Thunder Road|Ledge|Kick Back|The Big Finish']].entries())
+  COURSES.push({ id: a[0], n: a[1], tier: a[2], th: a[3], sub: a[4], holes: a[5].split('').map((ch, i) => { const h = mkHole(ch, rng(17001 + ci * 157 + i * 23), { dens: a[6], s: { B: .9, M: 1, A: 1.05 }[a[2]] }); h.name = a[7].split('|')[i]; h.kind = ch; return h; }) });
 COURSES.forEach(c => { c.full = c.holes.length > 9; c.par = c.holes.reduce((a, h) => a + h.par, 0); });
 const TIERS = { B: { n: 'Beginner', c: '#7fe07a' }, M: { n: 'Medium', c: '#ffd23f' }, A: { n: 'Advanced', c: '#ff6a4a' } };
 
@@ -670,17 +678,32 @@ function buildFeatures(h) {
 }
 /* ================= the green and everything round it ================= */
 function greenSetup(h) { // shapes are picked from the hole's own seed, so every phone gets the same green
-  const tl = { B: .012, M: .017, A: .021 }[CO.tier], r = rng(3300 + H.i * 71 + CI * 613), u = (a, b) => a + r() * (b - a), C = pathPt(h, 1), q = pathPt(h, .97), l = Math.hypot(C.x - q.x, C.z - q.z) || 1;
+  const tl = { B: .014, M: .019, A: .024 }[CO.tier], r = rng(3300 + H.i * 71 + CI * 613), u = (a, b) => a + r() * (b - a), C = pathPt(h, 1), q = pathPt(h, .97), l = Math.hypot(C.x - q.x, C.z - q.z) || 1;
   const g = H.gr = { x: C.x, z: C.z, R: h.R, ux: (C.x - q.x) / l, uz: (C.z - q.z) / l, a: u(0, 6.28), b: u(0, 6.28), tx: u(-1, 1) * tl, tz: u(-1, 1) * tl, p1: u(0, 6), p2: u(0, 6), bk: [], Z: h.R + 15.5 };
   const a = u(0, 6.28), d = h.R * u(.2, .5); H.bx = C.x + Math.sin(a) * d; H.bz = C.z + Math.cos(a) * d;
   const fa = Math.atan2(-g.ux, -g.uz), n = h.nb; for (let k = 0; k < n; k++) { const an = fa + (k % 2 ? -1 : 1) * (.75 + (k >> 1) * 1.05 + u(-.16, .16)), rx = u(2.2, 3.6), rz = u(1.7, 2.5), dd = gEdge(g, an) + (h.moat ? 1.7 : 2.4) + rz; if (h.moat) { g.bk.push({ x: g.x + Math.sin(an) * (gEdge(g, an) * .99 + 1.6), z: g.z + Math.cos(an) * (gEdge(g, an) * .99 + 1.6), rx: 1.8, rz: 1.1, c: Math.cos(an), s: Math.sin(an), p: u(0, 6), d: .4 }); continue; }
     g.bk.push({ x: g.x + Math.sin(an) * dd, z: g.z + Math.cos(an) * dd, rx: rx, rz: rz, c: Math.cos(an), s: Math.sin(an), p: u(0, 6), d: u(.55, 1) }); }
+  // rolling greens: a long swale, a crown or a bowl, and on harder courses a ridge between two levels. Picked from their own seed, so the bunkers above stay put
+  const T = CO.tier, r2 = rng(3400 + H.i * 89 + CI * 727), w = (a, b) => a + r2() * (b - a), sd = () => r2() < .5 ? -1 : 1;
+  const A1 = { B: .045, M: .06, A: .075 }[T], an1 = w(0, 6.28), an2 = w(0, 6.28); g.w1 = { a: A1, c: Math.cos(an1), s: Math.sin(an1), k: 6.283 / w(17, 25), q: w(0, 6.28) }; g.w2 = { a: A1 * .6, c: Math.cos(an2), s: Math.sin(an2), k: 6.283 / w(12, 17), q: w(0, 6.28) };
+  { const a = w(0, 6.28), d = h.R * w(.15, .6); g.hm = { x: g.x + Math.sin(a) * d, z: g.z + Math.cos(a) * d, h: sd() * { B: .14, M: .2, A: .25 }[T], r: w(4.2, 6) }; }
+  g.ti = r2() < { B: .35, M: .7, A: 1 }[T] ? (() => { const a = w(0, 6.28); return { c: Math.cos(a), s: Math.sin(a), o: w(-.35, .35) * h.R, h: { B: .12, M: .17, A: .22 }[T], wd: w(5, 6.5) }; })() : null;
+  // the cup: somewhere the ball can stop. Try the spot first, then others, keeping the gentlest
+  const lim = { B: .03, M: .036, A: .042 }[T], sl = (x, z) => { const e = .3; return Math.hypot(gSurf(g, x + e, z) - gSurf(g, x - e, z), gSurf(g, x, z + e) - gSurf(g, x, z - e)) / (2 * e); };
+  let bx = H.bx, bz = H.bz, bs = sl(bx, bz); for (let k = 0; k < 40 && bs > lim; k++) { const a = w(0, 6.28), d = h.R * w(.12, .55), x = g.x + Math.sin(a) * d, z = g.z + Math.cos(a) * d, v = sl(x, z); if (v < bs) { bs = v; bx = x; bz = z; } } H.bx = bx; H.bz = bz;
+}
+function gSurf(g, x, z) { // the putting surface's height above the green's middle
+  const dx = x - g.x, dz = z - g.z; let y = dx * g.tx + dz * g.tz + .11 * Math.sin(x * .21 + g.p1) * Math.cos(z * .19 + g.p2);
+  if (g.w1) { const a = g.w1, b = g.w2, m = g.hm; y += a.a * Math.sin((dx * a.c + dz * a.s) * a.k + a.q) + b.a * Math.sin((dx * b.c + dz * b.s) * b.k + b.q) * Math.cos((dx * b.s - dz * b.c) * b.k * .7);
+    const hx = x - m.x, hz = z - m.z; y += m.h * Math.exp(-(hx * hx + hz * hz) / (2 * m.r * m.r));
+    if (g.ti) y += g.ti.h * (sstep(((dx * g.ti.c + dz * g.ti.s) - g.ti.o) / g.ti.wd + .5) - .5); }
+  return y;
 }
 const gEdge = (g, an) => g.R * (1 + .13 * Math.sin(an * 2 + g.a) + .07 * Math.sin(an * 3 + g.b));
 const bkV = (b, x, z) => { const dx = x - b.x, dz = z - b.z; const M = b.big || 5.5; if (Math.abs(dx) > M || Math.abs(dz) > M) return 9; const u = (dx * b.c - dz * b.s) / b.rx, v = (dx * b.s + dz * b.c) / b.rz, a = Math.atan2(u, v); return Math.hypot(u, v) / (1 + .15 * Math.sin(a * 3 + b.p) + .07 * Math.sin(a * 5 + b.p * 2)); };
 function shapeGreen(x, z, y) { // lays the putting surface, its collar, the moat and the bunkers into the land
   const g = H.gr, dx = x - g.x, dz = z - g.z, rr = Math.hypot(dx, dz); if (rr > g.Z + 32) return y; const d = rr - gEdge(g, Math.atan2(dx, dz)), mo = HOLES[H.i].moat;
-  const yg = g.y + dx * g.tx + dz * g.tz + .11 * Math.sin(x * .21 + g.p1) * Math.cos(z * .19 + g.p2); if (mo) { const e = sstep((d - 2.6) / 3.4), f = sstep((d - mo - 1) / 5); y = lerp(g.y - .5, y, sstep((d - mo - 8) / 15)); y = lerp(lerp(yg, g.wy - 1.5, e), y, f); } else y = lerp(yg, y, sstep((d - 1.8) / 10));
+  const yg = g.y + gSurf(g, x, z); if (mo) { const e = sstep((d - 2.6) / 3.4), f = sstep((d - mo - 1) / 5); y = lerp(g.y - .5, y, sstep((d - mo - 8) / 15)); y = lerp(lerp(yg, g.wy - 1.5, e), y, f); } else y = lerp(yg, y, sstep((d - 1.8) / 10));
   for (const b of g.bk) { const v = bkV(b, x, z); if (v < 1) y -= b.d * (1 - v * v * v) * 1.02 + .06; else if (v < 1.5) y += .13 * Math.sin((v - 1) * 6.283); } return y; }
 function landY(x, z) { let y = H.raw(x, z); if (H.long) for (const b of H.fb) { const v = bkV(b, x, z); if (v < 1.1) y -= b.d * (1 - v * v * v * .75); } if (H.rivers.length) y = rvCut(x, z, y); y = shapeGreen(x, z, y); for (const P0 of H.ponds) { if (P0.moat) continue; const r = Math.hypot(x - P0.x, z - P0.z); if (r < P0.r + 3) { const k = clamp(1 - r / (P0.r + 3), 0, 1); y = Math.min(y, lerp(y, P0.wy - .9, ease(Math.min(1, k * 1.6)))); } } return y; }
 const FGN = 150; // fine height map around the green, used by the ball, the feet and the picture alike
@@ -1060,10 +1083,16 @@ function addSign(i, x, z, ta) {
 }
 
 /* ================= ball, clubs, players, effects ================= */
-const ballTex = ctex(128, (g, s) => { g.fillStyle = '#fff'; g.fillRect(0, 0, s, s); for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) { g.fillStyle = 'rgba(60,70,80,.3)'; g.beginPath(); g.arc((i + (j % 2) * .5) * s / 12 + 4, j * s / 8 + 8, 3.2, 0, 7); g.fill(); } g.fillStyle = '#1b2a17'; g.fillRect(s * .4, s * .47, s * .2, 4); }); KEEP.add(ballTex);
-const discMat = new THREE.MeshPhongMaterial({ color: 0xffffff, map: ballTex, specular: 0x888888, shininess: 60, emissive: 0x333333 }); KEEP.add(discMat);
-function makeDisc(mat) { return new THREE.Mesh(new THREE.SphereGeometry(.034, 18, 14), mat); }
-const disc = makeDisc(discMat); scene.add(disc); disc.visible = false;
+// the golf ball: rows of dimples laid out round the sphere, a stamped logo, a number and an alignment line
+function dimples(g, W, H, col, hi) { for (let la = -84; la <= 84; la += 7) { const c = Math.cos(la * Math.PI / 180), n = Math.max(3, Math.round(52 * c)), y = (90 - la) / 180 * H, ry = H / 180 * 2.85, rx = Math.min(W / n * .45, ry / Math.max(c, .12)), o = (Math.abs(la / 7) % 2) * .5;
+  for (let i = 0; i < n; i++) { const x = (i + o) / n * W; for (const xx of [x, x - W, x + W]) { if (xx < -rx || xx > W + rx) continue; g.fillStyle = col; g.beginPath(); g.ellipse(xx, y, rx, ry, 0, 0, 7); g.fill(); if (hi) { g.fillStyle = hi; g.beginPath(); g.ellipse(xx + rx * .22, y + ry * .25, rx * .55, ry * .55, 0, 0, 7); g.fill(); } } } } }
+const ballTex = ctex(512, (g, W, H) => { g.fillStyle = '#fbfbf7'; g.fillRect(0, 0, W, H); dimples(g, W, H, 'rgba(120,130,140,.16)', 'rgba(255,255,255,.55)');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.translate(W * .25, H * .5); g.scale(1, 1.35); g.fillStyle = '#1d4fa8'; g.font = 'italic 900 15px Arial, sans-serif'; g.fillText('BIRDIE', 0, -6); g.fillStyle = '#c0392b'; g.font = '800 8px Arial, sans-serif'; g.fillText('HOLLOW', 0, 5); g.restore();
+  g.fillStyle = '#16202a'; g.font = '900 22px Arial, sans-serif'; g.fillText('1', W * .75, H * .5); g.fillStyle = '#16202a'; g.fillRect(W * .42, H * .5 - 1, W * .16, 2); }, 256); ballTex.anisotropy = 4; KEEP.add(ballTex);
+const ballBump = ctex(512, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); dimples(g, W, H, '#7a7a7a', null); }, 256); KEEP.add(ballBump);
+const discMat = new THREE.MeshPhongMaterial({ color: 0xffffff, map: ballTex, bumpMap: ballBump, bumpScale: .0016, specular: 0xb8bcc4, shininess: 95, emissive: 0x262626 }); KEEP.add(discMat);
+function makeDisc(mat, hi) { return new THREE.Mesh(new THREE.SphereGeometry(.034, hi ? 40 : 18, hi ? 28 : 14), mat); }
+const disc = makeDisc(discMat, true); scene.add(disc); disc.visible = false;
 const teePeg = new THREE.Mesh(new THREE.CylinderGeometry(.014, .006, .07, 8), lam(0xf2e3c0)); scene.add(teePeg); teePeg.visible = false;
 const shadow = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); scene.add(shadow); shadow.visible = false;
 const TR = []; // where the ball has been, drawn as a tracer
@@ -1140,7 +1169,7 @@ const puttMax = p => distToBasket(p) * 1.4 + 2;
 function makeFl(p, pw, yaw, b0) {
   const d = DISCS[p.disc], gy = topH(p.x, p.z), sx = Math.sin(yaw), cz = Math.cos(yaw), lie = LIES[lieAt(p.x, p.z)];
   const Fl = { x: p.x, y: gy + .02, z: p.z, vx: 0, vy: 0, vz: 0, d: d, putt: d.putter, lf: 0, sp: 0, cv: 0, t: 0, mode: 'air', nb: 0, tb: onTee(p.x, p.z) ? 1 : 0 };
-  if (d.putter) { const v = Math.sqrt(2 * Math.max(LIES[lieAt(p.x, p.z)].r, .62) * pw * puttMax(p)); Fl.vx = sx * v; Fl.vz = cz * v; Fl.mode = 'slide'; return Fl; }
+  if (d.putter) { const v = Math.sqrt(2 * Math.max(LIES[lieAt(p.x, p.z)].r, LIES.green.r) * pw * puttMax(p)); Fl.vx = sx * v; Fl.vz = cz * v; Fl.mode = 'slide'; return Fl; }
   const S = STYLES[style], la = clamp((S.la < 0 ? d.la * (1 + S.la) : d.la + S.la) + loft, 2, 80) * Math.PI / 180, v = clubSpeed(p.disc, ydOf(p.name, p.disc), style) * Math.pow(Math.max(pw, .01), .62) * Math.sqrt(lie.c), y2 = yaw - b0 * .075; // a draw starts right and comes back left
   Fl.vx = Math.sin(y2) * v * Math.cos(la); Fl.vz = Math.cos(y2) * v * Math.cos(la); Fl.vy = v * Math.sin(la); Fl.lf = d.lf * (style === 1 ? .75 : 1); Fl.sp = d.sp * S.sp * lie.g / .7 * (lie === LIES.rough ? .8 : 1); Fl.cv = b0; return Fl;
 }
@@ -1189,10 +1218,10 @@ function nextTurn() {
   if (p.cx == null) placeCart(p, p.lastX, p.lastZ, aimYaw); const ride = needRide(p); for (const o of PL) o.cart.visible = o === p || Math.hypot(o.cx - p.x, o.cz - p.z) > 12; if (ride && state === 'aim') startRide(p); else if (!ride) parkCart(p);
 }
 function makeThrow(pw) {
-  const p = player(), putt = puttMode(), lie = LIES[lieAt(p.x, p.z)], over = Math.max(0, pw - 1), pr0 = predictPower(), sweet = pr0 && pr0.p != null && Math.abs(pw - pr0.p) <= ZONE, full = .35 + .65 * Math.min(pw, 1);
-  const err = putt ? gauss() * (sweet ? .0035 : .009) + gauss() * over * .1 : (gauss() * (sweet ? .009 : .02) * full + gauss() * over * .4) * lie.er;
+  const p = player(), putt = puttMode(), lie = LIES[lieAt(p.x, p.z)], over = Math.max(0, pw - 1), pr0 = predictPower(), tp = pr0 && (pr0.tp != null ? pr0.tp : pr0.p), sweet = tp != null && Math.abs(pw - tp) <= ZONE, full = .35 + .65 * Math.min(pw, 1);
+  const err = putt ? gauss() * (sweet ? .006 : .013) + gauss() * over * .1 : (gauss() * (sweet ? .009 : .02) * full + gauss() * over * .4) * lie.er;
   if (sweet) setInfo(putt ? 'Good speed' : 'Pure!', 1.2);
-  pw *= 1 + gauss() * (putt ? (sweet ? .012 : .03) : (sweet ? .016 : .034) * lie.er);
+  pw *= 1 + gauss() * (putt ? (sweet ? .02 : .045) : (sweet ? .016 : .034) * lie.er);
   const Fl = Object.assign(makeFl(p, pw, aimYaw + err, ANGLES[angleI].b + (putt ? 0 : gauss() * (.1 + over * 2))), { sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null }); delete Fl.d;
   return { id: nid(), v: NET.applied + 1, seat: cur, disc: p.disc, style: style, ang: angleI, yaw: aimYaw, loft: loft, pw: pw, seed: Math.random() * 1e9 | 0, w: [H.wx, H.wz], fl: Fl };
 }
@@ -1241,7 +1270,7 @@ const CUPR = .105;
 function cupHit(Fl, quiet) { // drops if it is slow enough for how much of the hole it catches; otherwise it can lip out
   const dx = H.bx - Fl.x, dz = H.bz - Fl.z, r = Math.hypot(dx, dz); if (r > CUPR || Fl.noCatch > 0 || Math.abs(Fl.y - H.by) > .15) return false;
   const hv = Math.hypot(Fl.vx, Fl.vz) || 1e-3, m = Math.abs(dx * Fl.vz - dz * Fl.vx) / hv / CUPR;
-  if (hv < lerp(3, 1, m)) { Fl.mode = 'in'; if (!quiet) { Fl.inT = 0; Fl.ix = Fl.x; Fl.iy = Fl.y; Fl.iz = Fl.z; sndCup(); rumble(220, .7); } return true; }
+  if (hv < lerp(2.2, .8, m)) { Fl.mode = 'in'; if (!quiet) { Fl.inT = 0; Fl.ix = Fl.x; Fl.iy = Fl.y; Fl.iz = Fl.z; sndCup(); rumble(220, .7); } return true; }
   if (!quiet) { Fl.noCatch = .3; if (m > .25 && hv < 4) { const a = (dx * Fl.vz - dz * Fl.vx > 0 ? 1 : -1) * (.4 + m * .5), c = Math.cos(a), s = Math.sin(a), vx = Fl.vx, vz = Fl.vz; Fl.vx = (vx * c + vz * s) * .72; Fl.vz = (vz * c - vx * s) * .72; sndLip(); setInfo('Lipped out!', 1.6); } } return false;
 }
 function pinHit(Fl) { const yy = Fl.y - H.by; if (Fl.noCatch > 0 || yy > 2.5 || yy < .12) return; const dx = Fl.x - H.bx, dz = Fl.z - H.bz, r = Math.hypot(dx, dz); if (r > .1) return; Fl.noCatch = .25; Fl.vx *= -.22; Fl.vz *= -.22; Fl.vy *= .45; Fl.sp = 0; sndClank(); toast('Off the flagstick!', '', true); }
@@ -1279,7 +1308,7 @@ function roundDone() {
   $('endSub').textContent = CO.n + ' · ' + (PL.length > 1 ? 'Winning score ' + best + ' (' + rel(best - par) + ')' : 'You shot ' + best + ' (' + rel(best - par) + ')');
   const B = ST.bests[CO.id]; for (let k = 0; k < PL.length; k++) if (inn(k) && PL[k].scores.length === HOLES.length) if (!ST.bests[CO.id] || tot[k] < ST.bests[CO.id].s) ST.bests[CO.id] = { s: tot[k], n: PL[k].name };
   if (ST.bests[CO.id] !== B) { $('endSub').textContent += ' · New course record!'; cloudBest(CO.id); }
-  save(); fillCard($('endTbl')); { const G1 = PL.filter(p => p.gnomes).sort((a, b) => b.gnomes - a.gnomes), A = PL.filter(p => p.bigAir).sort((a, b) => b.bigAir - a.bigAir)[0], one = PL.length === 1 || NET.on; $('endFun').textContent = [G1.length ? (one ? 'Gnomes bowled: ' + G1[0].gnomes : 'Gnomes bowled: ' + G1.map(p => p.name + ' ' + p.gnomes).join(', ')) : '', A ? 'Biggest air: ' + (one ? '' : A.name + ', ') + A.bigAir.toFixed(1) + ' s' : ''].filter(Boolean).join(' · '); } if (!NET.on) { ST.run = null; save(); }
+  save(); fillCard($('endTbl')); { const G1 = PL.filter(p => p.gnomes).sort((a, b) => b.gnomes - a.gnomes), A = PL.filter(p => p.bigAir).sort((a, b) => b.bigAir - a.bigAir)[0], one = PL.length === 1 || NET.on; $('endFun').textContent = [G1.length ? (one ? 'Gnomes bowled: ' + G1[0].gnomes : 'Gnomes bowled: ' + G1.map(p => p.name + ' ' + p.gnomes).join(', ')) : '', A ? 'Biggest air: ' + (one ? '' : A.name + ', ') + A.bigAir.toFixed(1) + ' s' : '', ((Bv) => Bv.length ? (ST.drink === 'root' ? 'Root beers' : 'Cold ones') + ': ' + (one ? Bv[0].beers : Bv.map(p => p.name + ' ' + p.beers).join(', ')) : '')(PL.filter(p => p.beers).sort((a, b) => b.beers - a.beers))].filter(Boolean).join(' · '); } if (!NET.on) { ST.run = null; save(); }
   const hostN = NET.on && NET.snap.host !== NET.me.id; $('bAgain').style.display = hostN ? 'none' : ''; $('endNote').textContent = hostN ? 'If the host plays again, you’ll join automatically.' : '';
   $('endXP').innerHTML = PL.filter((p, k) => !NET.on || k === NET.seat).map(p => { const xp = prof(p.name).xp; return '<div class="xpr"><span class="nm">' + esc(p.name) + '</span><span>Lv ' + lvlOf(xp) + '</span><span class="bar"><b style="width:' + Math.round(lvlFrac(xp) * 100) + '%"></b></span><span class="gn">+' + p.gain + ' XP' + (lvlOf(xp) > p.lv0 ? ' · level up!' : '') + '</span></div>'; }).join('');
   show('end');
@@ -1297,12 +1326,14 @@ function predictPower() { // p: power that finishes at the flag. g0 to g1: the p
   if (best != null) { let a = lo, c = best; for (let k = 0; k < 7; k++) { const m = (a + c) / 2; if (end(m)[0] >= goal) c = m; else a = m; } best = c; }
   if (g0 != null && !pt) { let a = g0 - st, c = g0; for (let k = 0; k < 4; k++) { const m = (a + c) / 2; if (end(Math.max(.01, m))[1]) c = m; else a = m; } g0 = c; a = g1; c = g1 + st; for (let k = 0; k < 4; k++) { const m = (a + c) / 2; if (end(m)[1]) a = m; else c = m; } g1 = a; }
   if (g0 == null && n0 != null && !pt) { g0 = Math.min(n0, best || n0); g1 = Math.max(n1, best || n1); } // aimed wide of the green: show the power that is pin-high
-  predict = { putt: pt, full: best == null, p: best == null ? 1 : best, max: maxD, g0: g0, g1: g1 }; return predict;
+  predict = { putt: pt, full: best == null, p: best == null ? 1 : best, max: maxD, g0: g0, g1: g1 };
+  if (pt) { const r = Math.max(LIES[lieAt(p.x, p.z)].r, LIES.green.r); predict.tp = predict.p; predict.p = clamp((goal + .01043 / r) / puttMax(p), .02, 1); } // putts: the meter shows flat-green speed, reading the slope is on you
+  return predict;
 }
 function simPath(pw) {
   const pts = [], p = player(), Fl = makeFl(p, pw, aimYaw, ANGLES[angleI].b), deg = Math.round(Math.atan2(Fl.vy, Math.hypot(Fl.vx, Fl.vz)) * 57.3), dt = Fl.putt ? 1 / 120 : 1 / 60;
-  pts.push(new V3(Fl.x, Fl.y + .03, Fl.z)); let k = 0; while ((Fl.mode === 'air' || Fl.mode === 'slide') && k < 3600) { step(Fl, dt, false, Fl.putt); k++; if (k % 4 === 0) pts.push(new V3(Fl.x, Fl.y + .03, Fl.z)); } pts.push(new V3(Fl.x, Fl.y + .03, Fl.z));
-  return { pts: pts, land: { x: Fl.x, z: Fl.z }, deg: deg, end: Fl.mode, carry: Math.hypot((Fl.landX == null ? Fl.x : Fl.landX) - p.x, (Fl.landZ == null ? Fl.z : Fl.landZ) - p.z) };
+  pts.push(new V3(Fl.x, Fl.y + .03, Fl.z)); let k = 0, td = -1; while ((Fl.mode === 'air' || Fl.mode === 'slide') && k < 3600) { step(Fl, dt, false, Fl.putt); k++; if (k % 4 === 0) pts.push(new V3(Fl.x, Fl.y + .03, Fl.z)); if (td < 0 && Fl.landX != null) td = pts.length; } pts.push(new V3(Fl.x, Fl.y + .03, Fl.z));
+  return { pts: pts, td: td, land: { x: Fl.x, z: Fl.z }, deg: deg, end: Fl.mode, carry: Math.hypot((Fl.landX == null ? Fl.x : Fl.landX) - p.x, (Fl.landZ == null ? Fl.z : Fl.landZ) - p.z) };
 }
 // flight line: a camera-facing ribbon updated in place (no geometry rebuilds while aiming)
 const RIB_N = 200, ribPos = new Float32Array(RIB_N * 2 * 3), ribGeo = new THREE.BufferGeometry();
@@ -1373,15 +1404,20 @@ function updRibbon() {
     ribPos[i * 6] = a.x - _s.x * w; ribPos[i * 6 + 1] = a.y - _s.y * w; ribPos[i * 6 + 2] = a.z - _s.z * w; ribPos[i * 6 + 3] = a.x + _s.x * w; ribPos[i * 6 + 4] = a.y + _s.y * w; ribPos[i * 6 + 5] = a.z + _s.z * w; }
   ribGeo.attributes.position.needsUpdate = true; ribGeo.setDrawRange(0, (n - 1) * 6); rib.visible = true;
 }
-function landInfo(s, p, pt) { const off = Math.hypot(s.land.x - H.bx, s.land.z - H.bz), go = Math.hypot(s.land.x - p.x, s.land.z - p.z); PV.bad = s.end === 'water';
-  setTxt('land', s.end === 'in' ? 'On line to drop' : s.end === 'water' ? (TH.lava ? 'Into the lava!' : 'In the water!') : pt ? 'Stops ' + distTxt(off) + ' from the cup' : Math.round(s.carry * YD) + ' yd carry · ' + Math.round(go * YD) + ' total · ' + distTxt(off) + ' from the flag'); for (const m of landRing.children) m.material.color.setHex(PV.bad ? 0xff5a4a : 0xffd23f); }
+function landInfo(s, p, pt) { PV.bad = !pt && s.end === 'water';
+  if (pt) { const D = distToBasket(p), up = (groundH(H.bx, H.bz) - groundH(p.x, p.z)) * 39.37, ui = Math.round(Math.abs(up)); setTxt('land', distTxt(D) + ' putt · ' + (ui < 1 ? 'about level' : ui + ' in ' + (up > 0 ? 'uphill' : 'downhill'))); }
+  else setTxt('land', PV.bad ? (TH.lava ? 'Into the lava!' : 'In the water!') : Math.round(s.carry * YD) + ' yd carry · ' + distTxt(distToBasket(p)) + ' to the flag');
+  for (const m of landRing.children) m.material.color.setHex(PV.bad ? 0xff5a4a : 0xffd23f); }
+function cutPath(s, p, pt) { // how much of the line you get to see
+  const P = s.pts; if (pt) { const half = Math.max(.6, distToBasket(p) * .5); let k = 1; while (k < P.length && Math.hypot(P[k].x - p.x, P[k].z - p.z) < half) k++; return P.slice(0, Math.max(2, k)); }
+  return s.td > 1 ? P.slice(0, s.td) : P; }
 function drawAim(now) {
   const p = player(); if (!p) return;
   const pr = predictPower(), pt = puttMode();
   const pw = state === 'charge' ? Math.max(.08, Math.min(power, 1)) : (pr.p != null ? pr.p : 1);
   const key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 4), Math.round(aimYaw * 900), Math.round(pw * 110)].join();
   if (key !== PV.key) {
-    PV.key = key; const s = simPath(pw); setTxt('loftT', s.deg + '°'); landInfo(s, p, pt); PV.pts = s.pts; PV.land = s.land; PV.w = pt ? .012 : .03;
+    PV.key = key; const s = simPath(pw); setTxt('loftT', s.deg + '°'); landInfo(s, p, pt); s.pts = PV.pts = cutPath(s, p, pt); const lp = s.pts[s.pts.length - 1]; PV.land = s.land = PV.bad ? s.land : { x: lp.x, z: lp.z }; PV.w = pt ? .012 : .03;
     const L = s.pts.length, W = pt ? .06 : .22;
     for (let i = 0; i < stripN; i++) { const ia = Math.round(i * (L - 1) / (stripN - 1)), a = s.pts[ia], b = s.pts[Math.min(L - 1, ia + 1)], b0 = s.pts[Math.max(0, ia - 1)];
       let dx = b.x - b0.x, dz = b.z - b0.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const y = groundH(a.x, a.z) + .07;
@@ -1389,7 +1425,7 @@ function drawAim(now) {
     stripGeo.attributes.position.needsUpdate = true; strip.material.color.set(p.color);
     const lx = s.land.x, lz = s.land.z; landRing.position.set(lx, groundH(lx, lz) + .09, lz);
   }
-  rib.material.color.setHex(0xffffff); updRibbon(); strip.visible = !pt; landRing.visible = true; if (!landShown) { landShown = true; $('land').style.display = 'block'; }
+  rib.material.color.setHex(0xffffff); updRibbon(); strip.visible = !pt; landRing.visible = !pt; if (!landShown) { landShown = true; $('land').style.display = 'block'; }
   const sc = (1 + .08 * Math.sin(now / 220)) * (pt ? 1 : Math.max(1, landRing.position.distanceTo(camera.position) / 75)); landRing.scale.set(sc * (pt ? .14 : .8), 1, sc * (pt ? .14 : .8));
 }
 
@@ -1404,7 +1440,10 @@ function makeCart(col, solo) {
   const P = [[box(), '#2b2f36', 0, .32, 0, 1.1, .1, 2.1], [box(), c, 0, .52, .88, 1.14, .34, .44], [ball(), c, 0, .62, .86, .56, .2, .34], [box(), c, 0, .5, -.62, 1.14, .42, .78], [box(), dk, 0, .36, .25, 1.16, .07, 1.3], [box(), '#efe6d2', 0, .68, -.18, 1.04, .14, .5], [box(), '#efe6d2', 0, .98, -.44, 1.04, .5, .12, -.12], [box(), '#f7f4ec', 0, 1.98, -.1, 1.26, .07, 1.75], [box(), dk, 0, 1.93, -.1, 1.3, .04, 1.8], [box(), '#20242c', 0, .72, .62, 1, .18, .1, .3]];
   for (const s of [-1, 1]) P.push([rod(), '#dfe3e8', s * .54, 1.35, .66, .022, 1.28, .022, -.12], [rod(), '#dfe3e8', s * .54, 1.35, -.62, .022, 1.28, .022, .06], [ball(), '#fff6c9', s * .38, .56, 1.1, .085, .085, .04], [ball(), '#e0382c', s * .42, .6, -1.02, .06, .06, .03], [ball(), dk, s * .56, .42, .78, .1, .2, .34], [ball(), dk, s * .56, .42, -.7, .1, .2, .34]);
   P.push([rod(), '#39424e', -.22, .92, -.98, .15, .85, .15, -.1], [rod(), c, .24, .92, -.98, .15, .85, .15, -.1]); for (let k = 0; k < 8; k++) { const s = k < 4 ? -.22 : .24; P.push([rod(), '#c8ced6', s + ((k % 4) - 1.5) * .06, 1.45, -1.03 + (k % 2) * .07, .008, .34, .008], [k % 4 ? ball() : ball(), k % 4 ? '#c8ced6' : '#1f6b4a', s + ((k % 4) - 1.5) * .06, 1.63, -1.0 + (k % 2) * .07, .035, .03, .055]); }
+  P.push([box(), '#d8312a', 0, .86, -.2, .26, .22, .34], [box(), '#f4f2ec', 0, .99, -.2, .28, .05, .36], [box(), '#f4f2ec', 0, .9, -.2, .27, .03, .35], [rod(), '#f4f2ec', 0, 1.05, -.2, .02, .03, .2, 0, Math.PI / 2]); // the cooler
   if (solo) P.push(...gnomeParts(-.28, .74, -.12, 1.15)); B.add(new THREE.Mesh(fuse(P), vcol()));
+  const can = new THREE.Mesh(canGeo, canMats()); can.visible = false; g.add(can); U.can = can; U.mt = [];
+  for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(canGeo, canMats()); m.scale.set(1, .55, 1); m.rotation.set(Math.PI / 2, 0, k * 1.1); m.position.set(-.42 + (k % 3) * .38, .42, .5 + (k >> 1 & 1) * .14 - (k > 2 ? .05 : 0)); m.visible = false; B.add(m); U.mt.push(m); }
   const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.06, .95), new THREE.MeshPhongMaterial({ color: 0xbfe3f2, transparent: true, opacity: .22, shininess: 100, side: THREE.DoubleSide, depthWrite: false })); gl.position.set(0, 1.42, .67); gl.rotation.x = -.12; B.add(gl);
   const sw = new THREE.Mesh(new THREE.TorusGeometry(.17, .02, 6, 18), gripM); sw.position.set(.26, 1.06, .36); sw.rotation.x = -1.05; B.add(sw); U.sw = sw;
   U.wh = []; for (const [x, z] of [[-.54, .74], [.54, .74], [-.54, -.7], [.54, -.7]]) { const h = new THREE.Group(); h.position.set(x, .25, z); const w = new THREE.Mesh(fuse([[new THREE.CylinderGeometry(1, 1, 1, 14), '#1c1e22', 0, 0, 0, .25, .18, .25, 0, Math.PI / 2], [new THREE.CylinderGeometry(1, 1, 1, 10), '#e9ecef', 0, 0, 0, .13, .2, .13, 0, Math.PI / 2], [box(), '#5a6069', 0, 0, 0, .22, .2, .04]]), vcol()); h.add(w); g.add(h); U.wh.push([h, w]); }
@@ -1429,6 +1468,19 @@ let eng = null; function engine(on, v) { if (!AC || !MG) return; if (!eng) { con
 const slide = (f0, f1, d, vol, type) => { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(MG); o.start(t); o.stop(t + d + .05); };
 function sndHorn() { slide(330, 520, .16, .16, 'sawtooth'); setTimeout(() => slide(520, 260, .42, .16, 'sawtooth'), 170); }
 const sndBoing = () => slide(180, 620, .32, .22, 'triangle'), sndGnome = () => { slide(700 + Math.random() * 300, 1500, .12, .14, 'triangle'); sndKnock(); }, sndSkid = () => { if (AC) noise(AC.currentTime, .3, 'bandpass', 1900, 3, .16, 900); };
+/* ---- the cooler: a cold one for the ride (or a root beer for the kids) ---- */
+const canGeo = new THREE.CylinderGeometry(.034, .034, .122, 16), canTop = lam(0xd4d8dd), canTex = {}; KEEP.add(canTop); KEEP.add(canGeo);
+function canMats() { const k = ST.drink === 'root' ? 'root' : 'beer'; if (!canTex[k]) { canTex[k] = lam(0xffffff, { map: ctex(128, (g, W, H) => { const R = k === 'root'; g.fillStyle = R ? '#6b3a1e' : '#e9b52c'; g.fillRect(0, 0, W, H); g.fillStyle = R ? '#f3e2c4' : '#fff7dc'; g.fillRect(0, H * .3, W, H * .4); g.fillStyle = R ? '#7a2b12' : '#1d4fa8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 15px Arial, sans-serif'; for (const x of [W * .25, W * .75]) { g.fillText(R ? 'ROOT' : 'BIRDIE', x, H * .43); g.fillText(R ? 'BEER' : 'LIGHT', x, H * .58); } g.fillStyle = '#c0c4ca'; g.fillRect(0, 0, W, 6); g.fillRect(0, H - 6, W, 6); }, 64) }); KEEP.add(canTex[k]); } return [canTex[k], canTop, canTop]; }
+function cartCans() { for (const p of PL) { const U = p.cart && p.cart.userData; if (!U || !U.can) continue; const m = canMats(); U.can.material = m; U.mt.forEach((c, i) => { c.material = m; c.visible = i < Math.min(6, p.beers || 0); }); } }
+function sndPsst() { if (AC) noise(AC.currentTime, .25, 'highpass', 3200, .7, .2, 6000); }
+function sndGlug() { if (!AC) return; for (let i = 0; i < 4; i++) setTimeout(() => slide(170 + Math.random() * 40, 95, .13, .2, 'sine'), 300 + i * 210); }
+function sndBurp(big) { if (!AC) return; const t = AC.currentTime, d = big ? 1.1 : .55, o = AC.createOscillator(), l = AC.createOscillator(), lg = AC.createGain(), f = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(big ? 105 : 125, t); o.frequency.exponentialRampToValueAtTime(big ? 58 : 75, t + d); l.frequency.value = big ? 23 : 31; lg.gain.value = big ? 26 : 18; l.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 650; f.Q.value = 4; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(big ? .5 : .34, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(f); f.connect(g); g.connect(MG); o.start(t); l.start(t); o.stop(t + d + .05); l.stop(t + d + .05); noise(t, d * .8, 'bandpass', 300, 2, big ? .2 : .12); }
+const SIPS = ['Grip it and sip it', 'Hydration is key', 'Ahh, that hits the spot', 'Swing thought: one more', 'Liquid courage for the next shot', 'Cheers to bogey!', 'Brewed for birdies', 'The caddie wants one too', 'No spilling in the cart', 'Tastes like a birdie'], BURPS = ['BURRRP!', 'BUUURRRRP!', 'Excuse you!', 'Pardon me!', 'That one echoed'];
+function sip() { const p = player(), C = CT; if (state !== 'drive' || !p || C.sip > 0) return; if (p.coolH !== H.i) { p.coolH = H.i; p.cool = 3; } const R = ST.drink === 'root';
+  if (p.cool <= 0) { toast('The cooler is empty!', 'The beverage cart comes by next hole', true); sndBoing(); return; }
+  p.cool--; p.beers = (p.beers || 0) + 1; C.sip = 1.7; C.burp = 0; sndPsst(); sndGlug(); setInfo(SIPS[(p.beers * 7 + H.i) % SIPS.length] + (R ? ' (root beer)' : ''), 1.6); renderSip(); }
+function renderSip() { const p = player(), b = $('dBeer'); if (!p || !b) return; const left = p.coolH === H.i ? p.cool : 3; b.classList.toggle('no', left <= 0); $('dBeerI').textContent = ST.drink === 'root' ? '🥤' : '🍺'; $('dBeerN').textContent = left > 0 ? 'SIP ' + left : 'EMPTY'; }
+function updSip(dt) { const C = CT, p = player(); if (!(C.sip > 0)) return; C.sip -= dt; if (C.sip <= .25 && !C.burp) { C.burp = 1; const big = p.beers % 3 === 0; sndBurp(big); toast(big ? 'BUUUURRRRRP!' : BURPS[(p.beers + H.i) % BURPS.length], big ? 'The ducks heard that one' : '', true); if (big) { for (const a of H.pets || []) if (Math.hypot(a.x - C.x, a.z - C.z) < 40 && !a.k.owl) { a.st = 'flee'; a.t = 3; a.yaw = Math.atan2(a.x - C.x, a.z - C.z); } rumble(200, .5); } cartCans(); } if (C.sip <= 0) C.sip = 0; }
 function honk() { if (CT.hk > 0) return; CT.hk = .7; sndHorn(); for (const a of H.pets || []) if (Math.hypot(a.x - CT.x, a.z - CT.z) < 34 && !a.k.owl) { a.st = 'flee'; a.t = 3; a.yaw = Math.atan2(a.x - CT.x, a.z - CT.z); } for (const d of H.ducks || []) if (Math.hypot(d.m.position.x - CT.x, d.m.position.z - CT.z) < 30) { d.a += .7; splash(d.m.position.x, d.wy, d.m.position.z); } }
 /* ---- riding ---- */
 const needRide = p => ST.ride !== false && p.strokes > 0 && Math.hypot(p.x - p.cx, p.z - p.cz) > 20 && Math.hypot(p.x - p.lastX, p.z - p.lastZ) > 18;
@@ -1438,9 +1490,9 @@ function parkCart(p) { // beside the ball, out of the way of the swing and the c
   if (l === 'green' || l === 'fringe') { let a = Math.atan2(p.x - H.gr.x, p.z - H.gr.z); const ca = Math.atan2(-s, -c); if (Math.abs(Math.atan2(Math.sin(a - ca), Math.cos(a - ca))) < .8) a = ca + 1.1; const d = gEdge(H.gr, a) + (HOLES[H.i].moat ? 8 : 3.6); x = H.gr.x + Math.sin(a) * d; z = H.gr.z + Math.cos(a) * d; placeCart(p, x, z, a + 2); return; }
   x = p.x - c * 4 + s * 1.8; z = p.z + s * 4 + c * 1.8; if (PL.some(o => o !== p && o.cart.visible && Math.hypot(o.cx - x, o.cz - z) < 3)) { x += s * 3.4; z += c * 3.4; } placeCart(p, x, z, aimYaw + .3); }
 function startRide(p) {
-  Object.assign(CT, { x: p.cx, z: p.cz, y: topH(p.cx, p.cz), yaw: 0, vx: 0, vy: 0, vz: 0, air: false, at: 0, pitch: 0, roll: 0, boost: 1, wet: false, fly: 0, tow: 0, bonk: 0, t: 0, sus: 0, sv: 0, chute: 0, steer: 0, grass: false, stuck: 0, near: 0, hk: 0, d0: Math.hypot(p.x - p.cx, p.z - p.cz), bx: p.x, bz: p.z });
+  Object.assign(CT, { x: p.cx, z: p.cz, y: topH(p.cx, p.cz), yaw: 0, vx: 0, vy: 0, vz: 0, air: false, at: 0, pitch: 0, roll: 0, boost: 1, wet: false, fly: 0, tow: 0, bonk: 0, t: 0, sus: 0, sv: 0, chute: 0, steer: 0, grass: false, stuck: 0, near: 0, hk: 0, sip: 0, burp: 0, d0: Math.hypot(p.x - p.cx, p.z - p.cz), bx: p.x, bz: p.z }); renderSip(); cartCans();
   for (const q of H.ramps) { q.off = !q.big && Math.hypot(q.x - p.x, q.z - p.z) < 6; if (q.m) q.m.visible = !q.off; } { const w = wayTo(p); CT.yaw = Math.atan2(w.x - CT.x, w.z - CT.z); } state = 'drive'; DI.x = DI.y = 0; DI.id = null; DI.boost = false; $('dNub').style.transform = '';
-  if (p.rides == null) p.rides = 0; if (p.rides++ === 0) setInfo('Push the stick toward the beam. Bowl over gnomes on the way!', 4); rideBeam.visible = true; rideBeam.position.set(p.x, groundH(p.x, p.z) + 14, p.z); rideBeam.material.color.set(p.color); rideArrow.visible = true; rideArrow.children[0].material.color.set(p.color); p.sw = 0;
+  if (p.rides == null) p.rides = 0; if (p.rides++ === 0) setInfo('Hold the stick forward and the cart steers to your ball. Bowl over gnomes on the way!', 4); rideBeam.visible = true; rideBeam.position.set(p.x, groundH(p.x, p.z) + 14, p.z); rideBeam.material.color.set(p.color); rideArrow.visible = true; rideArrow.children[0].material.color.set(p.color); p.sw = 0;
   camPos.set(CT.x - Math.sin(CT.yaw) * 8, CT.y + 3.6, CT.z - Math.cos(CT.yaw) * 8); camLook.set(CT.x + Math.sin(CT.yaw) * 4, CT.y + 1, CT.z + Math.cos(CT.yaw) * 4); const sy = groundH(camPos.x, camPos.z) + 1; if (camPos.y < sy) camPos.y = sy;
 }
 function endRide(skip) { const p = player(); if (state !== 'drive') return; if (!skip) { sndSkid(); } rideBeam.visible = rideArrow.visible = false; engine(false, 0); parkCart(p); state = 'aim'; p.person.visible = true; for (const o of PL) if (o !== p) o.person.visible = false; predKey = ''; PV.key = ''; NET.aimK = ''; aimCam(); camPos.copy(camGoalP); camPos.y += 1.2; camPos.x -= Math.sin(aimYaw) * 2; camPos.z -= Math.cos(aimYaw) * 2; camLook.copy(camGoalL); renderBag(); updMeter(true); }
@@ -1451,14 +1503,15 @@ function wayTo(p) { // the ball, or the red ramp first if there is a canyon in t
   const g = HOLES[H.i].gap, q = g && H.ramps[0]; if (q && q.big && !q.off && (CT.x - q.x) * q.s + (CT.z - q.z) * q.c < 1 && (p.x - q.x) * q.s + (p.z - q.z) * q.c > 20) { const u = (CT.x - q.x) * q.s + (CT.z - q.z) * q.c, k = u < -9 ? -5 : 3; return { x: q.x + q.s * k, z: q.z + q.c * k, ramp: 1 }; } return p; }
 function rideInput() { // one stick: the way you push is the way you go
   let x = DI.x, y = DI.y, b = DI.boost; const p = padState; x += (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0); y += (K.ArrowUp || K.KeyW ? 1 : 0) - (K.ArrowDown || K.KeyS ? 1 : 0); if (K.Space || K.ShiftLeft) b = true;
-  if (p) { const lx = p.ax[0] || 0, ly = p.ax[1] || 0; if (Math.abs(lx) > .15) x += lx; if (Math.abs(ly) > .15) y -= ly; if (p.cur[0] || (p.gp.buttons[7] && p.gp.buttons[7].value > .3)) y = Math.max(y, 1); if (p.cur[1] || (p.gp.buttons[6] && p.gp.buttons[6].value > .3)) y = -1; if (p.cur[2] || p.cur[5]) b = true; if (p.edge(3)) honk(); if (p.edge(8)) { endRide(true); return null; } if (p.edge(9)) openPause(); }
-  if (KE.KeyH) honk(); if (KE.Enter) { endRide(true); return null; } if (KE.Escape) openPause(); x = clamp(x, -1, 1); y = clamp(y, -1, 1); const m = Math.min(1, Math.hypot(x, y)); if (m < .12) return [0, b ? 1 : 0, b]; if (y < -.45) return [-x, -1, false]; return [clamp(Math.atan2(x, Math.max(y, 0)) / .95, -1, 1), Math.max(m, b ? 1 : 0), b]; }
+  if (p) { const lx = p.ax[0] || 0, ly = p.ax[1] || 0; if (Math.abs(lx) > .15) x += lx; if (Math.abs(ly) > .15) y -= ly; if (p.cur[0] || (p.gp.buttons[7] && p.gp.buttons[7].value > .3)) y = Math.max(y, 1); if (p.cur[1] || (p.gp.buttons[6] && p.gp.buttons[6].value > .3)) y = -1; if (p.cur[2] || p.cur[5]) b = true; if (p.edge(3)) honk(); if (p.edge(4)) sip(); if (p.edge(8)) { endRide(true); return null; } if (p.edge(9)) openPause(); }
+  if (KE.KeyH) honk(); if (KE.KeyG) sip(); if (KE.Enter) { endRide(true); return null; } if (KE.Escape) openPause(); x = clamp(x, -1, 1); y = clamp(y, -1, 1); const m = Math.min(1, Math.hypot(x, y)); if (m < .12) return [0, b ? 1 : 0, b]; if (y < -.45) return [-x, -1, false]; return [clamp(Math.atan2(x, Math.max(y, 0)) / .95, -1, 1), Math.max(m, b ? 1 : 0), b]; }
 function updRide(dt) {
   const C = CT, p = player(), I = rideInput(); if (!I || state !== 'drive') return; let [st, gas, bo] = I; C.t += dt; C.hk = Math.max(0, (C.hk || 0) - dt); C.bonk = Math.max(0, C.bonk - dt);
   if (C.tow > 0) { C.tow -= dt; C.y += dt * 9; if (C.tow <= 0) { C.tow = 0; const h = HOLES[H.i], tb = pathPos(p.x, p.z).t, q = pathPt(h, tb > (h.gap[0] + h.gap[1]) / 2 ? h.gap[1] + 10 / h.len : h.gap[0] - 14 / h.len); C.x = q.x; C.z = q.z; C.y = rideFloor(C.x, C.z) + 3; C.vx = C.vz = C.vy = 0; C.air = true; C.at = 0; C.yaw = Math.atan2(p.x - C.x, p.z - C.z); camPos.set(C.x - Math.sin(C.yaw) * 9, C.y + 4, C.z - Math.cos(C.yaw) * 9); } drawRide(dt, 0); return; }
-  bo = bo && C.boost > .02 && gas > 0; C.boost = clamp(C.boost + (bo ? -dt / 2.4 : dt / 6), 0, 1); C.steer = lerp(C.steer, st, 1 - Math.exp(-9 * dt));
+  if (!C.air && gas > 0 && Math.abs(st) < .45) st = clamp(st + rideAssist(C, p) * (1 - Math.abs(st) / .45), -1, 1); // easy steering: hold the stick forward and the cart finds the way
+  updSip(dt); bo = bo && C.boost > .02 && gas > 0; C.boost = clamp(C.boost + (bo ? -dt / 2.4 : dt / 6), 0, 1); C.steer = lerp(C.steer, st, 1 - Math.exp(-9 * dt));
   const s = Math.sin(C.yaw), c = Math.cos(C.yaw); let vf = C.vx * s + C.vz * c, vl = C.vx * c - C.vz * s; const lie = lieAt(C.x, C.z);
-  if (!C.air) { const top = (C.wet ? 8 : lie === 'sand' ? 7 : lie === 'rough' ? 13 : 15) * (bo ? 1.65 : 1) * clamp(Math.hypot(p.x - C.x, p.z - C.z) / 15, .4, 1), want = gas < 0 ? -6 : gas * top; vf += clamp(want - vf, -(gas ? 16 : 6) * dt, (bo ? 20 : 10) * dt); grad(C.x, C.z, 1.2); if (!C.wet) vf -= (_g[0] * s + _g[1] * c) * 5 * dt; vl *= Math.exp(-(C.wet ? 1.1 : bo ? 2.4 : 4.4) * dt); C.yaw -= C.steer * (Math.hypot(p.x - C.x, p.z - C.z) < 16 ? 3.6 : 2.3) * clamp(vf / 5, -1, 1) * (1 - Math.min(Math.abs(vf), 24) / 60) * dt; const s2 = Math.sin(C.yaw), c2 = Math.cos(C.yaw); C.vx = s * vf + c * vl; C.vz = c * vf - s * vl; const keep = Math.hypot(C.vx, C.vz); const nf = C.vx * s2 + C.vz * c2, nl = C.vx * c2 - C.vz * s2; C.vx = s2 * nf + c2 * nl; C.vz = c2 * nf - s2 * nl; if (Math.abs(nl) > 4.5 && C.t - (C.sk || 0) > .5 && keep > 8 && !C.wet) { C.sk = C.t; sndSkid(); } }
+  if (!C.air) { const top = (C.wet ? 8 : lie === 'sand' ? 7 : lie === 'rough' ? 13 : 15) * (bo ? 1.65 : 1) * clamp(Math.hypot(p.x - C.x, p.z - C.z) / 15, .4, 1), want = gas < 0 ? -6 : gas * top; vf += clamp(want - vf, -(gas ? 16 : 6) * dt, (bo ? 20 : 10) * dt); grad(C.x, C.z, 1.2); if (!C.wet) vf -= (_g[0] * s + _g[1] * c) * 5 * dt; vl *= Math.exp(-(C.wet ? 1.1 : bo ? 3.6 : 7) * dt); C.yaw -= C.steer * (Math.hypot(p.x - C.x, p.z - C.z) < 16 ? 3.6 : 2.3) * clamp(vf / 5, -1, 1) * (1 - Math.min(Math.abs(vf), 24) / 60) * dt; const s2 = Math.sin(C.yaw), c2 = Math.cos(C.yaw); C.vx = s * vf + c * vl; C.vz = c * vf - s * vl; const keep = Math.hypot(C.vx, C.vz); const nf = C.vx * s2 + C.vz * c2, nl = C.vx * c2 - C.vz * s2; C.vx = s2 * nf + c2 * nl; C.vz = c2 * nf - s2 * nl; if (Math.abs(nl) > 4.5 && C.t - (C.sk || 0) > .5 && keep > 8 && !C.wet) { C.sk = C.t; sndSkid(); } }
   else { if (!C.fly) C.yaw -= C.steer * 1.6 * dt; C.at += dt; }
   const ox = C.x, oz = C.z, oy = C.y, dx = C.vx * dt, dz = C.vz * dt; C.x += dx; C.z += dz; let f = rideFloor(C.x, C.z); const mv = Math.hypot(dx, dz);
   if (!C.air && !C.pw && mv > .01 && (f - oy) / mv > 1.5 && f - oy > .15 && !rampAt(C.x, C.z)) { C.x = ox; C.z = oz; C.vx *= -.35; C.vz *= -.35; f = oy; if (C.bonk <= 0) { sndThud(); C.bonk = .4; C.sv += 1.5; } }
@@ -1477,9 +1530,15 @@ function updRide(dt) {
   if ((lie === 'green' || lie === 'fringe') && !C.grass) { C.grass = true; toast('Hey! Off my green!', 'The groundskeeper saw that', true); }
   const far = Math.hypot(p.x - C.x, p.z - C.z), pd = pathPos(C.x, C.z).d; if (pd > 120) { C.x = ox; C.z = oz; C.vx *= -.5; C.vz *= -.5; C.yaw = Math.atan2(p.x - C.x, p.z - C.z); setInfo('Wrong way! The ball is back there', 2); }
   C.stuck = Math.hypot(C.vx, C.vz) < .8 && gas ? C.stuck + dt : 0; if (C.stuck > 2.5) { C.stuck = 0; C.yaw += 2; C.y += 1.2; C.air = true; C.vx = Math.sin(C.yaw) * 5; C.vz = Math.cos(C.yaw) * 5; C.vy = 3; sndBoing(); }
-  setTxt('land', wayTo(p).ramp ? 'Jump the canyon! Hit the red ramp' : 'Your ball: ' + distTxt(far)); C.near = far < 18 ? (C.near || 0) + dt : 0; if ((far < 5.4 || C.near > 7) && !C.air && !C.tow) { endRide(); return; }
+  setTxt('land', wayTo(p).ramp ? 'Jump the canyon! Hit the red ramp' : 'Your ball: ' + distTxt(far)); C.near = far < 18 ? (C.near || 0) + dt : 0; if ((far < 8 || C.near > 5) && !C.air && !C.tow) { endRide(); return; }
   drawRide(dt, gas);
 }
+function rideAssist(C, p) { // steers toward the ball (or the canyon ramp) and round trees and boulders in the way
+  const wa = (a) => Math.atan2(Math.sin(a), Math.cos(a)), w = wayTo(p); let st = clamp(-wa(Math.atan2(w.x - C.x, w.z - C.z) - C.yaw) * 1.8, -1, 1);
+  const look = (x, z, r) => { const dx = x - C.x, dz = z - C.z, d = Math.hypot(dx, dz) - r; if (d > 11 || d < -1) return; const da = wa(Math.atan2(dx, dz) - C.yaw); if (Math.abs(da) > .5) return; st += (da >= 0 ? 1 : -1) * (1 - Math.max(0, d) / 11) * 1.3; };
+  for (const t of H.trees) { if (Math.abs(t.x - C.x) < 13 && Math.abs(t.z - C.z) < 13 && C.y - t.y < t.cb + t.ch * .5) look(t.x, t.z, t.tr + .9); }
+  for (const b of H.bould || []) look(b.x, b.z, b.r + .7);
+  return clamp(st, -1, 1); }
 function rideBonk(nx, nz, x, z, fn) { const C = CT, v = C.vx * nx + C.vz * nz; C.x = x; C.z = z; if (v >= 0) return; C.vx -= 1.6 * v * nx; C.vz -= 1.6 * v * nz; C.vx *= .7; C.vz *= .7; if (v < -3 && C.bonk <= 0) { C.bonk = .5; C.sv += 2.5; fn(); sndKnock(); rumble(140, .7); if (v < -7) toast(['BONK!', 'Timber!', 'Ouch!', 'Who put that there?'][Math.random() * 4 | 0], '', true); } }
 function drawRide(dt, gas) { // put the cart, the driver and the passenger where the physics says
   const C = CT, p = player(), g = p.cart, U = g.userData, s = Math.sin(C.yaw), c = Math.cos(C.yaw), vf = C.vx * s + C.vz * c, h = (u, w) => rideFloor(C.x + s * u + c * w, C.z + c * u - s * w); let pt = 0, rl = 0;
@@ -1492,14 +1551,15 @@ function drawRide(dt, gas) { // put the cart, the driver and the passenger where
 }
 function seat(p, g, sx, pass, dt) { // sitting in the cart; the passenger throws both hands up whenever the wheels leave the ground
   const b = p.person, U = b.userData, C = CT, T = performance.now() / 1000; b.visible = true; b.position.copy(g.position); b.position.y -= C.sus; b.rotation.order = 'YXZ'; b.rotation.copy(g.rotation); if (U.club) U.club.visible = false; U.bl.visible = false; p.up = lerp(p.up || 0, C.air || Math.hypot(C.vx, C.vz) > 19 ? 1 : 0, 1 - Math.exp(-9 * dt)); const sw = -C.steer * clamp(Math.hypot(C.vx, C.vz) / 14, 0, 1) * .22, hy = .84 + (C.air ? .1 : 0);
-  U.pelvis.position.set(sx, hy, -.16); U.pelvis.rotation.y = 0; _q.setFromAxisAngle(AXZ, sw).multiply(_q2.setFromAxisAngle(AXX, -.08)); U.torso.position.set(sx, hy + .02, -.16); U.torso.quaternion.copy(_q); const nk = _a.set(0, .63, 0).applyQuaternion(_q); U.head.position.set(sx + nk.x, hy + .02 + nk.y, -.16 + nk.z); U.head.quaternion.copy(_q).multiply(_q2.setFromAxisAngle(UPY, pass ? Math.sin(T * 1.3) * .5 : -C.steer * .4));
+  U.pelvis.position.set(sx, hy, -.16); U.pelvis.rotation.y = 0; _q.setFromAxisAngle(AXZ, sw).multiply(_q2.setFromAxisAngle(AXX, -.08)); U.torso.position.set(sx, hy + .02, -.16); U.torso.quaternion.copy(_q); const nk = _a.set(0, .63, 0).applyQuaternion(_q); U.head.position.set(sx + nk.x, hy + .02 + nk.y, -.16 + nk.z); const sk = pass || !(C.sip > 0) ? 0 : sstep((1.7 - C.sip) / .35) * sstep((C.sip - .2) / .35); U.head.quaternion.copy(_q).multiply(_q2.setFromAxisAngle(UPY, pass ? Math.sin(T * 1.3) * .5 : -C.steer * .4 * (1 - sk))); if (sk) U.head.quaternion.multiply(_q2.setFromAxisAngle(AXX, -.55 * sk)); if (!pass && g.userData.can) g.userData.can.visible = sk > .02;
   for (const s of [0, 1]) { const sd = s ? 1 : -1, L = U.legs[s], A = U.arms[s]; _a.set(sx + sd * .085, hy - .02, -.14); _b.set(sx + sd * .1, .47, .48); _v.set(0, 1, .4); bend(_a, _b, _v, LEG, L.a, L.b); L.f.position.copy(_b); L.f.rotation.set(-.2, 0, 0); _a.set(sd * .2, .52, 0).applyQuaternion(_q).add(U.torso.position);
-    if (pass) { const w = Math.sin(T * 17 + s * 2) * .08 * p.up; _b.set(sx + sd * lerp(.2, .34, p.up), lerp(1.0, 1.88, p.up) + w, lerp(.18, .12, p.up) + w); } else { const q = Math.PI * (s ? .12 : .88) + C.steer * 1.2; _b.set(sx + Math.cos(q) * .16, 1.07 + Math.sin(q) * .08, .34 - Math.sin(q) * .09); } _v.set(sd * .6, -1, -.2); bend(_a, _b, _v, ARM, A.a, A.b); A.h.position.copy(_b); A.h.quaternion.copy(A.b.quaternion); } }
+    if (pass) { const w = Math.sin(T * 17 + s * 2) * .08 * p.up; _b.set(sx + sd * lerp(.2, .34, p.up), lerp(1.0, 1.88, p.up) + w, lerp(.18, .12, p.up) + w); } else { const q = Math.PI * (s ? .12 : .88) + C.steer * 1.2; _b.set(sx + Math.cos(q) * .16, 1.07 + Math.sin(q) * .08, .34 - Math.sin(q) * .09); if (s && sk) { _b.lerp(_c.set(U.head.position.x + .02, U.head.position.y + .04, U.head.position.z + .2), sk); const cn = g.userData.can; cn.position.set(_b.x - .01, _b.y + .03 - C.sus, _b.z + .03); cn.rotation.set(-1.7 * sk, 0, 0); } } _v.set(sd * .6, -1, -.2); bend(_a, _b, _v, ARM, A.a, A.b); A.h.position.copy(_b); A.h.quaternion.copy(A.b.quaternion); } }
 function rideCam(dt) { const C = CT, sp = Math.hypot(C.vx, C.vz), tall = camera.aspect < 1, b = (tall ? 8.2 : 7) + sp * .06, up = (tall ? 3.9 : 3) + (C.air ? 1 : 0), mv = sp > 4 && !C.wet ? Math.atan2(C.vx, C.vz) : C.yaw; let dy = mv - C.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const a = C.yaw + (Math.abs(dy) < 1.2 ? dy * .35 : 0); camGoalP.set(C.x - Math.sin(a) * b, C.y + up, C.z - Math.cos(a) * b); const sy = groundH(camGoalP.x, camGoalP.z) + 1.1; if (camGoalP.y < sy) camGoalP.y = sy; camGoalL.set(C.x + Math.sin(C.yaw) * 5, C.y + (tall ? .4 : 1.1), C.z + Math.cos(C.yaw) * 5); return 1 - Math.exp(-5.5 * dt); }
 /* ---- touch controls for the cart ---- */
 { const z = $('dZone'), nub = $('dNub'), set = e => { let x = e.clientX - DI.cx, y = e.clientY - DI.cy; const l = Math.hypot(x, y), m = 52; if (l > m) { x *= m / l; y *= m / l; } DI.x = x / m; DI.y = -y / m; nub.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }, off = e => { if (e.pointerId !== DI.id) return; DI.id = null; DI.x = DI.y = 0; nub.style.transform = ''; $('dBase').style.left = $('dBase').style.top = ''; };
   z.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); if (DI.id != null) return; DI.id = e.pointerId; try { z.setPointerCapture(e.pointerId); } catch (er) {} const r = z.getBoundingClientRect(); DI.cx = e.clientX; DI.cy = e.clientY; $('dBase').style.left = e.clientX - r.left - 62 + 'px'; $('dBase').style.top = e.clientY - r.top - 62 + 'px'; set(e); }); z.addEventListener('pointermove', e => { if (e.pointerId === DI.id) set(e); }); z.addEventListener('pointerup', off); z.addEventListener('pointercancel', off);
-  const bb = $('dBoost'); bb.addEventListener('pointerdown', e => { e.preventDefault(); DI.boost = true; try { bb.setPointerCapture(e.pointerId); } catch (er) {} }); for (const n of ['pointerup', 'pointercancel']) bb.addEventListener(n, () => { DI.boost = false; }); $('dHonk').addEventListener('pointerdown', e => { e.preventDefault(); honk(); }); $('dSkip').onclick = () => endRide(true); }
+  const bb = $('dBoost'); bb.addEventListener('pointerdown', e => { e.preventDefault(); DI.boost = true; try { bb.setPointerCapture(e.pointerId); } catch (er) {} }); for (const n of ['pointerup', 'pointercancel']) bb.addEventListener(n, () => { DI.boost = false; }); $('dHonk').addEventListener('pointerdown', e => { e.preventDefault(); honk(); }); $('dBeer').addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); sip(); }); $('dSkip').onclick = () => endRide(true); }
+const drinkLbl = () => 'Cart cooler: ' + (ST.drink === 'root' ? 'Root beer' : 'Beer'); $('bDrink').textContent = drinkLbl(); $('bDrink').onclick = () => { ST.drink = ST.drink === 'root' ? 'beer' : 'root'; save(); $('bDrink').textContent = drinkLbl(); cartCans(); };
 const rideLbl = () => 'Cart rides: ' + (ST.ride === false ? 'Off' : 'On'); $('bRide').textContent = rideLbl(); $('bRide').onclick = () => { ST.ride = ST.ride === false; save(); $('bRide').textContent = rideLbl(); };
 /* ================= camera ================= */
 function aimCam() {
@@ -1605,11 +1665,11 @@ function updMeter(force) {
   if (!player() || !H) return; const pr = predictPower(), pt = puttMode();
   const f = Math.round(clamp(power / 1.15, 0, 1) * 400) / 400; if (f !== mc.f || force) { mc.f = f; $('mFill').style.transform = 'scaleX(' + f + ')'; }
   const mk = pr && pr.p != null ? Math.round(clamp(pr.p / 1.15, 0, 1) * 1000) / 1000 : null;
-  if (mk !== mc.mk || force) { mc.mk = mk; setSty('mMark', 'display', mk == null ? 'none' : 'block'); setSty('mZone', 'display', mk == null ? 'none' : 'block');
+  if (mk !== mc.mk || pt !== mc.pt || force) { mc.mk = mk; mc.pt = pt; setSty('mMark', 'display', mk == null ? 'none' : 'block'); setSty('mZone', 'display', mk == null || pt ? 'none' : 'block');
     if (mk != null) { $('mMark').style.left = (mk * 100) + '%'; $('mZone').style.left = (clamp(pr.p - ZONE, 0, 1.15) / 1.15 * 100) + '%'; $('mZone').style.width = (ZONE * 2 / 1.15 * 100) + '%'; } }
   { const on = pr.g0 != null && !pt, a = on ? clamp(pr.g0 / 1.15, 0, 1) : 0, b = on ? clamp(pr.g1 / 1.15, 0, 1) : 0; setSty('mGreen', 'display', on ? 'block' : 'none'); setSty('mGreen', 'left', (a * 100).toFixed(1) + '%'); setSty('mGreen', 'width', ((b - a) * 100).toFixed(1) + '%'); }
-  const me = player(), sh = Math.round(Math.min(power, 1.15) * ydOf(me.name, me.disc) * STYLES[style].c); setTxt('mL', pt ? 'Putt' : state === 'charge' ? sh + ' yd' : pr.full ? 'Hold to the line' : 'Hold SWING to the green');
-  setTxt('mR', pr.full ? (pt ? '' : 'Full swing: about ' + Math.round(pr.max * YD) + ' yd') : state === 'charge' ? 'let go at the line' : pt ? 'let go at the line' : '');
+  const me = player(), sh = Math.round(Math.min(power, 1.15) * ydOf(me.name, me.disc) * STYLES[style].c); setTxt('mL', pt ? 'Line = flat-green speed' : state === 'charge' ? sh + ' yd' : pr.full ? 'Hold to the line' : 'Hold SWING to the green');
+  setTxt('mR', pr.full ? (pt ? '' : 'Full swing: about ' + Math.round(pr.max * YD) + ' yd') : pt ? 'uphill: past it · downhill: short' : state === 'charge' ? 'let go at the line' : '');
 }
 const IN_GAME = { drive: 1, watch: 1, aim: 1, charge: 1, windup: 1, flight: 1, rest: 1, holeDone: 1, intro: 1 };
 function hud(dt) {

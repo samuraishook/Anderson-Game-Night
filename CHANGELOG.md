@@ -1,6 +1,20 @@
 # Changelog
 
 ## 1.10 (in progress)
+- Birdie Hollow: a detailed golf ball with real dimples, a logo, a number and an alignment line.
+- Birdie Hollow: greens roll now, with long slopes, crowns and bowls, and ridges between two
+  levels (more on harder courses). Greens are a bit faster and the cup is always where a ball can
+  stop. Putts are less forgiving and lip out more.
+- Birdie Hollow: putts show only the first half of the line, and the white meter mark is the
+  speed for a flat green, so you read uphill and downhill yourself. Full shots show the line
+  only to where the ball first lands.
+- Birdie Hollow: two new 18-hole driver courses, Big Sky Ranch (medium) and Thunder Ridge
+  (advanced), with big par 4s and par 5s over 600 yards (20 courses, 252 holes).
+- Birdie Hollow: easier cart driving. Hold the stick forward and the cart steers itself to the
+  ball and round trees and boulders; it slides less and parks a little sooner.
+- Birdie Hollow: a cooler in every cart. Tap SIP for a cold one (three a hole), with glugs, burps
+  and an empties pile; every third one is a big burp that scares the animals. The pause menu
+  switches the cooler to root beer, and the round-end screen counts them.
 
 ## 1.9 (released 2026-12-17)
 - Aspen Ridge Disc Golf: characters to unlock. Taylor at level 3, Dayton at level 5 and
