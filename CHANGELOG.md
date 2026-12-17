@@ -1,5 +1,7 @@
 # Changelog
 
+## 1.17 (in progress)
+
 ## 1.16 (released 2026-12-17)
 - Aspen Ridge Disc Golf: step out to throw around a tree. Step ◀ ▶ (left side of the screen, D-pad
   left/right on a controller, Z/C on a keyboard) keeps one foot on your lie, marked with a mini, and
