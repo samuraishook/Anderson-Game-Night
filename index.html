@@ -4828,7 +4828,10 @@ body.lsFull #chatFab,body.lsFull #chatPop,body.lsFull #djPlane,body.lsFull #toas
   var host = location.hostname;
   if (!("serviceWorker" in navigator) || /(^|\.)claude(usercontent)?\.(ai|com)$/.test(host) || location.protocol === "file:") return;
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      // look for a new version every time the app comes back on screen, not only when it is fully restarted
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update().catch(function () {}); });
+    }).catch(function () {});
   });
   var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (standalone) return;

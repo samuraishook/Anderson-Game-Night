@@ -1,7 +1,9 @@
 # Changelog
 
 ## 1.4 (in progress)
-_No changes yet._
+- Updates show up right away: the app now always asks the site for the newest pages instead of
+  using the phone's saved copy (which could be up to 10 minutes old), and looks for a new
+  version whenever it comes back on screen.
 
 ## 1.3 (released 2026-12-16)
 - Aspen Ridge Disc Golf: every tree on every course is now drawn like Dry Creek hole 10,

@@ -46,7 +46,7 @@ const PRECACHE = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -65,7 +65,8 @@ self.addEventListener("fetch", (e) => {
   // Pages: network first so updates show up, cache when offline.
   if (url.origin === location.origin && (req.mode === "navigate" || url.pathname.endsWith(".html"))) {
     e.respondWith(
-      fetch(req)
+      // "no-cache" = always ask the site if there is a newer page, instead of trusting the phone's 10-minute copy
+      fetch(req, { cache: "no-cache" })
         .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
         .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("./")))
     );
