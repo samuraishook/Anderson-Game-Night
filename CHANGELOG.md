@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.14 (in progress)
+## 1.14 (released 2026-12-17)
 - Aspen Ridge Disc Golf: Art Dye, the real 18-hole wooded course at Art Dye Park in American Fork,
   Utah (33 courses, 318 holes). Laid out from aerial photos with the posted distances and pars
   (hole 6 is the long uphill par 4). About 3,900 trees traced one by one, the bare ground of the
