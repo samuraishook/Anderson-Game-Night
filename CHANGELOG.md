@@ -1,6 +1,14 @@
 # Changelog
 
 ## 1.14 (in progress)
+- Aspen Ridge Disc Golf: Art Dye, the real 18-hole wooded course at Art Dye Park in American Fork,
+  Utah (33 courses, 318 holes). Laid out from aerial photos with the posted distances and pars
+  (hole 6 is the long uphill par 4). About 3,900 trees traced one by one, the bare ground of the
+  old gravel pit with its blacktop pile, cracked concrete slab, broken chunks, rebar and bricks, the
+  dry wash with a plank footbridge on hole 7, the bench about 7 m up on the east side, dirt walking
+  trails, fallen logs, wire fences, the map sign at hole 1 and the houses to the south.
+  It is first on the course picker under "Real course" and the game opens on it once.
+- The Aspen Ridge card on the main screen now says Art Dye is in there too.
 
 ## 1.13 (released 2026-12-17)
 - Aspen Ridge Disc Golf: Dragonfly, the real 18-hole course at Dragonfly Disc Golf Park in Lehi, Utah
