@@ -1113,7 +1113,7 @@ function withOnline(errId, fn) {
   e.style.display = "block"; e.style.background = "#e6f0ff"; e.style.color = "#17407a"; e.textContent = "Connecting to your Claude account…";
   conn.then(function () {
     if (db && me.id) { e.style.display = "none"; fn(); }
-    else { e.style.background = ""; e.style.color = ""; e.textContent = "Couldn't connect to online play. Open Anderson’s Game Night from its link (not the small preview in a chat) while signed in to Claude, and make sure it was shared with you. \"Play on this phone\" works anytime."; }
+    else { e.style.background = ""; e.style.color = ""; e.textContent = "Couldn't connect to online play. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen). \"Play on this phone\" works anytime."; }
   });
 }
 function createGame() { withOnline("homeErr", function () {
@@ -1221,7 +1221,7 @@ function leaveGame() {
 function showJoin() {
   show("sJoin"); $("joinErr").style.display = "none";
   var box = $("openGames");
-  if (!db) { box.innerHTML = '<p class="note">Connecting…</p>'; conn.then(function () { if (db) showJoin(); else box.innerHTML = '<p class="note">Online play isn\'t connected here. Open Anderson’s Game Night from its link while signed in to Claude.</p>'; }); return; }
+  if (!db) { box.innerHTML = '<p class="note">Connecting…</p>'; conn.then(function () { if (db) showJoin(); else box.innerHTML = '<p class="note">Online play isn\'t connected here. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen).</p>'; }); return; }
   if (unsubOpen) unsubOpen();
   unsubOpen = db.collection("hj").where("status", "==", "lobby").onSnapshot(function (qs) {
     box.innerHTML = "";
@@ -1301,7 +1301,7 @@ var conn = new Promise(function (resolve) {
   })();
 });
 conn.then(function () {
-  $("hubWho").textContent = (db && me.id) ? "✓ Online play ready" + (me.name ? " – signed in as " + me.name : "") : "Online play isn't connected here. Open Anderson’s Game Night from its link while signed in to Claude.";
+  $("hubWho").textContent = (db && me.id) ? "✓ Online play ready" + (me.name ? " – signed in as " + me.name : "") : "Online play isn't connected here. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen).";
 });
 function gnMerge() { var ch = false, N = window.gnNames || {}; for (var id in N) { if (N[id] && (!profiles[id] || profiles[id].name !== N[id])) { profiles[id] = { name: N[id] }; ch = true; } } if (ch) { if (S) renderGame(); renderLobby(); } }
 window.addEventListener("gnnames", gnMerge); gnMerge();
@@ -1956,7 +1956,7 @@ function withOnline(errId, fn) {
   e.style.display = "block"; e.style.background = "#e6f0ff"; e.style.color = "#17407a"; e.textContent = "Connecting to your Claude account…";
   conn.then(function () {
     if (db && me.id) { e.style.display = "none"; fn(); }
-    else { e.style.background = ""; e.style.color = ""; e.textContent = "Couldn't connect to online play. Open Anderson’s Game Night from its link while signed in to Claude. \"Play on this phone\" works anytime."; }
+    else { e.style.background = ""; e.style.color = ""; e.textContent = "Couldn't connect to online play. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen). \"Play on this phone\" works anytime."; }
   });
 }
 function createGame() { withOnline("bzHomeErr", function () {
@@ -2062,7 +2062,7 @@ function leaveGame() {
 function showJoin() {
   show("sBzJoin"); $("bzJoinErr").style.display = "none";
   var box = $("bzOpenGames");
-  if (!db) { box.innerHTML = '<p class="note">Connecting…</p>'; conn.then(function () { if (db) showJoin(); else box.innerHTML = '<p class="note">Online play isn\'t connected here. Open Anderson’s Game Night from its link while signed in to Claude.</p>'; }); return; }
+  if (!db) { box.innerHTML = '<p class="note">Connecting…</p>'; conn.then(function () { if (db) showJoin(); else box.innerHTML = '<p class="note">Online play isn\'t connected here. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen).</p>'; }); return; }
   if (unsubOpen) unsubOpen();
   unsubOpen = db.collection("bz").where("status", "==", "lobby").onSnapshot(function (qs) {
     box.innerHTML = "";
@@ -2752,7 +2752,7 @@ function err(id, t) { var e = $(id); e.style.display = t ? "block" : "none"; e.s
 function online(errId, fn) {
   if (db && me.id) { err(errId, ""); fn(); return; }
   var e = $(errId); e.style.display = "block"; e.style.background = "#e6f0ff"; e.style.color = "#17407a"; e.textContent = "Connecting to your Claude account…";
-  conn.then(function () { if (db && me.id) { err(errId, ""); fn(); } else err(errId, "Couldn't connect to online play. Open Anderson’s Game Night from its link while signed in to Claude. Playing on this phone works anytime."); });
+  conn.then(function () { if (db && me.id) { err(errId, ""); fn(); } else err(errId, "Couldn't connect to online play. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen). Playing on this phone works anytime."); });
 }
 function addMe(g, who, extra) { var p = { uid: who.id || "", name: who.name || "Player" }; for (var k in extra) p[k] = extra[k]; g.P.push(p); }
 
@@ -4033,7 +4033,7 @@ function rm(a, n) { var i = a.indexOf(n); if (i >= 0) a.splice(i, 1); }
 $("lgAdd").onclick = function () { var n = cap(first($("lgNew").value)); if (!n || generic(n)) return; if (lg.extra.indexOf(n) < 0) lg.extra.push(n); $("lgNew").value = ""; renderLog(); };
 $("lgSave").onclick = function () {
   var e = $("lgErr");
-  if (!db) { e.style.display = "block"; e.textContent = "Not connected. Open Anderson’s Game Night signed in to Claude."; return; }
+  if (!db) { e.style.display = "block"; e.textContent = "Not connected. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen)."; return; }
   if (!lg.w.length) { e.style.display = "block"; e.textContent = "Tap who won."; return; }
   if (!lg.l.length) { e.style.display = "block"; e.textContent = "Tap who else played."; return; }
   e.style.display = "none";
@@ -4554,7 +4554,7 @@ body.lsFull #chatFab,body.lsFull #chatPop,body.lsFull #djPlane,body.lsFull #toas
     box.innerHTML = "";
     if (!msgs.length) {
       var e = document.createElement("div"); e.className = "empty";
-      e.textContent = db ? "No messages yet. Say hi to the family! 👋" : "Chat connects when you open Anderson’s Game Night signed in to Claude.";
+      e.textContent = db ? "No messages yet. Say hi to the family! 👋" : "Chat connects once this phone has your family code.";
       box.appendChild(e);
     }
     msgs.forEach(function (m, i) {
@@ -4612,7 +4612,7 @@ body.lsFull #chatFab,body.lsFull #chatPop,body.lsFull #djPlane,body.lsFull #toas
   function send(t) {
     t = (t || "").trim();
     if (!t) return;
-    if (!db || !me.id) { note("Chat isn't connected. Open Anderson’s Game Night from its link while signed in to Claude."); return; }
+    if (!db || !me.id) { note("Chat isn't connected. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen)."); return; }
     var id = Date.now().toString(36) + "-" + me.id.slice(-6) + Math.random().toString(36).slice(2, 5);
     var m = { u: me.id, n: (window.gnNames && window.gnNames[me.id]) || firstName(me.name), t: t.slice(0, 300), ts: Date.now() };
     $("chatSend").disabled = true;

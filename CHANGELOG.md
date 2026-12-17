@@ -1,7 +1,13 @@
 # Changelog
 
-## 1.2 (in progress)
+## 1.3 (in progress)
 _No changes yet._
+
+## 1.2 (released 2026-12-16)
+- Online play is switched on: the app is linked to the family's Firebase project.
+- The scoreboard, family names and best race time from the Claude page were copied over.
+- Messages that said to sign in to Claude now say to check the internet and the
+  family code instead.
 
 ## 1.1 (released 2026-12-15)
 - Online play in the installed app: online games with codes, live rooms, the shared

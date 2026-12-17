@@ -736,7 +736,7 @@ function withOnline(errId, fn) {
   var e = $(errId);
   if (db && me.id) { e.style.display = "none"; fn(); return; }
   e.style.display = "block"; e.textContent = "Connecting…";
-  conn.then(function () { if (db && me.id) { e.style.display = "none"; fn(); } else e.textContent = "Couldn't connect to online play. Open the game night app from its link while signed in to Claude. The computer and one-phone modes work anytime."; });
+  conn.then(function () { if (db && me.id) { e.style.display = "none"; fn(); } else e.textContent = "Couldn't connect to online play. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen). The computer and one-phone modes work anytime."; });
 }
 function myName() { var N = {}; try { N = window.gnNames || {}; } catch (e) {} return N[me.id] || (me.name || "").split(" ")[0] || ""; }
 function createGame() { withOnline("homeErr", function () {

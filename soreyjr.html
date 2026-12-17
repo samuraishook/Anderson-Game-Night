@@ -1233,7 +1233,7 @@ function withOnline(errId, fn) {
     if (db && me.id) { e.style.display = "none"; fn(); }
     else {
       e.style.background = ""; e.style.color = "";
-      e.textContent = "Couldn't connect to online play. Open SoreyJr from its link (not the small preview inside a chat), make sure you're signed in to Claude, and that SoreyJr was shared with you as an Editor. \"Play on this phone\" works anytime.";
+      e.textContent = "Couldn't connect to online play. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen). \"Play on this phone\" works anytime.";
     }
   });
 }
@@ -1377,7 +1377,7 @@ function showJoin() {
   var box = $("openGames");
   if (!db) {
     box.innerHTML = '<p class="note">Connecting…</p>';
-    conn.then(function () { if (db) showJoin(); else box.innerHTML = '<p class="note">Online play isn\'t connected here. Open SoreyJr from its link while signed in to Claude.</p>'; });
+    conn.then(function () { if (db) showJoin(); else box.innerHTML = '<p class="note">Online play isn\'t connected here. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen).</p>'; });
     return;
   }
   if (unsubOpen) unsubOpen();
@@ -1456,7 +1456,7 @@ var conn = new Promise(function (resolve) {
   conn = { then: function (a, b) { return conn0.then(function () { if (!(db && me.id)) return retryConn(); }).then(a, b); } };
 $("who").textContent = "Connecting for online play…";
 conn.then(function () {
-  $("who").textContent = (db && me.id) ? "✓ Online play ready" + (me.name ? " – signed in as " + me.name : "") : "Online play isn't connected here. Open SoreyJr from its link while signed in to Claude.";
+  $("who").textContent = (db && me.id) ? "✓ Online play ready" + (me.name ? " – signed in as " + me.name : "") : "Online play isn't connected here. Check your internet, and make sure this phone has your family code (tap “Online play: enter family code” on the main screen).";
 });
 
 // ---- Taylor walks out every 1–5 minutes to say hi
