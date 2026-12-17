@@ -1,7 +1,13 @@
 # Changelog
 
 ## 1.9 (in progress)
-_No changes yet._
+- Longshot: Auto shoot option for touch. It hides FIRE and shoots by itself when an enemy or
+  zombie is in the crosshairs. FIRE comes back when equipment or a streak needs it.
+- Longshot: second aim button on the left, above the joystick.
+- Longshot: customize the touch controls. Drag to move, tap and use the slider to resize.
+- Longshot: firing while sprinting brings the gun up to point forward first, then shoots.
+- Longshot: gentler aim assist. It never turns your view unless you are aiming in, ignores
+  enemies you can't see, and is off while sprinting.
 
 ## 1.8 (released 2026-12-16)
 - Aspen Ridge Disc Golf: 15 new courses (30 courses, 270 holes in all), under "New" on the

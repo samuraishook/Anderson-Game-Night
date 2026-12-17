@@ -291,7 +291,13 @@ body.kc #kcBan{display:block} body.kc #dead{display:none!important} body.kc #hud
 #tCrouch{width:58px;height:58px;right:calc(108px + var(--sr));bottom:calc(116px + var(--sb))}
 #tSwap{width:50px;height:50px;right:calc(218px + var(--sr));bottom:calc(92px + var(--sb));font-size:15px}
 #tReload{width:50px;height:50px;right:calc(218px + var(--sr));bottom:calc(30px + var(--sb));font-size:16px}
-#tBreath{width:64px;height:64px;left:calc(40px + var(--sl));top:calc(150px + var(--st));display:none}#tZoom{width:64px;height:64px;left:calc(40px + var(--sl));top:calc(226px + var(--st));display:none}
+#tAim{width:66px;height:66px;left:calc(40px + var(--sl));bottom:calc(176px + var(--sb));font-size:19px;border-color:rgba(227,199,126,.8)}
+#tBreath{width:58px;height:58px;left:calc(188px + var(--sl));bottom:calc(112px + var(--sb));display:none}#tZoom{width:58px;height:58px;left:calc(188px + var(--sl));bottom:calc(46px + var(--sb));display:none}
+#tlay{z-index:6;background:rgba(10,9,7,.55);padding:0}
+#touch.edit{display:block;z-index:7}#touch.edit .tb{display:flex!important;opacity:1;cursor:move}#touch.edit #joy{pointer-events:auto;cursor:move;background:rgba(20,18,14,.45)}#touch.edit .sel{outline:3px solid var(--acc);outline-offset:3px;background:rgba(227,199,126,.4)}
+#tlBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(272px,40vw);padding:10px 12px 12px;background:rgba(20,17,12,.95);border:1px solid rgba(227,199,126,.6);text-align:center;display:none;touch-action:manipulation}#tlBox.on{display:block}
+#tlBox p{margin:0 0 8px;font-size:17px;line-height:1.15;color:var(--dim)}#tlSz{display:none;margin-bottom:8px;font-size:19px}#tlSz.on{display:block}#tlSz input{width:100%;height:34px;margin:2px 0 0}
+#tlSave{display:block;width:100%;min-height:48px;background:var(--acc);color:#1a150e;border:0;font-size:25px;cursor:pointer;padding:6px 0 2px}#tlBox .row{justify-content:center;margin-top:8px}
 #tKnife{width:58px;height:58px;right:calc(180px + var(--sr));bottom:calc(118px + var(--sb));font-size:15px;border-color:rgba(227,199,126,.8)}
 #tCrouch{font-size:12px;line-height:1.05;text-align:center}
 #tDoor{width:64px;height:44px;right:calc(150px + var(--sr));bottom:calc(196px + var(--sb));border-radius:12px;font-size:15px;border-color:rgba(227,199,126,.9)}
@@ -340,6 +346,7 @@ body.kc #sgRing,body.rv #sgRing{display:none!important}
   <div id="joy"><div id="knob"></div></div>
   <div class="tb" id="tFire" data-act="fire">FIRE</div>
   <div class="tb" id="tAds" data-act="ads">SCOPE</div>
+  <div class="tb" id="tAim" data-act="ads">AIM</div>
   <div class="tb" id="tJump" data-act="jump">JUMP</div>
   <div class="tb" id="tCrouch" data-act="crouch">DUCK<br><small>hold: prone</small></div>
   <div class="tb" id="tKnife" data-act="knife">KNIFE</div>
@@ -443,7 +450,7 @@ td:first-child{color:var(--dim);width:42%}
   <label>Scoped sensitivity <span id="vAds"></span></label><input type="range" id="sAds" min="0.3" max="2" step="0.05" data-nav>
   <label>Field of view <span id="vFov"></span></label><input type="range" id="sFov" min="65" max="100" step="1" data-nav>
   <label>Volume <span id="vVol"></span></label><input type="range" id="sVol" min="0" max="1" step="0.05" data-nav>
-  <label>Options</label><div class="row"><button class="chip" id="sSprint" data-nav></button><button class="chip" id="sAssist" data-nav></button><button class="chip" id="sInv" data-nav></button><button class="chip" id="sGfx" data-nav></button><button class="chip" id="sFps" data-nav></button><button class="chip" id="sBcam" data-nav></button><button class="chip" id="sVsnd" data-nav></button><button class="chip" id="sHrtf" data-nav></button><button class="chip" id="sBat" data-nav></button></div>
+  <label>Options</label><div class="row"><button class="chip" id="sAuto" data-nav></button><button class="chip" id="bTlay" data-nav>Customize touch controls</button><button class="chip" id="sSprint" data-nav></button><button class="chip" id="sAssist" data-nav></button><button class="chip" id="sInv" data-nav></button><button class="chip" id="sGfx" data-nav></button><button class="chip" id="sFps" data-nav></button><button class="chip" id="sBcam" data-nav></button><button class="chip" id="sVsnd" data-nav></button><button class="chip" id="sHrtf" data-nav></button><button class="chip" id="sBat" data-nav></button></div>
   <label>Deathmatch type (Infected and Prop Hunt are online only; One in the Chamber, Trickshot and King of the Tower are vs bots)</label><div class="row"><button class="chip" data-dmv="" data-nav>Classic</button><button class="chip" data-dmv="gg" data-nav>Gun Game</button><button class="chip" data-dmv="kc" data-nav>Kill Confirmed</button><button class="chip" data-dmv="inf" data-nav>Infected</button><button class="chip" data-dmv="ph" data-nav>Prop Hunt</button><button class="chip" data-dmv="oc" data-nav>One in the Chamber</button><button class="chip" data-dmv="ts" data-nav>Trickshot</button><button class="chip" data-dmv="kt" data-nav>King of the Tower</button></div>
   <label>Player card title</label><div class="row" id="titleRow"></div>
   <label id="camoLbl">Camo</label><div class="row" id="camoRow"></div>
@@ -462,11 +469,17 @@ td:first-child{color:var(--dim);width:42%}
   <div style="margin-top:14px"><button class="btn" id="bSetBack" data-nav data-back>Back</button></div>
 </div></div>
 
+<div class="screen" id="tlay"></div>
+<div id="tlBox"><p id="tlTip">Drag a button to move it. Tap one to change its size.</p>
+  <div id="tlSz"><span id="tlNm"></span><input type="range" id="tlRange" min="50" max="200" step="5" aria-label="Button size"></div>
+  <button id="tlSave">Save</button>
+  <div class="row"><button class="chip" id="tlReset">Reset all</button><button class="chip" id="tlCancel">Cancel</button></div></div>
+
 <div class="screen" id="controls"><div class="panel">
   <h2>Controls</h2>
   <table>
     <tr><td>Controller</td><td>Left stick move (push part way to walk, all the way to run) · Right stick look · LT scope · RT fire · RB lethal grenade · LB non-lethal grenade · D-pad → equipment (then RT to place / throw / detonate) · D-pad ↑ ← ↓ call in your three killstreaks · D-pad ↑ pings for your team (hold it when a streak is in that slot) · hold D-pad ← for quick chat · A jump, or climb when you're facing a wall, box or building · B quick knife · Y switch weapon (rifle → sidearm → knife) · X reload, or open/close a door you're facing · L3 sprint, tap L3 twice for a burst sprint, hold L3 while scoped to steady · R3 crouch, hold R3 to lie prone, or slide while sprinting · Menu/Start pause · hold View/Share/Select for the scorecard</td></tr>
-    <tr><td>Touch</td><td>Left side joystick (push all the way up to sprint) · Drag the right side to look · FIRE can be dragged to aim · SCOPE toggles · DUCK crouches, hold it to lie prone, or slides while sprinting · SWAP switches rifle → sidearm → knife · DOOR opens and closes doors · JUMP while facing a wall, box or building climbs it · KNIFE up close · HOLD steadies breath · the grenade buttons above JUMP throw your lethal and non-lethal · EQUIP takes out your equipment, then FIRE places it · the three streak buttons under the pause button call in killstreaks when they light up</td></tr>
+    <tr><td>Touch</td><td>Left side joystick (push all the way up to sprint) · Drag the right side to look · FIRE can be dragged to aim · SCOPE (right) and AIM (left) both toggle aiming · Auto shoot in Settings fires by itself when an enemy is in your crosshairs · Customize touch controls in Settings lets you move and resize every button · DUCK crouches, hold it to lie prone, or slides while sprinting · SWAP switches rifle → sidearm → knife · DOOR opens and closes doors · JUMP while facing a wall, box or building climbs it · KNIFE up close · HOLD steadies breath · the grenade buttons above JUMP throw your lethal and non-lethal · EQUIP takes out your equipment, then FIRE places it · the three streak buttons under the pause button call in killstreaks when they light up</td></tr>
     <tr><td>Keyboard</td><td>WASD · mouse look · right click scope · left click fire · Shift sprint / hold breath · Space jump / climb · C crouch or slide, hold C to lie prone · 1 rifle · 2 sidearm (pistol/SMG) · 3 knife · X switch weapon · G lethal grenade · T non-lethal grenade · 4 equipment · 5 / 6 / 7 killstreaks · V quick knife · R reload, or open/close a door · hold Tab for the scorecard · Esc pause</td></tr>
     <tr><td>Rules</td><td>Zombies: everyone starts with just an M1911 pistol (custom classes are off), so buy guns off the walls or the box. You carry two guns (three with Mule Kick); Y / SWAP / X switches between them and the knife is always on B (V on a keyboard). Survive the waves alone, with bots, or with a friend (host it online). The perk machines around the edge of the map stay dark until someone turns on the POWER switch (5000). Then they sell Juggernog (more health), Speed Cola (faster reloads), Double Tap (faster shooting), Auto Revive (gets you back up once) and Mule Kick (a third gun), Stamin-Up (run faster, sprint longer), PHD Flopper (slides leave a trail of fire) and Widow's Wine (a web blast when zombies get close, twice per wave). Flashbangs blind zombies, concussions slow them and smoke makes them lose you. The weapon box has dozens of real guns plus the Ray Gun, Ray Gun Mk2, Thunder Gun, Wunderwaffe DG-2 and Monkey Bombs (they replace your non-lethals: zombies chase the monkey, circle it, and it blows up after 6 seconds). Hold use at a ground-floor window or a closed door to nail boards across it (+10 each): you can't walk through a fully boarded window, a boarded door won't open, and zombies have to rip every board off to get in. Zombies also jump through open windows. Zombies sometimes drop power-ups (rarely, never two close together): Insta-Kill, Max Ammo, Fire Sale (half price for 30 s) and Nuke (kills every zombie, +400, no new zombies for 10 s). Tombstone (2000) lets you come back after you fully die: run over your grave to get your guns, perks and gear back. Zombies sometimes drop spare parts: take them to the UPGRADE bench to make the gun in your hands hit harder (5 levels; you get a warning before swapping out an upgraded gun). The BANK stores points for anyone (100 at a time). Between waves you get 30 seconds; when every player presses B (V / KNIFE) the next wave starts right away. Discord voice chat (title screen, lobby or pause menu) saves one invite link for everyone, so the whole squad can jump into voice together. Battery saver in Settings caps the game at 30 fps to keep your phone cooler. The EQUIPMENT box sells barbed wire (3 coils), claymores, bouncing betties (360° blast, wider but weaker than a claymore), C4, an ammo box, radar, body armor, a riot shield and grenades. The riot shield takes a gun slot: in your hands it blocks hits from the front (fire to bash), on your back it blocks hits from behind, and it breaks after a while (bar on the left). The ammo crate also refills your grenades. Bot squadmates earn points too: they turn on the power, buy perks and spin the box when it's safe, and knife zombies up close. If a bot goes down, hold the use button on it within 30 seconds to revive it. The Sentry Gun from the Killstreak box goes on your D-pad: press it, aim where you want the turret and fire to place it. If your friend goes down, hold the use button on them for 3 seconds before their timer runs out to revive them; while you're down you watch their view (LB / RB to switch if more than one teammate is up). Shoot zombies for points, then spend them at the AMMO crate (250) or the WEAPON BOX (950): it spins through guns and shows you what you got, then press the use button again to take it (or walk away). Chalk guns on the boards around the map can be bought straight off the wall (M1911 500, UZI 1000, MP5 1250, M40 1500); buying one you already have refills its ammo for half price. If you go down you come back at the next wave; it's over when everyone is down. Search &amp; Destroy: one life per round. Attackers plant the bomb at site A or B (hold the use button for 3 seconds); defenders stop them or defuse it (5 seconds). Sides swap every round, first to 4 rounds wins. A killcam shows how you died. DOMINATION: stand inside a flag's ring (A, B or C) to capture it; every flag you hold scores 1 point a second, first to 150 wins. Flat-roof buildings have a ladder on the back wall: walk into it to climb to the roof. Press I (or stand still) to inspect your weapon. Killstreaks: each custom class has three streak slots (D-pad up, left, down). Kills in a row without dying unlock them, and they stay saved until you use them. In Zombies you buy them with points from the Killstreak box instead (they fill D-pad up, then left, then down). A UAV sweeps your minimap every 2 seconds for 30 seconds. Remote streaks (Predator, Chopper Gunner, AC-130) leave your soldier standing where you were. Any rifle hit kills, and so does the knife up close. Pistols and SMGs take a few hits (headshots do more). Brick buildings can be entered: open the door, take the stairs, and jump out the windows. Every match gives both players the same new rifle, scope and sidearm (the host can lock them in Settings). Deathmatch: first to the kill target wins. Capture the Flag: grab their flag, bring it to your base while your flag is home. First to 3 captures. Drop a flag when you die; touch your own dropped flag to send it home.</td></tr>
   </table>
@@ -2852,7 +2865,7 @@ function spawnPlayer(sp) {
   { const dc = $('deadCls'), pc = $('bPClass'); if (dc) dc.style.display = zmStart ? 'none' : ''; if (pc) pc.style.display = zmStart ? 'none' : ''; }
   P.pos.set(sp.x, 0, sp.z); P.pos.y = groundAt(sp.x, sp.z, 0, .35); P.vel.set(0, 0, 0); P.vy = 0; P.yaw = Math.atan2(sp.x, sp.z); P.pitch = 0;
   P.crouch = false; P.sprint = false; P.adsT = 0; P.alive = true; P.breath = 1; P.exhaust = 0; P.onGround = true;
-  W.ammo = GUN.mag; W.res = GUN.res; P.climb = null; P.climbK = 0; P.snap = null; W.state = 'ready'; W.t = 0; P.slideT = 0; P.knifeT = 0; P.sprint = 0; P.knifeOut = false; P.swapT = 0;
+  W.ammo = GUN.mag; W.res = GUN.res; P.climb = null; P.climbK = 0; P.snap = null; W.state = 'ready'; W.t = 0; P.slideT = 0; P.knifeT = 0; P.sprint = 0; P.knifeOut = false; P.swapT = 0; P.gunUp = 0; P.firePend = false;
   P.slot = 0; P.prone = false; P.crouchPend = false; W2.ammo = SW.mag; W2.res = SW.res; W2.state = 'ready'; W2.t = 0; P.bloom = 0;
   if (CL) { P.slot = CL.start; }
   if (zmStart) { P.noRifle = true; W.ammo = 0; W.res = 0; W2.res = SW.res * 2; P.slot = 1; ZI.g = [{ s: 0, ammo: SW.mag, res: W2.res }]; ZI.cur = 0; P.monkey = 0; }
@@ -2891,18 +2904,29 @@ let lockFailed = false; document.addEventListener('pointerlockerror', () => { lo
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas && (phase === 'play' || phase === 'dead') && !activeScreen() && !isTouch) pause(); });
 
 const touchEl = $('touch'), joyEl = $('joy'), knobEl = $('knob');
-function joyHome() { joyEl.style.left = (110 + 0) + 'px'; joyEl.style.top = (innerHeight - 110) + 'px'; knobEl.style.transform = ''; }
+/* Touch layout: S.tl holds only what the player changed, as { button id: [centre x, centre y, size] }, with x and y as a share of the screen */
+const tlS = id => S.tl && Array.isArray(S.tl[id]) ? S.tl[id] : null, joyK = () => { const L = tlS('joy'); return L ? clamp(+L[2] || 1, .5, 2) : 1; };
+function tlPut(el, L) {
+  if (!L) { for (const k of ['left', 'top', 'right', 'bottom', 'transform', 'margin']) el.style[k] = ''; return; }
+  const k = clamp(+L[2] || 1, .5, 2), w = el.offsetWidth || parseFloat(getComputedStyle(el).width) || 60, h = el.offsetHeight || parseFloat(getComputedStyle(el).height) || 60, hw = Math.min(w * k / 2, innerWidth / 2), hh = Math.min(h * k / 2, innerHeight / 2);
+  const x = clamp(L[0] * innerWidth, hw, innerWidth - hw), y = clamp(L[1] * innerHeight, hh, innerHeight - hh);
+  el.style.right = el.style.bottom = 'auto'; el.style.margin = '0'; el.style.left = (x - w / 2) + 'px'; el.style.top = (y - h / 2) + 'px'; el.style.transform = k === 1 ? '' : 'scale(' + k + ')';
+}
+function tlApply() { for (const el of touchEl.querySelectorAll('.tb')) tlPut(el, tlS(el.id)); if (!T.joy) joyHome(); }
+function joyHome() { const L = tlS('joy'), k = joyK(), m = 62 * k; joyEl.style.left = (L ? clamp(L[0] * innerWidth, m, innerWidth - m) : 110) + 'px'; joyEl.style.top = (L ? clamp(L[1] * innerHeight, m, innerHeight - m) : innerHeight - 110) + 'px'; joyEl.style.transform = k === 1 ? '' : 'scale(' + k + ')'; knobEl.style.transform = ''; }
+const joyZone = x => { const L = tlS('joy'); return L && L[0] > .5 ? x > innerWidth * .58 : x < innerWidth * .42; }; // the walking side follows the joystick if it's moved across
+addEventListener('resize', () => setTimeout(tlApply, 60)); addEventListener('orientationchange', () => setTimeout(tlApply, 320));
 touchEl.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse') return; e.preventDefault(); lastTouch = Date.now(); audioInit();
   const b = e.target.closest && e.target.closest('[data-act]'); const act = b ? b.dataset.act : null;
   if (act) { T.btn.set(e.pointerId, act); tBtn(act, true, b); if (act === 'fire') T.look.set(e.pointerId, { x: e.clientX, y: e.clientY }); return; }
-  if (e.clientX < innerWidth * .42 && !T.joy) { T.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; knobEl.style.transform = ''; }
+  if (joyZone(e.clientX) && !T.joy) { T.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; knobEl.style.transform = ''; }
   else T.look.set(e.pointerId, { x: e.clientX, y: e.clientY });
 }, { passive: false });
 touchEl.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') return; e.preventDefault();
-  if (T.joy && T.joy.id === e.pointerId) { let dx = e.clientX - T.joy.ox, dy = e.clientY - T.joy.oy; const m = Math.hypot(dx, dy), R0 = 56; if (m > R0) { dx *= R0 / m; dy *= R0 / m; }
-    T.joy.x = dx / R0; T.joy.y = dy / R0; knobEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+  if (T.joy && T.joy.id === e.pointerId) { let dx = e.clientX - T.joy.ox, dy = e.clientY - T.joy.oy; const jk = joyK(), m = Math.hypot(dx, dy), R0 = 56 * jk; if (m > R0) { dx *= R0 / m; dy *= R0 / m; }
+    T.joy.x = dx / R0; T.joy.y = dy / R0; knobEl.style.transform = 'translate(' + dx / jk + 'px,' + dy / jk + 'px)'; }
   const l = T.look.get(e.pointerId); if (l) { tPX += e.clientX - l.x; tPY += e.clientY - l.y; l.x = e.clientX; l.y = e.clientY; }
 }, { passive: false });
 function tEnd(e) {
@@ -2910,6 +2934,35 @@ function tEnd(e) {
   T.look.delete(e.pointerId); const act = T.btn.get(e.pointerId); if (act) { T.btn.delete(e.pointerId); tBtn(act, false, touchEl.querySelector('[data-act="' + act + '"]')); }
 }
 touchEl.addEventListener('pointerup', tEnd); touchEl.addEventListener('pointercancel', tEnd);
+const TLE = { on: false, sel: null, drag: null, was: null };
+const tlName = el => el.id === 'joy' ? 'Joystick' : ({ tAds: 'Scope', tAim: 'Aim (left)', tCrouch: 'Duck', tPause: 'Pause', tDoor: 'Door / Use', tBreath: 'Hold breath', tKs0: 'Streak 1', tKs1: 'Streak 2', tKs2: 'Streak 3', tLeth: 'Lethal grenade', tTact: 'Non-lethal grenade', tEquip: 'Equipment', tCard: 'Scores' }[el.id] || el.textContent.trim().charAt(0) + el.textContent.trim().slice(1).toLowerCase());
+const tlNow = el => { const b = el.getBoundingClientRect(), L = tlS(el.id); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, L ? L[2] : 1]; };
+function tlSet(el, L) { S.tl = S.tl || {}; S.tl[el.id] = L.map(v => Math.round(v * 10000) / 10000); if (el === joyEl) joyHome(); else tlPut(el, S.tl[el.id]); }
+function tlPick(el) { if (TLE.sel) TLE.sel.classList.remove('sel'); TLE.sel = el; $('tlSz').classList.toggle('on', !!el); if (!el) return; el.classList.add('sel'); const k = Math.round(tlNow(el)[2] * 100); $('tlRange').value = k; $('tlNm').textContent = tlName(el) + ' · size ' + k + '%'; }
+function tlOpen() { TLE.was = JSON.stringify(S.tl || null); TLE.on = true; show('tlay'); touchEl.classList.add('edit'); $('tlBox').classList.add('on'); tlPick(null); tlApply(); }
+function tlClose(keep) { if (!TLE.on) return; if (!keep) S.tl = JSON.parse(TLE.was); tlPick(null); TLE.on = false; TLE.drag = null; touchEl.classList.remove('edit'); $('tlBox').classList.remove('on'); if (keep) save(); tlApply(); show('settings'); }
+function tlClear(el) { // never leave a button under the Save box or the crosshair
+  const b = $('tlBox').getBoundingClientRect(), L = tlNow(el); let x = L[0] * innerWidth, y = L[1] * innerHeight; if (x < b.left || x > b.right || y < b.top || y > b.bottom) return;
+  const r0 = el.getBoundingClientRect(), o = [[x - b.left, b.left - r0.width / 2 - 4, y], [b.right - x, b.right + r0.width / 2 + 4, y]].sort((p, q) => p[0] - q[0])[0]; tlSet(el, [o[1] / innerWidth, o[2] / innerHeight, L[2]]); }
+touchEl.addEventListener('pointerdown', e => { if (!TLE.on) return; e.preventDefault(); e.stopImmediatePropagation(); const el = e.target.closest('.tb,#joy'); if (!el) { tlPick(null); return; } tlPick(el); const L = tlNow(el); TLE.drag = { id: e.pointerId, el: el, dx: L[0] * innerWidth - e.clientX, dy: L[1] * innerHeight - e.clientY, x: e.clientX, y: e.clientY, mv: false }; try { touchEl.setPointerCapture(e.pointerId); } catch (er) {} }, true);
+touchEl.addEventListener('pointermove', e => { if (!TLE.on) return; e.preventDefault(); e.stopImmediatePropagation(); const d = TLE.drag; if (!d || d.id !== e.pointerId) return; if (!d.mv && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return; d.mv = true; const b = d.el.getBoundingClientRect(), x = clamp(e.clientX + d.dx, b.width / 2, innerWidth - b.width / 2), y = clamp(e.clientY + d.dy, b.height / 2, innerHeight - b.height / 2); tlSet(d.el, [x / innerWidth, y / innerHeight, tlNow(d.el)[2]]); }, true);
+for (const t of ['pointerup', 'pointercancel']) touchEl.addEventListener(t, e => { if (!TLE.on) return; e.stopImmediatePropagation(); const d = TLE.drag; if (d && d.id === e.pointerId) { TLE.drag = null; if (d.mv) tlClear(d.el); } }, true);
+$('tlRange').addEventListener('input', () => { const el = TLE.sel; if (!el) return; const k = clamp(+$('tlRange').value / 100, .5, 2), L = tlNow(el); tlSet(el, [L[0], L[1], k]); $('tlNm').textContent = tlName(el) + ' · size ' + Math.round(k * 100) + '%'; });
+$('tlSave').onclick = () => tlClose(true); $('tlCancel').onclick = () => tlClose(false); $('tlReset').onclick = () => { S.tl = null; tlPick(null); tlApply(); };
+/* Auto shoot: touch only. FIRE stays away until something needs it (equipment, turrets and aircraft, the knife, the shield). */
+const autoOn = () => !!S.auto && isTouch && !padConnected && DV !== 'ph';
+function fireBtn() { const hide = autoOn() && !P.eqMode && !P.carry && !RV.on && !P.knifeOut && P.slot !== 3; if (fireBtn.h !== hide) { fireBtn.h = hide; $('tFire').style.display = hide ? 'none' : ''; } }
+function inCross() { camera.updateMatrixWorld(); const o = camera.position, d = new V3(0, 0, -1).applyQuaternion(camera.quaternion), far = rayWorld(o, d, 500); return !!(remHit(o, d, far) || sqPlayerHit(o, d, far) || (GM === 'zm' && zmHit(o, d, far))); }
+function autoShoot(dt, I) {
+  const sec = P.slot === 1, w = sec ? W2 : W; if (!autoOn() || phase !== 'play' || !P.alive || P.knifeOut || P.slot === 3 || P.eqMode || P.carry || P.swapT > 0 || P.climb || P.ladder || dvNoShoot() || w.state !== 'ready' || (w.ammo <= 0 && w.res <= 0) || (P.wantAds && P.adsT < (sec ? .6 : .95))) { P.autoT = 0; return; } // while the scope is coming up, wait for it
+  if (!inCross()) { P.autoT = 0; return; } P.autoT = (P.autoT || 0) + dt; if (P.autoT > .06) { I.fire = true; I.fireHeld = true; }
+}
+/* Coming out of a sprint: the gun swings up to point forward first, then the shot goes off. A quick tap is remembered. */
+function sprintOut(dt, I) {
+  P.gunUp = Math.max(0, (P.gunUp || 0) - dt); if (!P.alive || P.knifeOut || P.slot === 3 || P.eqMode || P.climb || P.swapT > 0) { P.firePend = false; return; }
+  if (!(I.fire || P.firePend || P.bq > 0 || (P.slot === 1 && SW.auto && I.fireHeld))) return; P.gunUp = .5; P.sprint = 0;
+  if (P.sprintK > .2) { if (I.fire) P.firePend = true; I.fire = false; I.fireHeld = false; } else if (P.firePend) { P.firePend = false; I.fire = true; }
+}
 function tBtn(act, down, el) {
   if (act === 'ads') { if (down) T.ads = !T.ads; }
   else if (el) el.classList.toggle('act', down);
@@ -2986,7 +3039,7 @@ function updatePlayer(dt, I) {
   P.spin = (P.spin || 0) * Math.exp(-dt * 1.5) + Math.abs(I.dyaw);
   P.yaw += I.dyaw; P.pitch = clamp(P.pitch + I.dpitch, -1.45, 1.45);
   aaFrame(dt, I);
-  if (P.snap) { const sk = 1 - Math.exp(-14 * dt); P.yaw = angLerp(P.yaw, P.snap.y, sk); P.pitch = lerp(P.pitch, P.snap.p, sk); P.snap.t -= dt; if (P.snap.t <= 0 || !P.wantAds) P.snap = null; }
+  if (P.snap) { const sk = 1 - Math.exp(-9 * dt); P.yaw = angLerp(P.yaw, P.snap.y, sk); P.pitch = lerp(P.pitch, P.snap.p, sk); P.snap.t -= dt; if (P.snap.t <= 0 || !P.wantAds) P.snap = null; }
   if (P.climb) { climbStep(dt); return; }
   if (P.ladder) { ladderStep(dt, I); return; }
   if (P.alive && !P.prone && I.my > .3) for (const L of LADDERS) { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), tw = -(fx * L.nx + fz * L.nz);
@@ -3011,7 +3064,7 @@ function updatePlayer(dt, I) {
   if (!padConnected && !I.sprint && !I.sprintHold && !I.burst && P.sprint === 1) P.sprint = 0;
   if (I.my < .3 || P.adsT > .1 || P.crouch) P.sprint = 0;
   if (P.sprint === 2) { P.burstT -= dt; if (P.burstT <= 0) P.sprint = 1; }
-  if (P.prone) P.sprint = 0;
+  if (P.prone || P.gunUp > 0) P.sprint = 0;
   let speed = P.prone ? 1.15 : P.crouch ? 2.5 : P.sprint === 2 ? 7.6 : P.sprint === 1 ? 6.5 : 5.0; if (GM === 'zm' && ZP.stm && !P.prone) speed *= 1.15; if (GM === 'dm' && DV === 'inf' && P.inf) speed *= 1.22; if (curPerk() === 3) speed *= 1.1; if (GM === 'zm' && wireAt(P.pos)) speed *= .45;
   if (S.sprint) speed = P.prone ? 1.3 : P.crouch ? 3.4 : Math.max(speed, 6.5); else speed *= lerp(1, .5, ease(P.adsT));
   if (CONC > performance.now()) speed *= .5; if (P.eqMode) speed *= 1.05;
@@ -3042,7 +3095,7 @@ function updatePlayer(dt, I) {
   P.slideK = lerp(P.slideK, P.slideT > 0 ? 1 : 0, 1 - Math.exp(-14 * dt));
   P.proneK = lerp(P.proneK, P.prone ? 1 : 0, 1 - Math.exp(-9 * dt));
   P.eye = lerp(P.eye, P.prone ? .36 : P.slideT > 0 ? .85 : P.crouch ? 1.05 : 1.62, 1 - Math.exp(-(P.slideT > 0 ? 16 : 10) * dt));
-  P.sprintK = lerp(P.sprintK, P.sprint && P.speed > 3 ? (P.sprint === 2 ? 1.35 : 1) : 0, 1 - Math.exp(-10 * dt));
+  P.sprintK = lerp(P.sprintK, P.sprint && P.speed > 3 ? (P.sprint === 2 ? 1.35 : 1) : 0, 1 - Math.exp(-(P.gunUp > 0 ? 26 : 10) * dt));
   if (GM === 'ctf') ctfMine();
   { const busy = Math.abs(I.mx) + Math.abs(I.my) > .1 || I.fire || P.wantAds || I.reload || I.jump || P.adsT > .05;
     if (busy) { P.idleT = 0; P.inspT = 0; } else P.idleT = (P.idleT || 0) + dt;
@@ -3112,6 +3165,7 @@ function updateWeapon(dt, I) {
   else { P.exhaust = Math.max(0, P.exhaust - dt); if (P.exhaust <= 0) P.breath = Math.min(1, P.breath + dt / 3); }
   P.knifeT = Math.max(0, P.knifeT - dt); P.knifeCD = Math.max(0, P.knifeCD - dt);
   if (I.knife) knife();
+  autoShoot(dt, I); sprintOut(dt, I);
   if (I.fire && P.knifeOut) { if (P.swapT <= 0) knife(); }
   else if (sec) {
     if (P.bq > 0) { P.bqT -= dt; if (P.bqT <= 0) { if (W2.ammo > 0 && W2.state === 'ready' && P.alive && !P.eqMode && P.knifeT <= 0) { P.bq--; P.bqT = SW.bi || .07; fireSec(); } else P.bq = 0; } }
@@ -3313,34 +3367,14 @@ function zmCone(L, hip) { // extra "catch" angle: huge up close, big at mid rang
   const ex = L < 12 ? .34 : L < 40 ? lerp(.34, .12, (L - 12) / 28) : lerp(.12, .03, clamp((L - 40) / 50, 0, 1));
   return hip ? ex * .7 : ex;
 }
-function zmAssist(dt, I) { // zombies: strong sticky aim assist — grabs zombies near your crosshair and keeps tracking them (strongest close & mid range)
-  if (GM !== 'zm' || !S.assist || !P.alive || P.climb || P.ladder) { P.snapZ = null; return; }
-  const hip = !P.wantAds, cp = camera.position; let best = null, bo = 1e9;
-  for (const z of zmTargets()) { if (z.dieT >= 0 || z.rise < .8) continue; const mid = zmAimPt(z), d = mid.clone().sub(cp), L = d.length(); if (L < 1 || L > (hip ? 35 : 130)) continue;
-    const wy = Math.atan2(-d.x, -d.z), wp = Math.asin(clamp(d.y / L, -1, 1)), dy = Math.abs(wrapA(wy - P.yaw)), dp = Math.abs(wp - P.pitch);
-    const ex = zmCone(L, hip), hw = (z.boss ? .8 : z.dog ? .45 : .38) / L + .004 + ex, hh = (z.boss ? 1.9 : z.dog ? .45 : z.crouch ? .55 : .95) / L + .004 + ex;
-    if (dy > hw || dp > hh) continue; let off = dy / hw + dp / hh; if (z === P.snapZ) off *= .55; // stay on the zombie you're already on
-    if (L < 8) off *= .8; // closest threats first
-    if (off < bo && los(cp, mid)) { bo = off; best = { z: z, y: wy, p: wp, L: L }; } }
-  if (!best) { P.snapZ = null; return; }
-  if (best.z !== P.snapZ) { P.snapZ = best.z; P.snapZT = performance.now(); }
-  const L = best.L; let k = L < 12 ? 20 : L < 40 ? lerp(20, 11, (L - 12) / 28) : lerp(11, 6, clamp((L - 40) / 50, 0, 1));
-  if (hip) k *= .55;
-  const look = dt > 0 ? Math.hypot(I.dyaw, I.dpitch) / dt : 0; if (look > 3) k *= .35; // flicking hard lets you break away
-  const sk = 1 - Math.exp(-k * dt); P.yaw = angLerp(P.yaw, best.y, sk); P.pitch = clamp(lerp(P.pitch, best.p, sk), -1.45, 1.45);
-}
-function zmFric() { // slows your aim while it's over/near a zombie so you don't slide off
-  if (GM !== 'zm' || !S.assist || !P.alive) return 1; const cp = camera.position, hip = P.adsT < .5; let m = 1;
-  for (const z of zmTargets()) { if (z.dieT >= 0 || z.rise < .8) continue; const mid = zmAimPt(z), d = mid.clone().sub(cp), L = d.length(); if (L < 1 || L > 130) continue;
-    const dy = Math.abs(wrapA(Math.atan2(-d.x, -d.z) - P.yaw)), dp = Math.abs(Math.asin(clamp(d.y / L, -1, 1)) - P.pitch), ang = Math.hypot(dy, dp);
-    const cone = (z.boss ? 1.2 : .7) / L + zmCone(L, hip) * .8; if (ang > cone) continue; m = Math.min(m, 1 - .6 * ease(1 - ang / cone)); }
-  return m;
-}
 /* ---------- aim assist, Call of Duty style (controller and touch only, like CoD: none for mouse) ----------
-   1) slowdown: your look speed drops when the reticle is over or near an enemy
-   2) rotational: when you're moving or aiming, your view follows the enemy's movement across the screen (strafe and it stays on them)
-   3) ADS snap: aiming down sights near an enemy snaps onto their chest (short cooldown)
-   Zombies get a stronger version that also pulls toward the middle of the zombie. */
+   Two rules: it never helps with something you can't plainly see, and it never moves your view unless you are aiming in.
+   1) slowdown: your look speed drops a little when the reticle is over or near an enemy you can see
+   2) aiming in: your view partly follows the enemy's movement and eases toward them, after they've been in sight for a moment
+   3) pressing aim right next to an enemy nudges you toward their chest (short cooldown)
+   Running turns all of it off. */
+function aaSees(t, L) { if (L > (t.zm ? 60 : 180) || L > scene.fog.far * .6) return false; const cp = camera.position, hd = t.pt.clone(); hd.y += t.rh * .6; return los(cp, t.pt) && los(cp, hd); } // chest and head both in the clear
+const aaRun = () => !!P.sprint || P.sprintK > .25;
 function aaOn() { return S.assist !== false && (padConnected || isTouch) && P.alive && !P.climb && !P.ladder && phase === 'play' && !RV.on && !(typeof BC !== 'undefined' && BC.on) && !P.knifeOut && !dvNoShoot(); }
 function aaStrong() { return S.aaLvl === 'strong'; }
 function aaTargets() { const out = [];
@@ -3352,38 +3386,38 @@ function aaAng(t) { const d = t.pt.clone().sub(camera.position), L = d.length();
 function aaBubble(t, L, hip) { // how far off the target (in radians) assist still works: a bit wider than the body, wider from the hip and up close
   const ex = t.zm ? zmCone(L, hip) : (hip ? .055 : .032) * clamp(28 / L, .3, 1.7) * (aaStrong() ? 1.5 : 1);
   return { w: t.rw / L + ex, h: t.rh / L + ex }; }
-function aaFric() { if (!aaOn()) return 1; const hip = P.adsT < .5, st = aaStrong(); let m = 1;
-  for (const t of aaTargets()) { const a = aaAng(t); if (!a || a.L > 180) continue; const bb = aaBubble(t, a.L, hip), dy = Math.abs(wrapA(a.y - P.yaw)) / (bb.w * 1.5), dp = Math.abs(a.p - P.pitch) / (bb.h * 1.5), o = Math.hypot(dy, dp); if (o >= 1) continue;
-    const s = t.zm ? .6 : (hip ? .35 : .5) + (st ? .12 : 0); m = Math.min(m, 1 - s * ease(1 - o)); }
+function aaFric() { if (!aaOn() || aaRun()) return 1; const hip = P.adsT < .5, st = aaStrong(); let m = 1;
+  for (const t of aaTargets()) { const a = aaAng(t); if (!a || a.L > (hip ? 40 : 180)) continue; const bb = aaBubble(t, a.L, hip), dy = Math.abs(wrapA(a.y - P.yaw)) / (bb.w * 1.5), dp = Math.abs(a.p - P.pitch) / (bb.h * 1.5), o = Math.hypot(dy, dp); if (o >= 1 || !aaSees(t, a.L)) continue;
+    const s = (hip ? .2 : t.zm ? .38 : .42) + (st ? .12 : 0); m = Math.min(m, 1 - s * ease(1 - o)); }
   return m; }
 function aaFrame(dt, I) {
-  if (!aaOn()) { P.aa = null; return; }
-  const hip = P.adsT < .5, st = aaStrong(), cp = camera.position; let best = null, bo = 1e9;
-  for (const t of aaTargets()) { const a = aaAng(t); if (!a || a.L > (t.zm ? (hip ? 35 : 130) : 180)) continue; const bb = aaBubble(t, a.L, hip);
+  if (!aaOn() || aaRun() || !P.wantAds || P.adsT < .5) { P.aa = null; return; }
+  const hip = false, st = aaStrong(), cp = camera.position; let best = null, bo = 1e9;
+  for (const t of aaTargets()) { const a = aaAng(t); if (!a || a.L > (t.zm ? 60 : 180)) continue; const bb = aaBubble(t, a.L, hip);
     const dy = Math.abs(wrapA(a.y - P.yaw)), dp = Math.abs(a.p - P.pitch); if (dy > bb.w || dp > bb.h) continue;
     let o = dy / bb.w + dp / bb.h; if (P.aa && P.aa.k === t.k) o *= .55; if (t.zm && a.L < 8) o *= .8;
     if (o < bo) { bo = o; best = { t: t, a: a }; } }
-  if (best && !los(cp, best.t.pt)) best = null;
+  if (best && !aaSees(best.t, best.a.L)) best = null;
   if (!best) { P.aa = null; return; }
-  const t = best.t, a = best.a, L = a.L, look = dt > 0 ? Math.hypot(I.dyaw, I.dpitch) / dt : 0, flick = look > 3.2;
+  const t = best.t, a = best.a, L = a.L, seen = (P.aa && P.aa.k === t.k ? P.aa.s : 0) + dt; if (seen < .15) { P.aa = { k: t.k, y: a.y, p: a.p, s: seen }; return; }
+  const look = dt > 0 ? Math.hypot(I.dyaw, I.dpitch) / dt : 0, flick = look > 3.2;
   const input = Math.hypot(I.mx, I.my) > .15 || look > .02 || I.fireHeld || P.speed > .5;
   // rotational aim assist: follow the target's movement across your screen
   if (P.aa && P.aa.k === t.k && input) { const dY = clamp(wrapA(a.y - P.aa.y), -.06, .06), dP = clamp(a.p - P.aa.p, -.06, .06);
-    const range = clamp(1 - (L - 50) / 160, .55, 1), kr = (t.zm ? .9 : (hip ? .45 : .62) * (st ? 1.3 : 1)) * range * (flick ? .4 : 1);
+    const range = clamp(1 - (L - 50) / 160, .55, 1), kr = (t.zm ? .5 : .55) * (st ? 1.3 : 1) * range * (flick ? .4 : 1);
     P.yaw += dY * kr; P.pitch = clamp(P.pitch + dP * kr, -1.45, 1.45); }
-  // gentle centering (strong for zombies, like before)
-  let kp; if (t.zm) { kp = L < 12 ? 20 : L < 40 ? lerp(20, 11, (L - 12) / 28) : lerp(11, 6, clamp((L - 40) / 50, 0, 1)); if (hip) kp *= .55; }
-  else kp = input ? (hip ? 1.1 : 1.6) * (st ? 2.4 : 1) * (L < 25 ? 1.3 : 1) : 0;
+  // gentle centering
+  let kp = input ? (t.zm ? 2.2 : 1.4) * (st ? 1.8 : 1) * (L < 25 ? 1.25 : 1) : 0;
   if (flick) kp *= .3;
   if (kp > 0) { const sk = 1 - Math.exp(-kp * dt); P.yaw = angLerp(P.yaw, a.y, sk); P.pitch = clamp(lerp(P.pitch, a.p, sk), -1.45, 1.45); }
-  P.aa = { k: t.k, y: a.y, p: a.p };
+  P.aa = { k: t.k, y: a.y, p: a.p, s: seen };
 }
 function aimSnap() { // ADS snap onto the closest enemy (or zombie) near the reticle
   const now = performance.now(); if (now < (P.snapCD || 0)) return; const st = aaStrong();
   let best = null, bo = 1e9;
   for (const t of aaTargets()) { const a = aaAng(t); if (!a || a.L > 170) continue;
-    const cone = clamp((t.zm ? 1.4 : .9) / a.L + .05, .06, t.zm ? .42 : .3) * (st ? 1.3 : 1), off = Math.hypot(wrapA(a.y - P.yaw), a.p - P.pitch);
-    if (off > cone || off / cone >= bo || !los(camera.position, t.pt)) continue; bo = off / cone; best = { y: a.y, p: a.p, t: .2 }; }
+    const cone = clamp(.6 / a.L + .02, .03, .13) * (st ? 1.35 : 1), off = Math.hypot(wrapA(a.y - P.yaw), a.p - P.pitch);
+    if (off > cone || off / cone >= bo || !aaSees(t, a.L)) continue; bo = off / cone; best = { y: a.y, p: a.p, t: .1 }; }
   if (best) { P.snap = best; P.snapCD = now + 650; }
 }
 const kg = new THREE.Group(); vmScene.add(kg); kg.visible = false;
@@ -5001,7 +5035,7 @@ function hud(dt) {
   if (wantCard !== cardOn) { cardOn = wantCard; $('card').classList.toggle('on', cardOn); cardT = 1; }
   if (cardOn) { cardT += dt; if (cardT > .25) { cardT = 0; fillCard($('cardTbl')); $('cardSub').textContent = (TH ? TH.name + ' · ' : '') + (GM === 'zm' ? 'Zombies · wave ' + ZM.w : GM === 'ctf' ? 'Capture the Flag · first to ' + CAPS : GM === 'sd' ? 'Search & Destroy · first to ' + SD_WIN + ' rounds' : squadOn() && GM === 'dm' ? S.team + 'v' + S.team + ' team deathmatch · first to ' + lim : 'First to ' + lim); } }
   $('tCard').classList.toggle('act', !!T.card);
-  $('tBreath').style.display = scoped ? 'flex' : 'none'; $('tAds').classList.toggle('act', !!T.ads);
+  $('tBreath').style.display = scoped ? 'flex' : 'none'; $('tAds').classList.toggle('act', !!T.ads); $('tAim').classList.toggle('act', !!T.ads); fireBtn();
   if (!inMatch) return;
   { const crossOn = P.alive && phase === 'play' && (P.adsT < .3 || (P.slot === 1 && !P.eqMode)) && P.sprintK < .5, sgun = crossOn && P.slot === 1 && SW.kind === 'g' && !P.eqMode && P.knifeT <= 0;
     $('cross').style.display = crossOn && !sgun ? 'block' : 'none'; $('cross').classList.toggle('ads', P.slot === 1 && P.adsT > .3);
@@ -5145,7 +5179,7 @@ function updateEnemyModel(dt) {
   md.hips.rotation.y = hy - Math.sin(opp.walk) * (.07 + .08 * run) * amt; md.sp.rotation.y = -hy + Math.sin(opp.walk) * (.08 + .1 * run) * amt * (1 - opp.adsK * .7);
   md.hips.rotation.z = Math.sin(opp.walk) * .04 * amt * (1 - cK); md.hd.rotation.y = -Math.sin(opp.walk) * (.08 + .1 * run) * amt * .8;
   // sprint carry: rifle swings low across the chest and pumps with the stride, like CoD
-  opp.sprK = lerp(opp.sprK || 0, vis && !opp.ads && !opp.crouch && !opp.prone && !opp.knifeOut ? run : 0, 1 - Math.exp(-8 * dt));
+  opp.sprK = lerp(opp.sprK || 0, vis && !opp.ads && !opp.crouch && !opp.prone && !opp.knifeOut && performance.now() - ((opp.recoil > .35 ? (opp.gunUpT = performance.now()) : opp.gunUpT) || 0) > 500 ? run : 0, 1 - Math.exp(-8 * dt));
   { const k = opp.sprK, pump = Math.sin(opp.walk * 2) * .07 * k + Math.sin(opp.walk) * .05 * amt * (1 - k);
     const a = opp.adsK * (1 - k), r = opp.rlK * (1 - k) * (1 - a), rc = opp.recoil;
     // ADS: stock into the shoulder, sights up to the eye. Reload: rifle rolls and tips up. Fire: kick back and up.
@@ -5239,7 +5273,7 @@ function animSoldier(o, dt, act) {
   md.hips.rotation.y = hy - Math.sin(o.walk) * (.07 + .08 * run) * amt; md.sp.rotation.y = -hy + Math.sin(o.walk) * (.08 + .1 * run) * amt * (1 - o.adsK * .7);
   md.hips.rotation.z = Math.sin(o.walk) * .04 * amt * (1 - cK); md.hd.rotation.y = -Math.sin(o.walk) * (.08 + .1 * run) * amt * .8;
   // sprint carry: rifle swings low across the chest and pumps with the stride, like CoD
-  o.sprK = lerp(o.sprK || 0, vis && !o.ads && !o.crouch && !o.prone && !o.knifeOut ? run : 0, 1 - Math.exp(-8 * dt));
+  o.sprK = lerp(o.sprK || 0, vis && !o.ads && !o.crouch && !o.prone && !o.knifeOut && performance.now() - ((o.recoil > .35 ? (o.gunUpT = performance.now()) : o.gunUpT) || 0) > 500 ? run : 0, 1 - Math.exp(-8 * dt));
   { const k = o.sprK, pump = Math.sin(o.walk * 2) * .07 * k + Math.sin(o.walk) * .05 * amt * (1 - k);
     const a = o.adsK * (1 - k), r = o.rlK * (1 - k) * (1 - a), rc = o.recoil;
     // ADS: stock into the shoulder, sights up to the eye. Reload: rifle rolls and tips up. Fire: kick back and up.
@@ -6058,7 +6092,8 @@ $('bRotOk').onclick = () => $('rotate').classList.remove('allow');
 function syncSettings() {
   $('sVol').value = S.vol; $('vVol').textContent = Math.round(S.vol * 100) + '%';
   $('nameIn').value = S.name; $('sSens').value = S.sens; $('sAds').value = S.ads; $('vSens').textContent = (+S.sens).toFixed(2); $('vAds').textContent = (+S.ads).toFixed(2);
-  $('sSprint').textContent = 'Always sprint: ' + (S.sprint ? 'On' : 'Off'); $('sAssist').textContent = 'Aim assist: ' + (!S.assist ? 'Off' : S.aaLvl === 'strong' ? 'Strong' : 'Standard (CoD-style)');
+  $('sAuto').textContent = 'Auto shoot (touch): ' + (S.auto ? 'On' : 'Off'); $('sAuto').classList.toggle('sel', !!S.auto);
+  $('sSprint').textContent = 'Always sprint: ' + (S.sprint ? 'On' : 'Off'); $('sAssist').textContent = 'Aim assist: ' + (!S.assist ? 'Off' : S.aaLvl === 'strong' ? 'Strong' : 'Standard (only when aiming)');
   for (const b of document.querySelectorAll('[data-scope]')) b.classList.toggle('sel', +b.dataset.scope === S.scope);
   for (const b of document.querySelectorAll('[data-gun]')) b.classList.toggle('sel', +b.dataset.gun === S.gun);
   for (const b of document.querySelectorAll('[data-sec]')) b.classList.toggle('sel', +b.dataset.sec === S.sec);
@@ -6084,6 +6119,7 @@ $('sAds').addEventListener('input', e => { S.ads = +e.target.value; save(); sync
 $('sVol').addEventListener('input', e => { S.vol = +e.target.value; save(); syncSettings(); if (MG) MG.gain.value = .9 * S.vol; });
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('.btn,.chip'); if (b && AC) tone(AC.currentTime, .035, 1500, 1100, .05, 'square'); }, true);
 $('nameIn').addEventListener('change', e => { S.name = (e.target.value.trim() || S.name).slice(0, 14); save(); });
+$('sAuto').onclick = () => { S.auto = !S.auto; save(); syncSettings(); }; $('bTlay').onclick = () => { S.name = ($('nameIn').value.trim() || S.name).slice(0, 14); tlOpen(); };
 $('sSprint').onclick = () => { S.sprint = !S.sprint; save(); syncSettings(); };
 $('sAssist').onclick = () => { if (!S.assist) { S.assist = true; S.aaLvl = 'std'; } else if (S.aaLvl !== 'strong') S.aaLvl = 'strong'; else S.assist = false; save(); syncSettings(); };
 for (const b of document.querySelectorAll('[data-scope]')) b.onclick = () => { S.scope = +b.dataset.scope; save(); syncSettings(); };
@@ -7051,7 +7087,7 @@ function frame(now) {
   updateFx(dt); try { arrowTick(dt); } catch (e) { console.error(e); } try { weatherTick(dt); } catch (e) {} try { glareTick(dt); } catch (e) {} WIND.value = S.gfx === 'low' ? 0 : performance.now() / 1000; try { svTick(dt); } catch (e) {} sky.position.copy(camera.position);
   hud(dt); xHud(dt); render();
 }
-buildMap(S.map >= 0 ? S.map : 0); if (S.map < 0) rotIdx = -1; joyHome(); syncSettings(); padUI(); applyGfx(); buildSec(S.sec >= 0 ? S.sec : 2); setLoadout(S.gun >= 0 ? S.gun : 0, S.scope >= 0 ? S.scope : 1);
+buildMap(S.map >= 0 ? S.map : 0); if (S.map < 0) rotIdx = -1; tlApply(); syncSettings(); padUI(); applyGfx(); buildSec(S.sec >= 0 ? S.sec : 2); setLoadout(S.gun >= 0 ? S.gun : 0, S.scope >= 0 ? S.scope : 1);
 $('boot').style.display = 'none'; { const jm = /join=([A-Za-z0-9]{4})/.exec(location.hash || ''); if (jm) { S.tutDone = 1; setTimeout(() => askName(() => goOnline(false, jm[1].toUpperCase())), 500); } } if (!S.tutDone) setTimeout(() => { if (phase === 'menu' && activeScreen() && activeScreen().id === 'title') tutOpen(); }, 600); else if ((S.newsV | 0) < NEWS_V) setTimeout(() => { if (phase === 'menu' && activeScreen() && activeScreen().id === 'title') newsOpen(); }, 600);
 requestAnimationFrame(frame);
 }
