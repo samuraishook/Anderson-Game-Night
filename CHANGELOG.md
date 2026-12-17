@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.10 (in progress)
+## 1.11 (in progress)
+
+## 1.10 (released 2026-12-17)
 - Birdie Hollow: a detailed golf ball with real dimples, a logo, a number and an alignment line.
 - Birdie Hollow: greens roll now, with long slopes, crowns and bowls, and ridges between two
   levels (more on harder courses). Greens are a bit faster and the cup is always where a ball can
