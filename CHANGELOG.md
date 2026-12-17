@@ -1,7 +1,14 @@
 # Changelog
 
-## 1.6 (in progress)
+## 1.7 (in progress)
 _No changes yet._
+
+## 1.6 (released 2026-12-16)
+- Aspen Ridge Disc Golf: play online with a 4-letter code, up to 6 people on their own phones.
+  Everyone sees every throw. Open games in the family show up to tap and join.
+- Leave and come back to a round; skip someone who has been away for a minute (par + 3 for
+  that hole, back in on the next one). Wins go on the scoreboard.
+- On phones, whose turn it is no longer hides behind the Map and Card buttons.
 
 ## 1.5 (released 2026-12-16)
 - Aspen Ridge Disc Golf: the thrower now has real joints and a full motion for each throw:

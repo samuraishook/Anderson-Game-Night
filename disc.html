@@ -117,7 +117,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Aspen Ridge Disc Golf</title>
-<meta name="claude:search" content="A 3D disc golf game for one to four players on one phone, with fifteen courses of nine holes each, sorted into beginner, medium and advanced: city parks, spring meadows, creeks, mountain pines, red-rock desert, sunset mesas, lakes, dark forests, autumn woods and snowy alpine courses. Players aim and throw by hand, earn XP and levels, and unlock 47 discs with real flight numbers, throwing backhand, forehand or tomahawk and aiming up or down. Chain baskets, wind, water hazards, scorecards and course records.">
+<meta name="claude:search" content="A 3D disc golf game for one to four players on one phone or up to six online with a game code, with fifteen courses of nine holes each, sorted into beginner, medium and advanced: city parks, spring meadows, creeks, mountain pines, red-rock desert, sunset mesas, lakes, dark forests, autumn woods and snowy alpine courses. Players aim and throw by hand, earn XP and levels, and unlock 47 discs with real flight numbers, throwing backhand, forehand or tomahawk and aiming up or down. Chain baskets, wind, water hazards, scorecards and course records.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -189,6 +189,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel h2{margin:0 0 8px;font-size:32px;line-height:1.05}
 .btn{display:block;width:100%;min-height:50px;border-radius:12px;border:0;font-size:19px;margin-top:8px;padding:8px 14px}
 .btn.go{background:var(--acc);color:#fff;box-shadow:0 4px 0 #8a3606;text-shadow:0 2px 0 #8a3606;font-size:22px}
+.btn#bOnline,.btn#onJoin{background:#2379c9;color:#fff;box-shadow:0 4px 0 #134a80;font-size:20px}
+#netBar{position:absolute;left:50%;bottom:calc(34px + var(--sb));transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:8px;width:92vw;pointer-events:auto}
+#netT{padding:9px 18px;border-radius:999px;font-size:16px;text-align:center}#netSkip{min-height:46px;padding:0 18px;font-size:16px}
+.onp{font-size:15px;line-height:1.4;font-weight:600;margin:6px 0 4px}.onrow{display:flex;gap:8px;margin-top:12px}.onrow .btn{width:120px;flex:none;margin:0}
+#onCode{flex:1;min-width:0;height:54px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:800 24px Nunito,sans-serif;letter-spacing:.25em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+#onErr{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffe1dc;color:#7a1b10;font-size:15px;font-weight:700}.ongame{font-size:16px;text-align:left}
+#lbCode{font-size:72px;line-height:1;letter-spacing:.12em;color:var(--gold);text-align:center}
+.lbp{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25);font-size:17px}.lbp i{width:16px;height:16px;border-radius:50%}.lbp b{margin-left:auto;color:var(--gold)}.btn:disabled{opacity:.45}
 .btn.sec{background:rgba(255,255,255,.14);color:#fff}
 .two{display:flex;gap:8px}.two .btn{flex:1}
 .btn:focus-visible,.chip:focus-visible,.ib:focus-visible,input:focus-visible,#bDisc:focus-visible,.dcard:focus-visible,#cPick button:focus-visible,.ptab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -243,7 +251,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 .ptab{border:0;border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.14);font-size:14px}
 .ptab.sel{background:#fff;color:#2a1c10}
 .lvl{font-size:15px;color:var(--gold);margin-top:6px}
-</style>
+@media (max-width:640px){#turn{top:calc(104px + var(--st));max-width:94vw}#land{top:calc(144px + var(--st))}}</style>
 </head>
 <body>
 <div id="view"></div>
@@ -256,6 +264,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="toast" class="lil"></div>
   <div id="info"></div>
   <div id="land" class="glass"></div>
+  <div id="netBar"><span id="netT" class="glass"></span><button class="sign" id="netSkip" style="display:none">Skip</button></div>
 </div>
 
 <div id="ctl">
@@ -277,7 +286,8 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="cPick" class="sign"><button id="cPrev" data-nav aria-label="Previous course">◀</button><div class="ci"><div class="lil" id="cName"></div><div id="cSub"></div><div id="cMeta"></div><div id="cDots"></div></div><button id="cNext" data-nav aria-label="Next course">▶</button></div>
   <div id="players"></div>
   <button class="btn sec" id="bAdd" data-nav>+ Add player</button>
-  <button class="btn go lil" id="bPlay" data-nav>Tee off</button>
+  <button class="btn go lil" id="bPlay" data-nav>Tee off on this phone</button>
+  <button class="btn lil" id="bOnline" data-nav>Play online with a code</button>
   <div class="two"><button class="btn sec" id="bLocker" data-nav>Disc locker</button><button class="btn sec" id="bHow" data-nav>How to play</button></div>
   <button class="btn sec" id="bHub" data-nav style="display:none">‹ Back to Game Night</button>
   <div id="padStat">Controller works too: connect it, then press any button</div>
@@ -290,11 +300,31 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <p style="margin:0 0 8px"><b>Hold THROW</b> and let go in the <b>green zone</b> for a clean release. Holding into the red stripes adds distance but makes it wild. Inside 40 ft with a putter, it becomes a putt.</p>
   <p style="margin:0 0 8px"><b>Discs have four flight numbers</b> — <b>Speed | Glide | Turn | Fade</b>. Speed = how far it can go. Glide = how long it floats. Turn (negative) = drifts right early on a backhand. Fade = hooks left at the end. Tap the disc to open your bag.</p>
   <p style="margin:0 0 8px"><b>Three throws.</b> Tap <b>Backhand</b> to switch to <b>Forehand</b> (bends the other way) or <b>Tomahawk</b> (overhand: it goes up and over, flips upside down and finishes left). Tomahawks are great for getting over trees. Discs with more fade go farther.</p>
+  <p style="margin:0 0 8px"><b>Play online.</b> Tap <b>Play online with a code</b>, start a game, and share the 4-letter code. Up to 6 people each play on their own phone and see every throw. If someone walks away for a minute, you can skip them; they get par + 3 for that hole and can come back on the next one.</p>
   <p style="margin:0 0 8px"><b>Level up</b> by playing: par +20 XP, birdie +40, eagle +80, ace +200, finishing a round +50, winning +40. New levels unlock new discs — 47 in all. Levels save to each player's name.</p>
   <p style="margin:0 0 8px"><b>Water is out of bounds</b>: one penalty throw. Hyzer bends the disc more, anhyzer bends it the other way. Wind pushes it too.</p>
   <p style="margin:0"><b>Controller:</b> left stick aims (right stick fine aim, and up/down for height) · hold A or RT to throw · LB/RB change disc · X throw style · D-pad up/down angle · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim, up/down for height (Shift = fine), hold Space, Q/E disc, B bag, F throw style, R angle, M map, Tab card, Esc pause.</p>
   </div>
   <button class="btn go lil" id="bHowBack" data-nav data-back>Got it</button>
+</div></div>
+
+<div class="screen" id="online"><div class="panel sign">
+  <h2 class="lil">Play online</h2>
+  <p class="onp">Everyone plays on their own phone. One person starts a game and shares the code. It uses the course you picked on the main screen.</p>
+  <button class="btn go lil" id="onStart" data-nav>Start an online game</button>
+  <div class="onrow"><input type="text" id="onCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code" data-nav><button class="btn" id="onJoin" data-nav>Join</button></div>
+  <div id="onErr" role="alert"></div><div id="onGames"></div><p class="onp" id="onWho"></p>
+  <button class="btn sec" id="onBack" data-nav data-back>Back</button>
+</div></div>
+
+<div class="screen" id="lobby"><div class="panel sign">
+  <h2 class="lil">Game code</h2>
+  <div id="lbCode" class="lil"></div><p class="onp" id="lbCourse"></p>
+  <p class="onp">On their phones: Aspen Ridge, then “Play online with a code.”</p>
+  <div id="lbSeats"></div>
+  <button class="btn go lil" id="lbStart" data-nav>Start the round</button>
+  <p class="onp" id="lbNote"></p>
+  <button class="btn sec" id="lbLeave" data-nav data-back>Leave</button>
 </div></div>
 
 <div class="screen" id="cardS"><div class="panel sign">
@@ -333,6 +363,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="endSub" style="font-size:17px;margin:4px 0 12px"></div>
   <div class="scroll"><table class="sc" id="endTbl"></table></div>
   <div id="endXP" style="margin-top:6px"></div>
+  <p class="onp" id="endNote"></p>
   <button class="btn go lil" id="bAgain" data-nav>Play again</button>
   <button class="btn sec" id="bMenu" data-nav>Main menu</button>
 </div></div>
@@ -350,7 +381,7 @@ let R = rng(1);
 const KEEP = new WeakSet(), OWN = new WeakSet();
 const FT = 3.281, G = 9.81, PUTT_R = 12, ZONE = .045;
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / .5;
-const COLORS = ['#ff4f5e', '#2fb3ff', '#ffd23f', '#9b6cff'];
+const COLORS = ['#ff4f5e', '#2fb3ff', '#ffd23f', '#9b6cff', '#ff9340', '#3ddc97'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /* ================= discs ================= */
@@ -592,7 +623,7 @@ function buildHole(i) {
   for (let k = 0; k < N; k++) { const t = -.15 + R() * 1.35, p = pathPt(h, clamp(t, 0, 1.15)), q = pathPt(h, clamp(t, 0, 1.15) + .01), dl = Math.hypot(q.x - p.x, q.z - p.z) || 1, side = R() < .5 ? -1 : 1, off = tfw + 1 + Math.pow(R(), 1.4) * 58;
     let x = p.x + (q.z - p.z) / dl * off * side, z = p.z - (q.x - p.x) / dl * off * side; if (t < 0) { z = t * 60; x = (R() - .5) * 90; } place(x, z, false); }
   buildTrees(); buildDetail(tfw); buildMountains();
-  H.wind = { s: R() * 4.4, a: R() * 6.283 }; H.wx = Math.sin(H.wind.a) * H.wind.s; H.wz = Math.cos(H.wind.a) * H.wind.s;
+  H.wind = { s: R() * 4.4, a: R() * 6.283 }; if (NET.on && NET.doc && NET.doc.created) { const w = rng((NET.doc.created % 1e9) + i * 97); H.wind = { s: w() * 4.4, a: w() * 6.283 }; } H.wx = Math.sin(H.wind.a) * H.wind.s; H.wz = Math.cos(H.wind.a) * H.wind.s;
   // freeze static objects so the renderer skips their matrix maths every frame
   world.traverse(o => { if (o === world || o.userData.dyn) return; o.updateMatrix(); o.matrixAutoUpdate = false; });
   world.updateMatrixWorld(true); fitShadow();
@@ -652,7 +683,7 @@ function windy(mat, kind) { // kind: 1 leafy twig, 2 leafy spray
 }
 let windChk = 0;
 function updWind(dt) {
-  if (!H) return; { const p = player(), aim = p && (state === 'aim' || state === 'charge' || state === 'windup') && !mapView; NEARF.value = aim ? clamp(Math.hypot(camera.position.x - p.x, camera.position.z - p.z) + .4, 1, 9) : state === 'flight' ? 3 : .6; } WIND.t.value = (WIND.t.value + dt) % 3600; const sp = Math.hypot(H.wx || 0, H.wz || 0), k = Math.min(.85, .3 + sp * .2) / (sp || 1); WIND.d.value.set(sp ? H.wx * k : .3, 0, sp ? H.wz * k : 0);
+  if (!H) return; { const p = player(), aim = p && (state === 'aim' || state === 'charge' || state === 'windup' || state === 'watch') && !mapView; NEARF.value = aim ? clamp(Math.hypot(camera.position.x - p.x, camera.position.z - p.z) + .4, 1, 9) : state === 'flight' ? 3 : .6; } WIND.t.value = (WIND.t.value + dt) % 3600; const sp = Math.hypot(H.wx || 0, H.wz || 0), k = Math.min(.85, .3 + sp * .2) / (sp || 1); WIND.d.value.set(sp ? H.wx * k : .3, 0, sp ? H.wz * k : 0);
   // if a phone can't run the wind effect, show the same leaves standing still instead of losing them
   if (windChk < 40 && ++windChk === 40 && renderer.info.programs && renderer.info.programs.some(p => p.diagnostics && p.diagnostics.runnable === false)) world.traverse(o => { if (o.material && o.material.gnK) { o.material.onBeforeCompile = () => {}; o.material.customProgramCacheKey = () => 'still'; o.material.needsUpdate = true; } });
 }
@@ -881,7 +912,7 @@ function sndLevel() { if (!AC) return; const t = AC.currentTime; [523, 659, 784,
 /* ================= game state ================= */
 let PL = [], hole = 0, cur = -1, state = 'title', stT = 0, aimYaw = 0, power = 0, charging = false, F = null, angleI = 1, hand = 1, turnN = 0, style = 0, loft = 7;
 const camPos = new V3(0, 30, -40), camLook = new V3(0, 0, 40), camGoalP = new V3(), camGoalL = new V3();
-let windPw = 0, predict = null, predKey = '', mapView = false, introT = 0, paused = false;
+let windTh = null, predict = null, predKey = '', mapView = false, introT = 0, paused = false;
 function player() { return PL[cur]; }
 function distToBasket(p) { return Math.hypot(H.bx - p.x, H.bz - p.z); }
 function puttMode() { const p = player(); return !!p && distToBasket(p) <= PUTT_R && DISCS[p.disc].putter && style !== 2; }
@@ -902,10 +933,13 @@ function pickDisc(p, d) {
   let best = -1; for (const i of bag) if (want.includes(DISCS[i].t) && Math.abs(DISCS[i].u + DISCS[i].f) <= 2 && (best < 0 || DISCS[i].lv > DISCS[best].lv)) best = i;
   return best < 0 ? bag[0] : best;
 }
-function newRound() {
-  PL = ST.names.map((n, i) => { const nm = (n || 'Player ' + (i + 1)).slice(0, 14), xp = prof(nm).xp;
+function makePlayers(list) {
+  PL = list.map((q, i) => { const nm = q.n.slice(0, 14), xp = q.xp;
     return { name: nm, color: COLORS[i], scores: [], x: 0, z: 0, strokes: 0, holed: false, disc: 2, pref: {}, person: null, marker: null, xp0: xp, lv0: lvlOf(xp), level: lvlOf(xp), gain: 0 }; });
   for (const p of PL) { p.person = makePerson(new THREE.Color(p.color).getHex()); scene.add(p.person); p.marker = makeDisc(lam(new THREE.Color(p.color).getHex())); p.marker.scale.setScalar(1.6); scene.add(p.marker); }
+}
+function newRound() {
+  makePlayers(ST.names.map((n, i) => { const nm = n || 'Player ' + (i + 1); return { n: nm, xp: prof(nm.slice(0, 14)).xp }; }));
   hole = 0; loadHole(0);
 }
 function clearPlayers() { for (const p of PL) { scene.remove(p.person); scene.remove(p.marker); disposeTree(p.person); disposeTree(p.marker); } PL = []; }
@@ -920,28 +954,34 @@ function loadHole(i) {
   camPos.set(H.bx + 6, H.by + 26, H.bz + 22); camLook.set(H.bx, H.by, H.bz);
 }
 function nextTurn() {
+  if (NET.on) netPut(); else {
   const left = PL.map((p, k) => k).filter(k => !PL[k].holed);
   if (!left.length) { holeDone(); return; }
   const tee = left.filter(k => PL[k].strokes === 0).sort((a, b) => PL[a].teeOrder - PL[b].teeOrder);
-  cur = tee.length ? tee[0] : left.sort((a, b) => distToBasket(PL[b]) - distToBasket(PL[a]))[0];
+  cur = tee.length ? tee[0] : left.sort((a, b) => distToBasket(PL[b]) - distToBasket(PL[a]))[0]; }
   const p = player(), d = distToBasket(p);
   style = 0; loft = STYLES[0].def; p.disc = pickDisc(p, d); angleI = 1; hand = 1;
   // face roughly down the line, but never exactly at the target: the aiming is yours
   let base = Math.atan2(H.bx - p.x, H.bz - p.z); if (p.strokes === 0) { const q = pathPt(HOLES[hole], d > 70 ? .45 : .9); base = Math.atan2(q.x, q.z); }
   const off = (d <= PUTT_R ? .035 + Math.random() * .05 : .06 + Math.random() * .1) * (Math.random() < .5 ? -1 : 1);
   aimYaw = base + off;
-  power = 0; charging = false; state = 'aim'; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
+  power = 0; charging = false; state = netMine() ? 'aim' : 'watch'; NET.look = null; NET.aimK = ''; NET.idle = 0; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
   p.marker.visible = false; for (const o of PL) o.person.visible = o === p;
   p.person.position.set(p.x, groundH(p.x, p.z), p.z); p.throwT = 0; p.kind = 0;
-  setTxt('turnT', p.name + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft');
+  setTxt('turnT', (NET.on && netMine() ? 'Your turn' : p.name) + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft');
   $('turnDot').style.background = p.color; renderBag(); updMeter(true);
 }
-function launch(pw) {
+function makeThrow(pw) {
   const p = player(), d = DISCS[p.disc], putt = puttMode();
   const over = Math.max(0, pw - 1), pr0 = predictPower(), sweet = pr0 && pr0.p != null && Math.abs(pw - pr0.p) <= ZONE, err = (putt ? gauss() * (sweet ? .0025 : .006) : gauss() * (sweet ? .004 : .01) * Math.min(pw, 1)) + gauss() * over * (putt ? .35 : .45);
   if (sweet && !putt) setInfo('Clean release!', 1.2);
   pw *= 1 + gauss() * (sweet ? .012 : .025);
-  F = Object.assign(makeFl(p, pw, aimYaw + err, ANGLES[angleI].b - over * 1.1 * Math.random()), { spin: 0, sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null });
+  const Fl = Object.assign(makeFl(p, pw, aimYaw + err, ANGLES[angleI].b - over * 1.1 * Math.random()), { spin: 0, sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null }); delete Fl.d;
+  return { id: nid(), v: NET.applied + 1, seat: cur, disc: p.disc, style: style, ang: angleI, yaw: aimYaw, loft: loft, pw: pw, kind: throwKind(), tight: tightSpot(p), seed: Math.random() * 1e9 | 0, w: [H.wx, H.wz], fl: Fl };
+}
+function startWindup(th) { const p = player(); state = 'windup'; stT = 0; p.kind = th.kind; p.throwT = 0; p.tight = th.tight; windTh = th; }
+function fire(th) {
+  const p = player(), d = DISCS[th.disc], pw = th.pw; F = Object.assign({}, th.fl, { d: d, acc: 0, rnd: rng(th.seed), th: th });
   p.strokes++; p.lastX = p.x; p.lastZ = p.z; state = 'flight'; stT = 0; disc.visible = true; shadow.visible = true; discMat.color.setHex(d.col); trailCount = 0;
   trail.material.color.set(p.color); sndThrow(pw); rumble(120, .5);
   p.person.userData.hd.visible = false;
@@ -981,7 +1021,7 @@ function treeHit(Fl, dt) {
       Fl.x = t.x + nx * (t.tr + .13); Fl.z = t.z + nz * (t.tr + .13); continue; }
     if (Fl.mode !== 'air') continue;
     let inC = false; if (t.pine) { if (yy > t.cb && yy < t.cb + t.ch) inC = d < t.cr * (1 - (yy - t.cb) / t.ch) * .95; } else inC = Math.hypot(d, yy - t.cy) < t.cr * .92;
-    if (inC) { const f = 1 - Math.exp(-(t.pine ? 7 : 5.5) * dt), hv = Math.hypot(Fl.vx, Fl.vz); Fl.vx = Fl.vx * (1 - f) + (Math.random() - .5) * hv * f * 1.4; Fl.vz = Fl.vz * (1 - f) + (Math.random() - .5) * hv * f * 1.4; Fl.vy *= 1 - f * .6; Fl.ta = Fl.fa = 0; Fl.b0 *= .9;
+    if (inC) { const f = 1 - Math.exp(-(t.pine ? 7 : 5.5) * dt), hv = Math.hypot(Fl.vx, Fl.vz); Fl.vx = Fl.vx * (1 - f) + (Fl.rnd() - .5) * hv * f * 1.4; Fl.vz = Fl.vz * (1 - f) + (Fl.rnd() - .5) * hv * f * 1.4; Fl.vy *= 1 - f * .6; Fl.ta = Fl.fa = 0; Fl.b0 *= .9;
       if (Fl.tree !== t) { Fl.tree = t; sndLeaves(); leaves(Fl.x, Fl.y, Fl.z); } }
   }
 }
@@ -989,8 +1029,8 @@ function basketHit(Fl, dt) {
   Fl.noCatch = Math.max(0, Fl.noCatch - dt); const dx = Fl.x - H.bx, dz = Fl.z - H.bz, r = Math.hypot(dx, dz), yy = Fl.y - H.by; if (r > .7 || yy > 1.65 || yy < .3) return;
   const hv = Math.hypot(Fl.vx, Fl.vz), nx = dx / (r || 1), nz = dz / (r || 1), hx = Fl.vx / (hv || 1), hz = Fl.vz / (hv || 1);
   if (r < .44 && yy > .62 && yy < 1.44 && Fl.noCatch <= 0) {
-    if (hv > 21 || (hv > 14 && Math.random() < (hv - 14) / 12)) { Fl.vx *= -.2; Fl.vz *= -.2; Fl.vy = Math.min(Fl.vy, 0); Fl.noCatch = .5; sndChains(false); chainHit(.12, hx, hz); toast('Spit out!', 'Too hot through the chains', true); }
-    else { Fl.mode = 'in'; Fl.inT = 0; Fl.ix = Fl.x; Fl.iy = Fl.y; Fl.iz = Fl.z; Fl.tx = H.bx + (Math.random() - .5) * .3; Fl.tz = H.bz + (Math.random() - .5) * .3; sndChains(hv > 9); chainHit(.03 + hv * .007, hx, hz); rumble(220, .7); }
+    if (hv > 21 || (hv > 14 && Fl.rnd() < (hv - 14) / 12)) { Fl.vx *= -.2; Fl.vz *= -.2; Fl.vy = Math.min(Fl.vy, 0); Fl.noCatch = .5; sndChains(false); chainHit(.12, hx, hz); toast('Spit out!', 'Too hot through the chains', true); }
+    else { Fl.mode = 'in'; Fl.inT = 0; Fl.ix = Fl.x; Fl.iy = Fl.y; Fl.iz = Fl.z; Fl.tx = H.bx + (Fl.rnd() - .5) * .3; Fl.tz = H.bz + (Fl.rnd() - .5) * .3; sndChains(hv > 9); chainHit(.03 + hv * .007, hx, hz); rumble(220, .7); }
     return; }
   if (r < .58 && r > .38 && yy > .5 && yy < .82) { const vd = Fl.vx * nx + Fl.vz * nz; if (vd < 0) { Fl.vx -= 1.6 * vd * nx; Fl.vz -= 1.6 * vd * nz; } Fl.vx *= .3; Fl.vz *= .3; Fl.vy = Math.min(Fl.vy, 0) * .3; Fl.x = H.bx + nx * .59; Fl.z = H.bz + nz * .59; sndClank(); return; }
   if (r < .52 && yy > 1.42 && yy < 1.6) { Fl.vy = Math.abs(Fl.vy) * .3; Fl.vx = nx * 2; Fl.vz = nz * 2; sndClank(); chainHit(.04, hx, hz); }
@@ -1007,29 +1047,31 @@ function flightDone() {
   if (!p.holed && p.strokes >= 10) { p.holed = true; p.strokes = 10; msg = 'Picked up'; sub = 'Max 10 throws'; }
   if (msg) toast(msg, sub, true); else setInfo(sub, 2.2);
   if (!p.holed) { p.marker.visible = true; p.marker.position.set(p.x, groundH(p.x, p.z) + .03, p.z); }
-  state = 'rest'; stT = 0;
+  state = 'rest'; stT = 0; if (NET.on && netMine()) netResult(p, Fl.th);
 }
 function giveXP(p, n) {
   const pr = prof(p.name), L0 = lvlOf(pr.xp); pr.xp += n; p.gain += n; const L1 = lvlOf(pr.xp); p.level = L1; save(); cloudPush(pkey(p.name));
   if (L1 > L0) { const un = DISCS.filter(d => d.lv > L0 && d.lv <= L1).map(d => d.n); toast(p.name + ' · Level ' + L1 + '!', un.length ? 'Unlocked: ' + un.join(', ') : 'Nice climbing'); setTimeout(sndLevel, 300); }
 }
 function holeDone() {
-  PL.forEach(p => { p.scores[hole] = p.strokes; const rl = p.strokes - H.par; giveXP(p, p.strokes === 1 ? 200 : rl <= -2 ? 80 : rl === -1 ? 40 : rl === 0 ? 20 : rl === 1 ? 10 : 5); });
+  PL.forEach(p => { p.scores[hole] = p.strokes; const rl = p.strokes - H.par; if (!NET.on || PL[NET.seat] === p) giveXP(p, p.strokes === 1 ? 200 : rl <= -2 ? 80 : rl === -1 ? 40 : rl === 0 ? 20 : rl === 1 ? 10 : 5); });
   state = 'holeDone'; stT = 0;
   setInfo(PL.map(p => p.name + ' ' + p.strokes + ' (' + rel(p.strokes - H.par) + ')').join(' · '), 3.5);
 }
 function rel(v) { return v === 0 ? 'E' : v > 0 ? '+' + v : '' + v; }
 function roundDone() {
-  state = 'end'; const tot = PL.map(p => p.scores.reduce((a, b) => a + b, 0)), par = CO.par, best = Math.min(...tot), win = PL.filter((p, k) => tot[k] === best);
-  PL.forEach((p, k) => giveXP(p, 50 + (PL.length > 1 && tot[k] === best ? 40 : 0)));
+  state = 'end'; const tot = PL.map(p => p.scores.reduce((a, b) => a + b, 0)), par = CO.par, inn = k => !NET.on || !NET.snap.P[k].out || NET.snap.P.every(q => q.out), best = Math.min(...tot.filter((x, k) => inn(k))), win = PL.filter((p, k) => tot[k] === best && inn(k)); hidePreview(); setSty('netBar', 'display', 'none');
+  PL.forEach((p, k) => (!NET.on || (k === NET.seat && inn(k) && NET.ended !== NET.snap.created)) && giveXP(p, 50 + (PL.length > 1 && tot[k] === best ? 40 : 0)));
   $('endT').textContent = PL.length > 1 ? (win.length > 1 ? 'Tie game!' : win[0].name + ' wins!') : 'Round complete';
   $('endSub').textContent = CO.n + ' · ' + (PL.length > 1 ? 'Winning score ' + best + ' (' + rel(best - par) + ')' : 'You shot ' + best + ' (' + rel(best - par) + ')');
-  const B = ST.bests[CO.id]; for (let k = 0; k < PL.length; k++) if (!ST.bests[CO.id] || tot[k] < ST.bests[CO.id].s) ST.bests[CO.id] = { s: tot[k], n: PL[k].name };
+  const B = ST.bests[CO.id]; for (let k = 0; k < PL.length; k++) if (inn(k) && PL[k].scores.length === HOLES.length) if (!ST.bests[CO.id] || tot[k] < ST.bests[CO.id].s) ST.bests[CO.id] = { s: tot[k], n: PL[k].name };
   if (ST.bests[CO.id] !== B) { $('endSub').textContent += ' · New course record!'; cloudBest(CO.id); }
   save(); fillCard($('endTbl'));
-  $('endXP').innerHTML = PL.map(p => { const xp = prof(p.name).xp; return '<div class="xpr"><span class="nm">' + esc(p.name) + '</span><span>Lv ' + lvlOf(xp) + '</span><span class="bar"><b style="width:' + Math.round(lvlFrac(xp) * 100) + '%"></b></span><span class="gn">+' + p.gain + ' XP' + (lvlOf(xp) > p.lv0 ? ' · level up!' : '') + '</span></div>'; }).join('');
+  const hostN = NET.on && NET.snap.host !== NET.me.id; $('bAgain').style.display = hostN ? 'none' : ''; $('endNote').textContent = hostN ? 'If the host plays again, you’ll join automatically.' : '';
+  $('endXP').innerHTML = PL.filter((p, k) => !NET.on || k === NET.seat).map(p => { const xp = prof(p.name).xp; return '<div class="xpr"><span class="nm">' + esc(p.name) + '</span><span>Lv ' + lvlOf(xp) + '</span><span class="bar"><b style="width:' + Math.round(lvlFrac(xp) * 100) + '%"></b></span><span class="gn">+' + p.gain + ' XP' + (lvlOf(xp) > p.lv0 ? ' · level up!' : '') + '</span></div>'; }).join('');
   show('end');
-  try { if (PL.length > 1 && window.gnBridgeRecord) window.gnBridgeRecord('disc', 'disc|' + Date.now(), PL.map(p => ({ uid: '', name: p.name })), PL.map((p, k) => k).filter(k => tot[k] === best), Date.now()); } catch (e) {}
+  try { if (PL.length > 1 && window.gnBridgeRecord && !(NET.on && (NET.ended === NET.snap.created || NET.seat < 0))) window.gnBridgeRecord('disc', NET.on ? 'disc|' + NET.code + '|' + NET.snap.created : 'disc|' + Date.now(), PL.map((p, k) => ({ uid: NET.on ? NET.snap.players[k].uid : '', name: p.name })), PL.map((p, k) => k).filter(k => tot[k] === best && inn(k)), Date.now()); } catch (e) {}
+  if (NET.on) NET.ended = NET.snap.created;
 }
 
 /* ================= power prediction & flight preview ================= */
@@ -1181,7 +1223,7 @@ function updateCamera(dt) {
     camGoalL.set(lerp(H.bx, H.bx * .3, e1), lerp(H.by, 2, Math.min(1, introT / 3)), lerp(H.bz, H.len * .4, e1)); k = 1 - Math.exp(-5 * dt);
     if (introT > 3.2) nextTurn(); }
   else if (state === 'windup') { aimCam(); const p = player(); if (p.kind !== 3) { const s = Math.sin(aimYaw), c = Math.cos(aimYaw), sd = p.kind === 0 ? 1 : -1, tall = camera.aspect < 1, ah = tall ? -.1 : 1.8, x = p.x - s * 4.7 + c * 3 * sd, z = p.z - c * 4.7 - s * 3 * sd; if (!H.trees.some(t => Math.hypot(t.x - x, t.z - z) < t.tr + .9)) { camGoalP.set(x, Math.max(groundH(p.x, p.z) + 1.75, groundH(x, z) + .8), z); camGoalL.set(p.x + s * ah, groundH(p.x, p.z) + 1.15, p.z + c * ah); } } k = 1 - Math.exp(-4.2 * dt); }
-  else if (state === 'aim' || state === 'charge') { if (mapView) mapCam(); else aimCam(); k = 1 - Math.exp(-(mapView ? 3 : 5) * dt); }
+  else if (state === 'aim' || state === 'charge' || state === 'watch') { if (mapView) mapCam(); else aimCam(); k = 1 - Math.exp(-(mapView ? 3 : 5) * dt); }
   else if (state === 'flight' && F) { const hv = Math.hypot(F.vx, F.vz); let dx = F.vx / (hv || 1), dz = F.vz / (hv || 1); if (hv < 1) { dx = Math.sin(aimYaw); dz = Math.cos(aimYaw); }
     const pt = F.putt; camGoalP.set(F.x - dx * (pt ? 3 : 7) + 1, Math.max(F.y + (pt ? 1.2 : 2.6), groundH(F.x - dx * 7, F.z - dz * 7) + 1.2), F.z - dz * (pt ? 3 : 7)); camGoalL.set(F.x + dx * 3, F.y, F.z + dz * 3); k = 1 - Math.exp(-(pt ? 3 : 4) * ease(clamp((stT - .12) / .7, .02, 1)) * dt); } // hang back a moment so you see the follow-through
   camPos.lerp(camGoalP, k); camLook.lerp(camGoalL, Math.min(1, k * 1.6));
@@ -1210,7 +1252,7 @@ let nudge = 0, nudgeV = 0;
 for (const [id, v] of [['nU', 1], ['nD', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudgeV = v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudgeV = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['nL', 1], ['nR', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudge = -v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudge = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 function startCharge() { if (state !== 'aim' || paused || curScr) return; state = 'charge'; charging = true; power = 0; mapView = false; }
-function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } const p = player(); state = 'windup'; stT = 0; p.kind = throwKind(); p.throwT = 0; p.tight = tightSpot(p); windPw = power; } }
+function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } const th = makeThrow(power); if (NET.on) { NET.seen[th.id] = 1; netEmit('th', th); } startWindup(th); } }
 function pollPad() {
   let pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) {}
   let gp = null; for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
@@ -1267,7 +1309,7 @@ function updMeter(force) {
   setTxt('mL', pt ? 'Putt · let go in the green' : 'Power ' + Math.round(power * 100) + '%');
   setTxt('mR', pt ? Math.round(distToBasket(player()) * FT) + ' ft putt' : pr.p == null ? 'Max ≈ ' + pr.maxFt + ' ft with this disc' : 'let go in the green');
 }
-const IN_GAME = { aim: 1, charge: 1, windup: 1, flight: 1, rest: 1, holeDone: 1, intro: 1 };
+const IN_GAME = { watch: 1, aim: 1, charge: 1, windup: 1, flight: 1, rest: 1, holeDone: 1, intro: 1 };
 function hud(dt) {
   setCls('hud', 'on', !!IN_GAME[state]); setCls('ctl', 'on', state === 'aim' || state === 'charge');
   if (state === 'aim' || state === 'charge') updMeter();
@@ -1303,6 +1345,131 @@ function renderLocker() { readNames(); const names = ST.names; lockFor = clamp(l
 /* ================= menus ================= */
 let curScr = $('title');
 function show(id) { curScr = id ? $(id) : null; for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); if (id && padOn) { const f = $(id).querySelector('[data-nav]'); if (f) f.focus(); } }
+/* ================= online play: each phone throws its own turn, everyone sees every throw =================
+   The shared game is one saved document, "discgames/CODE". Each throw is sent the moment it is released, with a seed for its
+   luck, so the other phones play the same flight; the thrower's phone then saves where it landed and whose turn is next. */
+const NET = { on: false, db: null, user: null, room: null, me: null, code: '', doc: null, snap: null, seat: -1, applied: -1, played: false, pend: null, seen: {}, aimT: 0, aimK: '', idle: 0, showHole: -1, unsub: null, poll: 0, gr: null, chain: Promise.resolve(), conn: null };
+const NCOL = 'discgames', NMAX = 6, ncopy = o => JSON.parse(JSON.stringify(o)), nid = () => Math.random().toString(36).slice(2, 10);
+const mySeat = d => d ? d.players.findIndex(p => p.uid === (NET.me && NET.me.id)) : -1;
+function netConnect() {
+  if (NET.db && NET.me) return Promise.resolve(true); if (NET.conn) return NET.conn;
+  const c = window.gnClaude || window.claude; if (!c || typeof c.use !== 'function') return Promise.resolve(false);
+  NET.conn = Promise.all([c.use('db'), c.use('user'), Promise.resolve(c.use('room')).catch(() => null)]).then(r => { NET.db = r[0]; NET.user = r[1]; NET.room = r[2]; return r[1] ? r[1].me() : null; })
+    .then(m => { if (m && m.id) NET.me = { id: m.id, name: String(m.name || '').trim().split(/\s+/)[0] }; NET.conn = null; return !!(NET.db && NET.me); }).catch(() => { NET.conn = null; return false; });
+  return NET.conn;
+}
+const netName = () => { readNames(); const n = String(ST.names[0] || '').trim(); return (/^(Player( \d)?)?$/i.test(n) ? (NET.me && NET.me.name) || (window.gnNames && NET.me && window.gnNames[NET.me.id]) || 'Player' : n).slice(0, 14); };
+const netErr = t => { const e = $('onErr'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; };
+const nref = c => NET.db.doc(NCOL + '/' + (c || NET.code));
+function openOnline() { show('online'); netErr(''); $('onWho').textContent = 'Connecting…'; $('onGames').innerHTML = '';
+  netConnect().then(ok => { $('onWho').textContent = ok ? 'Online play is ready. You are ' + netName() + '.' : ''; if (!ok) netErr('Can’t reach online play. Check your internet, and make sure this phone has your family code (on the Game Night main screen).'); else netList(); }); }
+function netList() {
+  NET.db.collection(NCOL).orderBy('ts', 'desc').limit(25).get().then(qs => { const box = $('onGames'); box.innerHTML = ''; const now = Date.now();
+    (qs.docs || []).forEach(s => { const d = s.data(); if (!d || !d.players || d.status === 'over') return; const mine = mySeat(d) >= 0; if (d.status === 'lobby' ? now - d.ts > 36e5 * (mine ? 24 : 2) || (!mine && d.players.length >= NMAX) : !mine || now - d.ts > 3 * 864e5) return;
+      const b = document.createElement('button'), c = COURSES[d.ci]; b.className = 'btn sec ongame'; b.setAttribute('data-nav', ''); b.textContent = (d.status === 'lobby' ? (mine ? 'Back to ' : 'Join ') : 'Keep playing ') + d.code + ' · ' + (c ? c.n : '') + ' · ' + d.players.map(p => p.n).join(', '); b.onclick = () => netJoin(d.code); box.appendChild(b); }); }).catch(() => {});
+}
+function netReady() { if (NET.db && NET.me) return true; openOnline(); return false; }
+const nplayer = () => ({ uid: NET.me.id, n: netName(), xp: Math.round(prof(netName()).xp) });
+function netCreate() {
+  if (!netReady()) return; const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.random() * L.length | 0];
+  netErr(''); nref(c).get().then(s => { if (s.exists && Date.now() - (s.data().ts || 0) < 3 * 864e5) return netCreate();
+    const d = { code: c, host: NET.me.id, ci: CI, players: [nplayer()], status: 'lobby', v: 1, created: Date.now(), ts: Date.now() }; return nref(c).set(d).then(() => netEnter(c, d)); }).catch(() => netErr('Couldn’t start a game. Check your internet and try again.'));
+}
+function netJoin(c) {
+  c = String(c || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) { netErr('Type the 4-letter code.'); return; } if (!netReady()) return; netErr('');
+  nref(c).get().then(s => { if (!s.exists) throw new Error('No game with that code.'); const d = s.data();
+    if (mySeat(d) >= 0) { netEnter(c, d); return; } if (d.status !== 'lobby') throw new Error('That round already started.'); if (d.players.length >= NMAX) throw new Error('That game is full.');
+    d.players.push(nplayer()); d.v++; d.ts = Date.now(); return nref(c).set(d).then(() => { netEnter(c, d); netEmit('st', d); }); })
+    .catch(e => netErr(e && e.message && e.message.length < 50 ? e.message : 'Couldn’t join. Check the code and your internet.'));
+}
+function netEnter(c, d) {
+  netLeave(); Object.assign(NET, { on: true, code: c, doc: null, snap: null, applied: -1, played: false, pend: null, seen: {}, showHole: -1, leaving: false });
+  netDoc(d); const pull = () => nref(c).get().then(s => { if (NET.on && NET.code === c && s.exists) netDoc(s.data(), true); }).catch(() => {});
+  try { NET.unsub = nref(c).onSnapshot(s => { if (NET.on && NET.code === c && s.exists) netDoc(s.data(), true); }, () => {}); } catch (e) {}
+  NET.poll = setInterval(() => { if (!document.hidden && state !== 'aim' && state !== 'charge') pull(); }, 4000);
+  if (NET.room && NET.room.join) Promise.resolve(NET.room.join('discgolf-' + c)).then(r => { if (!r) return; if (!NET.on || NET.code !== c) { try { r.leave(); } catch (e) {} return; } NET.gr = r;
+    r.on('st', x => { if (NET.code === c && x && x.code === c) netDoc(x); }); r.on('th', x => { if (NET.code === c && x) NET.pend = x; }); r.on('am', x => { if (NET.code === c && x) netAim(x); }); }).catch(() => {});
+}
+function netLeave() { if (NET.unsub) { try { NET.unsub(); } catch (e) {} } clearInterval(NET.poll); if (NET.gr) { try { NET.gr.leave(); } catch (e) {} } NET.unsub = NET.gr = null; NET.on = false; NET.code = ''; NET.doc = NET.snap = null; setSty('netBar', 'display', 'none'); }
+function netEmit(t, x) { try { if (NET.gr) NET.gr.emit(t, x); } catch (e) {} }
+function netDoc(d, saved) { // newest saved game wins; on a tie, the saved copy does
+  if (!d || !NET.on || d.code !== NET.code || NET.leaving) return; const o = NET.doc;
+  if (o && d.v <= o.v && !(d.created > o.created)) { for (const k in d) if (/^B\d$/.test(k)) o[k] = Math.max(o[k] || 0, d[k]); if (d.v < o.v) return; if (d.status !== 'lobby') { if (!saved || d.ts === o.ts) return; if (NET.applied >= d.v) NET.applied = d.v - 1; } }
+  NET.doc = ncopy(d); NET.seat = mySeat(d);
+  if (d.status === 'lobby') { if (NET.seat < 0 && d.players.length < NMAX) netCommit(x => { if (x.status !== 'lobby' || mySeat(x) >= 0 || x.players.length >= NMAX) return false; x.players.push(nplayer()); }); // two people joined at the same second: step back in
+    netLobby(); }
+  else if (NET.applied < 0 || (state === 'end' && d.status === 'play') || d.created !== (NET.snap && NET.snap.created)) netStart();
+}
+function netLobby() {
+  const d = NET.doc, host = d.host === NET.me.id, c = COURSES[d.ci]; if (curScr !== $('lobby')) show('lobby');
+  $('lbCode').textContent = d.code; $('lbCourse').textContent = c.n + ' · ' + c.holes.length + ' holes · par ' + c.par;
+  $('lbSeats').innerHTML = d.players.map((p, i) => '<div class="lbp"><i style="background:' + COLORS[i] + '"></i><span>' + esc(p.n) + (p.uid === NET.me.id ? ' (you)' : '') + (p.uid === d.host ? ' · host' : '') + '</span><b>Lv ' + lvlOf(p.xp || 0) + '</b></div>').join('');
+  $('lbStart').style.display = host ? '' : 'none'; $('lbStart').disabled = d.players.length < 2; $('lbNote').textContent = d.players.length < 2 ? 'Waiting for someone to join with the code…' : host ? 'Everyone in? Start the round.' : 'Waiting for ' + d.players.find(p => p.uid === d.host).n + ' to start…';
+}
+/* every change goes through here: read the latest, make the change on top of it, save, tell everyone */
+function netCommit(fn) {
+  const c = NET.code, live = () => NET.on && NET.code === c; let out = null;
+  const go = n => nref(c).get().then(s => { if (!live()) return; const r = s.exists ? s.data() : null;
+    if (!out || (r && r.v >= out.v)) { // first try, or someone else saved in between: make the change on top of the newest game
+      const b = r && (!NET.doc || out || r.v >= NET.doc.v || r.created > NET.doc.created) ? r : NET.doc, d = ncopy(b); if (r) for (const k in r) if (/^B\d$/.test(k)) d[k] = r[k];
+      if (fn(d) === false) { netDoc(b, true); return; } d.v = b.v + 1; d.ts = Date.now(); out = d; netDoc(d); }
+    return nref(c).set(out).then(() => netEmit('st', out)); }).catch(() => { if (n > 0 && live()) return new Promise(r => setTimeout(r, 1500)).then(() => go(n - 1)); setInfo('Couldn’t save. Check your internet.', 4); });
+  return NET.chain = NET.chain.then(() => live() ? go(8) : null).catch(() => {});
+}
+const blank = () => ({ x: 0, z: 0, s: 0, h: 0, lx: 0, lz: 0 });
+function netRound(d) { d.status = 'play'; d.created = Date.now(); d.hole = 0; d.P = d.players.map(() => Object.assign(blank(), { sc: [], out: 0 })); d.t = 0; d.th = null; for (const k in d) if (/^B\d$/.test(k)) delete d[k]; }
+function netOrder(d) { const i = d.hole; return d.P.map((p, k) => k).sort((a, b) => i ? d.P[a].sc[i - 1] - d.P[b].sc[i - 1] || a - b : a - b); }
+function netTurn(d) { // whose throw is next; finishes the hole (and the round) when everyone has holed out
+  const holes = COURSES[d.ci].holes, done = p => p.h || p.out;
+  for (let g = 0; d.P.every(done) && g < 1; g++) {
+    d.P.forEach(p => { p.sc[d.hole] = p.h ? p.s : holes[d.hole].par + 3; }); d.hole++;
+    d.P.forEach((p, k) => { Object.assign(p, blank()); if (p.out && d['B' + k] > p.out) p.out = 0; });
+    if (d.hole >= holes.length || d.P.every(p => p.out)) { d.status = 'over'; return; } }
+  const B = pathPt(holes[d.hole], 1), far = p => Math.hypot(B.x - p.x, B.z - p.z), left = d.P.map((p, k) => k).filter(k => !done(d.P[k])), ord = netOrder(d), tee = left.filter(k => !d.P[k].s).sort((a, b) => ord.indexOf(a) - ord.indexOf(b));
+  d.t = tee.length ? tee[0] : left.sort((a, b) => far(d.P[b]) - far(d.P[a]))[0];
+}
+function netStart() { // round begins on this phone, or this phone comes back to it
+  const d = NET.doc; clearPlayers(); audioInit(); show(null); paused = false; CI = d.ci; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th];
+  makePlayers(d.players.map((p, i) => ({ n: p.n, xp: i === NET.seat ? prof(p.n).xp : p.xp || 0 }))); NET.showHole = d.hole - 1; NET.seen = {}; if (d.th) NET.seen[d.th.id] = 1; hole = -1; if (d.status === 'over') { NET.showHole = HOLES.length - 1; hole = HOLES.length - 1; buildHole(hole); } netApply(); netBack();
+}
+function netApply() { // put this phone exactly where the saved game is
+  const d = NET.snap = ncopy(NET.doc); NET.applied = d.v; NET.played = false; NET.idle = 0; d.P.forEach((q, k) => { PL[k].scores = q.sc.slice(); });
+  if (d.status === 'over') { roundDone(); return; }
+  if (d.hole !== hole) loadHole(d.hole); else nextTurn();
+}
+function netPut() { NET.snap.P.forEach((q, k) => { const p = PL[k]; p.x = q.x; p.z = q.z; p.strokes = q.s; p.holed = !!(q.h || q.out); p.out = !!q.out; p.lastX = q.lx; p.lastZ = q.lz; p.marker.visible = q.s > 0 && !p.holed; p.marker.position.set(q.x, groundH(q.x, q.z) + .03, q.z); }); cur = NET.snap.t; }
+const netMine = () => !NET.on || cur === NET.seat;
+function netResult(p, th) { // the thrower's phone decides where its own disc ended up
+  const i = cur, q = { x: p.x, z: p.z, s: p.strokes, h: p.holed ? 1 : 0, lx: p.lastX, lz: p.lastZ }, hl = hole, cr = NET.snap.created; NET.played = true;
+  netCommit(d => { if (d.status !== 'play' || d.hole !== hl || d.created !== cr || d.t !== i || d.P[i].out) return false; Object.assign(d.P[i], q); d.th = th; netTurn(d); });
+}
+function netOut(i) { const hl = hole, cr = NET.snap.created; return netCommit(d => { if (d.status !== 'play' || d.created !== cr || d.hole !== hl || d.P[i].out || (i !== NET.seat && d.t !== i)) return false; d.P[i].out = Date.now(); d.th = null; netTurn(d); }); }
+function netBack() { const d = NET.doc, i = NET.seat; if (!NET.on || !d || d.status !== 'play' || i < 0 || !d.P[i].out || (d['B' + i] || 0) > d.P[i].out) return; d['B' + i] = Date.now(); nref().update({ ['B' + i]: d['B' + i] }).catch(() => {}); setInfo('You’re back in on the next hole', 3); }
+function netNext() { // a throw (or the hole summary) has finished showing here
+  const d = NET.doc; if (!d) return; if (d.v <= NET.applied) { if (stT > 12) netApply(); return; } // saved result not here yet
+  if (d.hole !== hole || d.status === 'over') { if (NET.showHole < hole) { NET.showHole = hole; d.P.forEach((q, k) => { PL[k].scores = q.sc.slice(0, hole + 1); PL[k].strokes = q.sc[hole]; }); holeDone(); return; } }
+  netApply();
+}
+function netPlay(th) { const p = player(); NET.seen[th.id] = 1; NET.played = true; p.disc = th.disc; style = th.style; hand = STYLES[style].hand; angleI = th.ang; loft = th.loft; aimYaw = th.yaw; H.wx = th.w[0]; H.wz = th.w[1]; p.person.userData.hm.color.setHex(DISCS[p.disc].col); startWindup(th); }
+function netAim(a) { if (state !== 'watch' || a.s !== cur || a.v !== NET.applied) return; NET.look = a; NET.idle = 0; }
+function netFrame(dt) {
+  const d = NET.doc; if (!d || !NET.snap || d.status === 'lobby') return;
+  if (state === 'aim' || state === 'charge') { if (d.v > NET.applied) { setInfo(d.P[NET.seat] && d.P[NET.seat].out ? 'You were skipped. Tap the screen to get back in' : '', 4); charging = false; netApply(); return; }
+    NET.aimT -= dt; const k = [aimYaw.toFixed(3), loft.toFixed(1), style, player().disc].join(); if (NET.aimT <= 0 && k !== NET.aimK) { NET.aimT = .35; NET.aimK = k; netEmit('am', { s: cur, v: NET.applied, y: aimYaw, l: loft, st: style, d: player().disc }); } }
+  else if (state === 'watch') {
+    const t = NET.pend && NET.pend.v === NET.applied + 1 && NET.pend.seat === cur ? NET.pend : d.v === NET.applied + 1 && d.th && d.th.seat === cur ? d.th : null; NET.idle += dt;
+    if (t && !NET.seen[t.id]) { NET.pend = null; NET.look = null; netPlay(t); } else if (d.v > NET.applied) netNext();
+    else if (NET.look) { const a = NET.look, p = player(); aimYaw += (a.y - aimYaw) * (1 - Math.exp(-7 * dt)); loft = lerp(loft, a.l, 1 - Math.exp(-7 * dt)); if (p.disc !== a.d || style !== a.st) { p.disc = a.d; style = a.st; hand = STYLES[style].hand; p.person.userData.hm.color.setHex(DISCS[p.disc].col); } } }
+  const w = state === 'watch' && !curScr, n = w ? PL[cur].name : ''; setSty('netBar', 'display', w ? 'flex' : 'none');
+  if (w) { const out = NET.seat >= 0 && PL[NET.seat].out; setTxt('netT', (out ? 'You’re sitting out this hole · ' : '') + 'Waiting for ' + n + ' to throw'); setSty('netSkip', 'display', NET.idle > 60 && NET.seat >= 0 ? 'block' : 'none'); setTxt('netSkip', 'Skip ' + n); }
+}
+$('netSkip').onclick = () => { NET.idle = 0; netOut(cur); };
+$('bOnline').onclick = () => { audioInit(); readNames(); save(); openOnline(); };
+$('onStart').onclick = netCreate; $('onJoin').onclick = () => netJoin($('onCode').value); $('onCode').addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(e.target.value); });
+$('onBack').onclick = () => show('title');
+$('lbStart').onclick = () => { if (NET.doc.players.length > 1) netCommit(d => { if (d.status !== 'lobby') return false; netRound(d); }); };
+$('lbLeave').onclick = () => { const c = NET.code; netCommit(d => { const i = mySeat(d); if (d.status !== 'lobby' || i < 0) return false; d.players.splice(i, 1); if (!d.players.length) { d.status = 'over'; return; } if (d.host === NET.me.id) d.host = d.players[0].uid; }); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); show('title'); };
+addEventListener('pointerdown', () => { if (NET.on) netBack(); });
 let backTo = null;
 function openCard() { if (!PL.length || curScr) return; fillCard($('cardTbl')); $('cardTitle').textContent = CO.n + ' · Hole ' + (hole + 1); paused = true; charging = false; if (state === 'charge') { state = 'aim'; power = 0; } show('cardS'); }
 function openPause() { if (!PL.length || curScr || state === 'end') return; paused = true; charging = false; if (state === 'charge') { state = 'aim'; power = 0; } show('pause'); }
@@ -1322,8 +1489,8 @@ function toHub() { try { window.parent.postMessage({ lsExit: 1 }, '*'); } catch 
 if (window.parent !== window) { $('bHub').style.display = 'block'; $('bHub2').style.display = 'block'; $('bHub').onclick = toHub; $('bHub2').onclick = () => { paused = false; toTitle(); toHub(); }; }
 addEventListener('message', e => { if (e.source !== window.parent || !e.data || !Array.isArray(e.data.lsSafe)) return; const v = e.data.lsSafe.map(x => clamp(+x || 0, 0, 120)), r = document.documentElement.style;
   r.setProperty('--st', v[0] + 'px'); r.setProperty('--sr', v[1] + 'px'); r.setProperty('--sb', v[2] + 'px'); r.setProperty('--sl', v[3] + 'px'); });
-$('bAgain').onclick = () => { show(null); clearPlayers(); newRound(); };
-$('bPlay').onclick = () => { audioInit(); readNames(); save(); show(null); clearPlayers(); newRound(); };
+$('bAgain').onclick = () => { if (NET.on) { netCommit(d => { if (d.status !== 'over') return false; netRound(d); }); return; } show(null); clearPlayers(); newRound(); };
+$('bPlay').onclick = () => { netLeave(); audioInit(); readNames(); save(); show(null); clearPlayers(); newRound(); };
 $('bAdd').onclick = () => { readNames(); if (ST.names.length < 4) ST.names.push('Player ' + (ST.names.length + 1)); renderPlayers(); };
 function readNames() { const ins = $('players').querySelectorAll('input'); if (ins.length) ST.names = Array.prototype.map.call(ins, (el, i) => el.value.trim().slice(0, 14) || 'Player ' + (i + 1)); }
 function lvBadge(n) { const xp = peekXP(n); return { L: lvlOf(xp), f: Math.round(lvlFrac(xp) * 100) }; }
@@ -1344,7 +1511,7 @@ function stepCourse(d) { const L = tierList(), k = L.indexOf(CI); setCourse(k < 
 for (const bt of document.querySelectorAll('#cTier button')) bt.onclick = () => { ST.tier = bt.dataset.tier; save(); const L = tierList(); if (L.indexOf(CI) < 0) setCourse(L[0]); else renderCourse(); };
 function setCourse(i) { CI = (i + COURSES.length) % COURSES.length; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; ST.course = CI; save(); buildHole(0); renderCourse(); }
 $('cPrev').onclick = () => stepCourse(-1); $('cNext').onclick = () => stepCourse(1);
-function toTitle() { state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
+function toTitle() { if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
 function menuNav(p) {
   const scr = curScr; if (!scr) return; const items = Array.prototype.filter.call(scr.querySelectorAll('[data-nav]'), e => e.offsetParent !== null); if (!items.length) return;
   const ay = p.ax[1] || 0, axx = p.ax[0] || 0; let sv = ay < -.6 ? 1 : ay > .6 ? 2 : 0; const se = sv !== stickNav ? sv : 0; stickNav = sv;
@@ -1365,19 +1532,19 @@ function frame(now) {
   if (!curScr && PL.length) gameInput(dt);
   for (const k in KE) KE[k] = false;
   if (state === 'title') { titleT += dt * .06; const cx = H.bx / 2, cz = H.len / 2; camera.position.set(cx + Math.sin(titleT) * 70, groundH(cx, cz) + 26, cz + Math.cos(titleT) * 70); camera.lookAt(cx, groundH(cx, cz) + 2, cz); sky.position.copy(camera.position); }
-  else if (!paused) {
-    if (state === 'windup') { const p = player(); p.throwT += dt; if (p.throwT >= THROWS[p.kind].rel) { const x = p.throwT; launch(windPw); p.throwT = x; } }
+  else if (!paused || NET.on) {
+    if (NET.on) netFrame(dt);
+    if (state === 'windup') { const p = player(); p.throwT += dt; if (p.throwT >= THROWS[p.kind].rel) { const x = p.throwT; fire(windTh); p.throwT = x; } }
     if (state === 'charge') power = power < 1 ? power + dt / 1.45 : Math.min(1.15, power + dt / 1.9);
     if (state === 'flight' && F) {
-      const sub = 8, h = dt * (F.putt ? 1 : 1.35) / sub;
-      for (let i = 0; i < sub && (F.mode === 'air' || F.mode === 'slide'); i++) step(F, h, true);
+      const h = 1 / 360; F.acc += dt * (F.putt ? 1 : 1.35); while (F.acc >= h && (F.mode === 'air' || F.mode === 'slide')) { F.acc -= h; step(F, h, true); } // same-sized steps on every phone, so a throw lands in the same place on all of them
       if (F.mode === 'in') { F.inT += dt; const k = ease(clamp(F.inT / .35, 0, 1)); F.x = lerp(F.ix, F.tx, k); F.z = lerp(F.iz, F.tz, k); F.y = lerp(F.iy, H.by + .62, k); F.bank = 0; if (F.inT > .6) flightDone(); }
       else if (F.mode === 'water') { if (!F.sp) { F.sp = 1; splash(F.x, F.pond.wy, F.z); sndSplash(); F.wt = 0; } F.wt += dt; F.y -= dt * .3; if (F.wt > .8) flightDone(); }
       else if (F.mode === 'done') flightDone();
       if (state === 'flight' || state === 'rest') drawDisc(dt);
       stT += dt;
     }
-    if (state === 'rest' || state === 'holeDone') { stT += dt; if (state === 'rest' && stT > 1.7) nextTurn(); if (state === 'holeDone' && stT > 3.4) { if (hole < HOLES.length - 1) loadHole(hole + 1); else roundDone(); } }
+    if (state === 'rest' || state === 'holeDone') { stT += dt; if (state === 'rest' && stT > 1.7) { if (NET.on) netNext(); else nextTurn(); } else if (state === 'holeDone' && stT > 3.4 && NET.on) netNext(); else if (state === 'holeDone' && stT > 3.4) { if (hole < HOLES.length - 1) loadHole(hole + 1); else roundDone(); } }
     if (IN_GAME[state]) updateCamera(dt);
     animPerson(dt);
   }
@@ -1396,7 +1563,7 @@ function drawDisc(dt) {
   if (F.mode === 'air' && trailCount < trailN) { trailPos[trailCount * 3] = F.x; trailPos[trailCount * 3 + 1] = F.y; trailPos[trailCount * 3 + 2] = F.z; trailCount++; trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, trailCount); }
 }
 function animPerson(dt) {
-  const p = player(); if (!p || !p.person || !p.person.visible) return; const aim = state === 'aim' || state === 'charge';
+  const p = player(); if (!p || !p.person || !p.person.visible) return; const aim = state === 'aim' || state === 'charge' || state === 'watch';
   if (aim) { p.person.userData.hd.visible = true; p.kind = throwKind(); p.tight = tightSpot(p); p.sway = lerp(p.sway || 0, state === 'charge' ? .35 + .65 * Math.min(power, 1) : 0, 1 - Math.exp(-7 * dt)); posePerson(p, p.kind, 0, p.sway, p.tight); }
   else { if (state !== 'windup') p.throwT += dt; p.sway = (p.sway || 0) * Math.exp(-9 * dt); posePerson(p, p.kind || 0, p.throwT, p.sway, p.tight); }
 }
