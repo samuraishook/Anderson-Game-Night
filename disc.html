@@ -577,7 +577,7 @@ if (!Array.isArray(ST.names) || !ST.names.length) ST.names = ['Player 1'];
 if (!ST.bests || typeof ST.bests !== 'object') ST.bests = {};
 if (!ST.prof || typeof ST.prof !== 'object') ST.prof = {};
 if (ST.best && !ST.bests.aspen) ST.bests.aspen = ST.best; delete ST.best;
-ST.course = clamp(ST.course | 0, 0, COURSES.length - 1); if (!ST.dcSeen) { ST.dcSeen = 1; ST.course = COURSES.length - 1; ST.tier = ''; } // open on Dry Creek the first time if (['', 'N', 'B', 'M', 'A'].indexOf(ST.tier || '') < 0) ST.tier = '';
+ST.course = clamp(ST.course | 0, 0, COURSES.length - 1); if (!ST.dcSeen) { ST.dcSeen = 1; ST.course = COURSES.length - 1; ST.tier = ''; } /* open on Dry Creek the first time */ if (['', 'N', 'B', 'M', 'A'].indexOf(ST.tier || '') < 0) ST.tier = '';
 const save = () => { try { localStorage.setItem('aspenridge1', JSON.stringify(ST)); } catch (e) {} };
 const pkey = n => (String(n || '').trim().toLowerCase() || 'player');
 const prof = n => { const k = pkey(n); return ST.prof[k] || (ST.prof[k] = { xp: 0 }); };

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.12 (in progress)
+- The Aspen Ridge card on the main screen now says Dry Creek is in there.
 
 ## 1.11 (released 2026-12-17)
 - Aspen Ridge Disc Golf: Dry Creek, the real 12-hole course at Dry Creek Trail Park in Lehi, Utah
