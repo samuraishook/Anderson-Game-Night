@@ -1,6 +1,13 @@
 # Changelog
 
 ## 1.13 (in progress)
+- Aspen Ridge Disc Golf: Dragonfly, the real 18-hole course at Dragonfly Disc Golf Park in Lehi, Utah
+  (32 courses, 300 holes). Laid out from the city's course map at the park, with the blue-tee
+  distances and pars, Spring Creek, the wire fence, the gravel lot and about 2,000 Russian olive
+  trees with their silvery grey-green leaves. Paths cross the creek over black culvert pipes, and
+  there are concrete pads, green tee signs, red baskets, tall wetland grass and the Wasatch behind.
+  It is first on the course picker under "Real course" and the game opens on it once.
+- The Aspen Ridge card on the main screen now says Dragonfly is in there too.
 
 ## 1.12 (released 2026-12-17)
 - The Aspen Ridge card on the main screen now says Dry Creek is in there.
