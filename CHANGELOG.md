@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.3 (in progress)
+## 1.4 (in progress)
+_No changes yet._
+
+## 1.3 (released 2026-12-16)
 - Aspen Ridge Disc Golf: every tree on every course is now drawn like Dry Creek hole 10,
   with separate leaves, detailed bark, roots and limbs, needled pine boughs, leaf-shaped
   shadows and a light sway in the wind. Hole layouts are unchanged.
