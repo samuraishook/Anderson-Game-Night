@@ -31,6 +31,7 @@ const PRECACHE = [
   "golf.html",
   "index.html",
   "kart.html",
+  "par3.html",
   "phase10.html",
   "pong.html",
   "pool.html",

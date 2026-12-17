@@ -1,6 +1,11 @@
 # Changelog
 
 ## 1.9 (in progress)
+- New game: Birdie Hollow, a 3D par-3 golf game (`par3.html`). 12 courses, 108 par-3 holes:
+  ponds with ducks, island greens, cliffs, rivers, canyons, redwoods, night golf and lava.
+  14 clubs (driver to 72°) plus a spider putter. Each player sets how far they hit every club.
+  Hold SWING until the meter reaches the green. Full, punch and flop shots, draw and fade,
+  sloped greens, bunkers, wind. 1-4 on one phone or up to 6 online with a code.
 - Longshot: Auto shoot option for touch. It hides FIRE and shoots by itself when an enemy or
   zombie is in the crosshairs. FIRE comes back when equipment or a streak needs it.
 - Longshot: second aim button on the left, above the joystick.
