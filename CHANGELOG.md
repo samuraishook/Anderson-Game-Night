@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.9 (in progress)
+## 1.10 (in progress)
+
+## 1.9 (released 2026-12-17)
 - Aspen Ridge Disc Golf: characters to unlock. Taylor at level 3, Dayton at level 5 and
   Mr. Therapist Wyatt at level 8. Each has their own look and things to say. Picks save to the
   player's name and show up in online games.
