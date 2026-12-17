@@ -6,6 +6,13 @@
   moves your release up to about 4½ ft to either side. The thrower lunges out with the planted foot on
   the mini, there is no run-up while stepped out, the aim line and power guide throw from the new spot,
   and a step is refused if a trunk or water is there. Online, the other phone sees the step too.
+- Aspen Ridge Disc Golf: Art Dye details from more park photos. Brick paver tee pads on most holes, new
+  concrete pads on the remodelled 1, 17 and 18, and bare ground on 12 and 13. The graffiti-covered
+  concrete (a tall curved wall and big blocks) beside basket 11 with a chain-link fence behind it, the
+  big dirt mounds between holes 10 and 12, the big metal building by holes 11 and 12, the white-roofed
+  pavilion and the brown-roofed building with walled yards up by the lot, brush piles and a cut-log heap
+  by basket 9, low thorny bushes along the trails, more fallen limbs with some propped off the ground,
+  reddish dirt paths and wooden tee-sign posts.
 
 ## 1.15 (released 2026-12-17)
 - Aspen Ridge Disc Golf: Creekside, the real 18-hole course at Creekside Park in Holladay, Utah
