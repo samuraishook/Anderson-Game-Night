@@ -1,7 +1,12 @@
 # Changelog
 
-## 1.7 (in progress)
+## 1.8 (in progress)
 _No changes yet._
+
+## 1.7 (released 2026-12-16)
+- The main screen always shows this phone's family code, and you can tap it to change it.
+- It lists who else is on that code, and warns you if nobody is (usually a typo).
+- Aspen Ridge shows the family code on its online screen too.
 
 ## 1.6 (released 2026-12-16)
 - Aspen Ridge Disc Golf: play online with a 4-letter code, up to 6 people on their own phones.

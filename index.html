@@ -555,7 +555,13 @@ label{font-weight:800;font-size:14px;color:var(--mute);display:block;margin-top:
   <p class="foot" id="hubWho">Connecting for online play…</p>
   <button class="btn yel" id="pwaInstall" style="display:none">📲 Install Game Night on this device</button>
   <button class="btn gray" id="gnFamBtn" style="display:none" onclick="window.gnFamilyCode &amp;&amp; window.gnFamilyCode()">🌐 Online play: enter family code</button>
-  <script>(function(){try{if(window.gnFamilyCode&&!localStorage.getItem("gn_family"))document.getElementById("gnFamBtn").style.display="block";}catch(e){}})();</script>
+  <p class="foot" id="gnFamNote" style="display:none"></p>
+  <script>(function(){try{
+    if(!window.gnFamilyCode)return;var b=document.getElementById("gnFamBtn"),n=document.getElementById("gnFamNote"),f=window.gnFamily?window.gnFamily():"";
+    b.style.display="block";if(!f)return;b.textContent="🌐 Family code: "+f+" (tap to change)";
+    if(window.gnFamilyPeople)window.gnFamilyPeople().then(function(L){var u=L.filter(function(x,i){return L.indexOf(x)===i;});n.style.display="block";
+      n.textContent=u.length?"On this code: "+u.slice(0,8).join(", ")+(u.length>8?" and "+(u.length-8)+" more":""):"⚠️ Nobody else is on this code yet. Check that it's spelled exactly like everyone else's.";}).catch(function(){});
+  }catch(e){}})();</script>
   <p class="foot" id="pwaIosTip" style="display:none">On iPhone or iPad: tap Share, then “Add to Home Screen” to install.</p>
 </div></div>
 

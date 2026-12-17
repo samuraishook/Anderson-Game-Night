@@ -25,25 +25,28 @@
 
   // ---- family code screen
   function famUi(onSaved) {
-    if (document.getElementById("gnFamOv")) { document.getElementById("gnFamOv").style.display = "flex"; return; }
+    var was = document.getElementById("gnFamOv"); if (was) was.parentNode.removeChild(was);
     var ov = document.createElement("div");
     ov.id = "gnFamOv";
     ov.style.cssText = "position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(10,10,25,.78);padding:16px";
     ov.innerHTML =
       '<form autocomplete="off" style="background:#fffaf0;color:#1b1d26;border-radius:20px;padding:20px;width:min(92vw,400px);text-align:center;font-family:Nunito,system-ui,sans-serif;box-shadow:0 10px 0 rgba(0,0,0,.3)">' +
       '<h2 style="margin:0;font:800 28px/1.1 \'Baloo 2\',Nunito,sans-serif">Family code</h2>' +
-      '<p style="margin:8px 0 12px;font-weight:700;color:#6b6f7c">Enter your family\'s code to play online together. Everyone in the family uses the same code.</p>' +
+      '<p style="margin:8px 0 12px;font-weight:700;color:#6b6f7c">Enter your family\'s code to play online together. Everyone you play with uses the same code, spelled exactly the same.</p>' +
+      (getFam() ? '<p style="margin:0 0 10px;font-weight:800">This phone is using: <span class="gnFamCur"></span></p>' : "") +
       '<input name="c" maxlength="40" placeholder="family code" autocapitalize="none" spellcheck="false" style="width:100%;min-height:48px;border:2px solid #d9d2c2;border-radius:12px;padding:0 12px;font:700 18px Nunito,sans-serif">' +
       '<p class="gnFamErr" style="display:none;margin:8px 0 0;color:#b3261e;font-weight:800">Use at least 6 letters or numbers.</p>' +
       '<button type="submit" style="display:block;width:100%;margin-top:10px;min-height:50px;border:0;border-radius:14px;background:#2a9d55;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer">Play online</button>' +
       '<button type="button" class="gnFamNo" style="display:block;width:100%;margin-top:8px;min-height:46px;border:0;border-radius:14px;background:#8a8f9c;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer">Not now</button>' +
       "</form>";
     document.body.appendChild(ov);
-    var form = ov.querySelector("form"), input = form.querySelector("input");
+    var form = ov.querySelector("form"), input = form.querySelector("input"), curEl = form.querySelector(".gnFamCur");
+    if (curEl) { curEl.textContent = getFam(); input.value = getFam(); }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var c = cleanFam(input.value);
       if (c.length < 6) { form.querySelector(".gnFamErr").style.display = "block"; return; }
+      if (c === getFam()) { ov.style.display = "none"; return; }
       try { localStorage.setItem(FAM_KEY, c); } catch (er) {}
       ov.style.display = "none";
       onSaved(c);
@@ -55,6 +58,7 @@
     setTimeout(function () { input.focus(); }, 50);
   }
   window.gnFamilyCode = function () { famUi(function () { location.reload(); }); };
+  window.gnFamily = getFam; // the games show this so people can compare codes
 
   var fam = getFam();
   if (!fam) {
@@ -105,6 +109,13 @@
   ready.catch(function (e) { try { console.warn("Online play unavailable:", e && e.message); } catch (er) {} });
 
   var PRE = "f/" + fam + "/";
+
+  // A mistyped code quietly puts a phone in a group of its own, so say who else is on this code.
+  window.gnFamilyPeople = function () {
+    return ready.then(function (c) { return c.fs.collection(PRE + "names").get().then(function (qs) {
+      var out = []; qs.docs.forEach(function (d) { var n = (d.data() || {}).n; if (d.id !== c.uid && n) out.push(String(n).slice(0, 20)); }); return out;
+    }); });
+  };
 
   // ---- db: Firestore, with every path kept inside this family's space
   /* Free-plan guard: a few fast games (Longshot) save and re-read many times a second as a

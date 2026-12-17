@@ -1362,7 +1362,7 @@ const netName = () => { readNames(); const n = String(ST.names[0] || '').trim();
 const netErr = t => { const e = $('onErr'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; };
 const nref = c => NET.db.doc(NCOL + '/' + (c || NET.code));
 function openOnline() { show('online'); netErr(''); $('onWho').textContent = 'Connecting…'; $('onGames').innerHTML = '';
-  netConnect().then(ok => { $('onWho').textContent = ok ? 'Online play is ready. You are ' + netName() + '.' : ''; if (!ok) netErr('Can’t reach online play. Check your internet, and make sure this phone has your family code (on the Game Night main screen).'); else netList(); }); }
+  netConnect().then(ok => { let fam = ''; try { fam = (window.parent.gnFamily && window.parent.gnFamily()) || ''; } catch (e) {} $('onWho').textContent = ok ? 'Online play is ready. You are ' + netName() + '.' + (fam ? ' Family code: ' + fam + '. Everyone you play with needs this same one.' : '') : ''; if (!ok) netErr('Can’t reach online play. Check your internet, and make sure this phone has your family code (on the Game Night main screen).'); else netList(); }); }
 function netList() {
   NET.db.collection(NCOL).orderBy('ts', 'desc').limit(25).get().then(qs => { const box = $('onGames'); box.innerHTML = ''; const now = Date.now();
     (qs.docs || []).forEach(s => { const d = s.data(); if (!d || !d.players || d.status === 'over') return; const mine = mySeat(d) >= 0; if (d.status === 'lobby' ? now - d.ts > 36e5 * (mine ? 24 : 2) || (!mine && d.players.length >= NMAX) : !mine || now - d.ts > 3 * 864e5) return;
@@ -1377,10 +1377,10 @@ function netCreate() {
 }
 function netJoin(c) {
   c = String(c || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) { netErr('Type the 4-letter code.'); return; } if (!netReady()) return; netErr('');
-  nref(c).get().then(s => { if (!s.exists) throw new Error('No game with that code.'); const d = s.data();
+  nref(c).get().then(s => { if (!s.exists) throw new Error('No game with that code. Check that you both have the same family code.'); const d = s.data();
     if (mySeat(d) >= 0) { netEnter(c, d); return; } if (d.status !== 'lobby') throw new Error('That round already started.'); if (d.players.length >= NMAX) throw new Error('That game is full.');
     d.players.push(nplayer()); d.v++; d.ts = Date.now(); return nref(c).set(d).then(() => { netEnter(c, d); netEmit('st', d); }); })
-    .catch(e => netErr(e && e.message && e.message.length < 50 ? e.message : 'Couldn’t join. Check the code and your internet.'));
+    .catch(e => netErr(e && e.message && e.message.length < 90 ? e.message : 'Couldn’t join. Check the code and your internet.'));
 }
 function netEnter(c, d) {
   netLeave(); Object.assign(NET, { on: true, code: c, doc: null, snap: null, applied: -1, played: false, pend: null, seen: {}, showHole: -1, leaving: false });
