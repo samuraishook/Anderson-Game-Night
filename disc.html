@@ -577,8 +577,8 @@ function buildHole(i) {
   for (const P0 of H.ponds) { const w = new THREE.Mesh(new THREE.CircleGeometry(P0.r + .6, 40), new THREE.MeshPhongMaterial({ color: TH.water, specular: 0xbfe6ff, shininess: 90, transparent: true, opacity: .92 }));
     w.rotation.x = -Math.PI / 2; w.position.set(P0.x, P0.wy, P0.z); world.add(w); }
   const ty = groundH(0, 0), d0 = pathPt(h, .05), ta = Math.atan2(d0.x, d0.z);
-  const tee = new THREE.Mesh(new THREE.BoxGeometry(1.6, .3, 3.4), lam(TH.mesa ? 0xb5927a : 0x9a8f80)); tee.receiveShadow = true; tee.position.set(Math.sin(ta) * 1, ty - .08, Math.cos(ta) * 1); tee.rotation.y = ta; world.add(tee);
-  const mat = new THREE.Mesh(new THREE.BoxGeometry(1.3, .02, 2.9), lam(0x3e6b3a)); mat.position.set(Math.sin(ta) * 1, ty + .075, Math.cos(ta) * 1); mat.rotation.y = ta; mat.receiveShadow = true; world.add(mat);
+  const tee = new THREE.Mesh(new THREE.BoxGeometry(1.6, .3, 4.9), lam(TH.mesa ? 0xb5927a : 0x9a8f80)); tee.receiveShadow = true; tee.position.set(Math.sin(ta) * .3, ty - .08, Math.cos(ta) * .3); tee.rotation.y = ta; world.add(tee);
+  const mat = new THREE.Mesh(new THREE.BoxGeometry(1.3, .02, 4.4), lam(0x3e6b3a)); mat.position.set(Math.sin(ta) * .3, ty + .075, Math.cos(ta) * .3); mat.rotation.y = ta; mat.receiveShadow = true; world.add(mat);
   addSign(i, -Math.cos(ta) * 2.6, Math.sin(ta) * 2.6 + .2, ta);
   H.by = groundH(H.bx, H.bz);
   addBasket(H.bx, H.by, H.bz, Math.atan2(-H.bx, -H.bz));
@@ -652,7 +652,7 @@ function windy(mat, kind) { // kind: 1 leafy twig, 2 leafy spray
 }
 let windChk = 0;
 function updWind(dt) {
-  if (!H) return; { const p = player(), aim = p && (state === 'aim' || state === 'charge') && !mapView; NEARF.value = aim ? clamp(Math.hypot(camera.position.x - p.x, camera.position.z - p.z) + .4, 1, 9) : state === 'flight' ? 3 : .6; } WIND.t.value = (WIND.t.value + dt) % 3600; const sp = Math.hypot(H.wx || 0, H.wz || 0), k = Math.min(.85, .3 + sp * .2) / (sp || 1); WIND.d.value.set(sp ? H.wx * k : .3, 0, sp ? H.wz * k : 0);
+  if (!H) return; { const p = player(), aim = p && (state === 'aim' || state === 'charge' || state === 'windup') && !mapView; NEARF.value = aim ? clamp(Math.hypot(camera.position.x - p.x, camera.position.z - p.z) + .4, 1, 9) : state === 'flight' ? 3 : .6; } WIND.t.value = (WIND.t.value + dt) % 3600; const sp = Math.hypot(H.wx || 0, H.wz || 0), k = Math.min(.85, .3 + sp * .2) / (sp || 1); WIND.d.value.set(sp ? H.wx * k : .3, 0, sp ? H.wz * k : 0);
   // if a phone can't run the wind effect, show the same leaves standing still instead of losing them
   if (windChk < 40 && ++windChk === 40 && renderer.info.programs && renderer.info.programs.some(p => p.diagnostics && p.diagnostics.runnable === false)) world.traverse(o => { if (o.material && o.material.gnK) { o.material.onBeforeCompile = () => {}; o.material.customProgramCacheKey = () => 'still'; o.material.needsUpdate = true; } });
 }
@@ -854,20 +854,6 @@ const disc = makeDisc(discMat); scene.add(disc); disc.visible = false;
 const shadow = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); shadow.scale.setScalar(.5); scene.add(shadow); shadow.visible = false;
 const trailN = 200, trailPos = new Float32Array(trailN * 3), trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
 const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75 })); trail.frustumCulled = false; scene.add(trail); let trailCount = 0;
-function makePerson(col) {
-  const g = new THREE.Group(), shirt = lam(col), skin = lam(0xd9a47c), pants = lam(0x3b4250), shoe = lam(0x2a2a2a);
-  const add = (geo, m, x, y, z, p) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (p || g).add(o); return o; };
-  for (const sd of [-1, 1]) { add(new THREE.CylinderGeometry(.08, .07, .85, 8), pants, sd * .1, .43, 0); add(new THREE.BoxGeometry(.12, .07, .26), shoe, sd * .1, .035, -.05); }
-  add(new THREE.CylinderGeometry(.2, .17, .62, 10), shirt, 0, 1.15, 0); add(new THREE.SphereGeometry(.13, 12, 10), skin, 0, 1.6, 0);
-  add(new THREE.CylinderGeometry(.15, .15, .06, 12), lam(0x2f5d3a), 0, 1.7, 0);
-  const arm = new THREE.Group(); arm.position.set(.25, 1.4, 0); g.add(arm);
-  add(new THREE.CylinderGeometry(.055, .05, .6, 8), shirt, 0, -.28, 0, arm);
-  const larm = add(new THREE.CylinderGeometry(.055, .05, .6, 8), shirt, -.25, 1.12, 0); larm.rotation.z = .15;
-  const hm = lam(0xffffff); const hd = makeDisc(hm); hd.position.set(0, -.6, -.05); hd.rotation.x = Math.PI / 2; arm.add(hd);
-  const bl = new THREE.Mesh(blobGeo, blobMat); bl.scale.setScalar(1.3); bl.position.y = .03; g.add(bl);
-  g.userData.arm = arm; g.userData.hd = hd; g.userData.hm = hm;
-  return g;
-}
 const fx = [], fxSph = new THREE.SphereGeometry(.06, 6, 4), fxPl = new THREE.PlaneGeometry(.12, .12);
 function burst(n, geo, color, x, y, z, vy, leaf) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color, transparent: true, side: THREE.DoubleSide })); m.position.set(x, y, z); scene.add(m); fx.push({ o: m, v: new V3((Math.random() - .5) * (leaf ? 2 : 3), vy + Math.random() * (leaf ? 1.5 : 3), (Math.random() - .5) * (leaf ? 2 : 3)), t: 0, leaf: leaf }); } }
 const splash = (x, y, z) => burst(14, fxSph, 0xdff4ff, x, y, z, 2, 0);
@@ -895,7 +881,7 @@ function sndLevel() { if (!AC) return; const t = AC.currentTime; [523, 659, 784,
 /* ================= game state ================= */
 let PL = [], hole = 0, cur = -1, state = 'title', stT = 0, aimYaw = 0, power = 0, charging = false, F = null, angleI = 1, hand = 1, turnN = 0, style = 0, loft = 7;
 const camPos = new V3(0, 30, -40), camLook = new V3(0, 0, 40), camGoalP = new V3(), camGoalL = new V3();
-let predict = null, predKey = '', mapView = false, introT = 0, paused = false;
+let windPw = 0, predict = null, predKey = '', mapView = false, introT = 0, paused = false;
 function player() { return PL[cur]; }
 function distToBasket(p) { return Math.hypot(H.bx - p.x, H.bz - p.z); }
 function puttMode() { const p = player(); return !!p && distToBasket(p) <= PUTT_R && DISCS[p.disc].putter && style !== 2; }
@@ -946,7 +932,7 @@ function nextTurn() {
   aimYaw = base + off;
   power = 0; charging = false; state = 'aim'; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
   p.marker.visible = false; for (const o of PL) o.person.visible = o === p;
-  p.person.position.set(p.x, groundH(p.x, p.z), p.z); p.person.userData.arm.rotation.set(0, 0, 0);
+  p.person.position.set(p.x, groundH(p.x, p.z), p.z); p.throwT = 0; p.kind = 0;
   setTxt('turnT', p.name + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft');
   $('turnDot').style.background = p.color; renderBag(); updMeter(true);
 }
@@ -958,7 +944,7 @@ function launch(pw) {
   F = Object.assign(makeFl(p, pw, aimYaw + err, ANGLES[angleI].b - over * 1.1 * Math.random()), { spin: 0, sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null });
   p.strokes++; p.lastX = p.x; p.lastZ = p.z; state = 'flight'; stT = 0; disc.visible = true; shadow.visible = true; discMat.color.setHex(d.col); trailCount = 0;
   trail.material.color.set(p.color); sndThrow(pw); rumble(120, .5);
-  p.person.userData.hd.visible = false; p.throwT = 0;
+  p.person.userData.hd.visible = false;
 }
 function step(Fl, dt, wrld) {
   if (Fl.mode === 'air') {
@@ -1082,6 +1068,75 @@ const PV = { key: '', pts: [], land: null, w: .07 };
 let landShown = false;
 function hidePreview() { rib.visible = false; strip.visible = false; landRing.visible = false; if (landShown) { landShown = false; $('land').style.display = 'none'; } }
 const _t = new V3(), _v = new V3(), _s = new V3();
+/* ================= the thrower: jointed body, posed by key moments of each throw =================
+   Local space: +z is down the throwing line, +x is the thrower's left side of it, y is up. Right-handed. */
+const LEG = .445, ARM = .29, SEGDN = new V3(0, -1, 0);
+function makePerson(col) {
+  const g = new THREE.Group(), shirt = lam(col), dark = lam(new THREE.Color(col).multiplyScalar(.72).getHex()), skin = lam(0xd9a47c), pants = lam(0x3b4250), shoe = lam(0xf1efe8), sole = lam(0x2a2a2a), cap = lam(0x2f5d3a), U = g.userData;
+  const add = (geo, m, x, y, z, p) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (p || g).add(o); return o; };
+  const limb = (r0, r1, len, m, jm) => { const o = new THREE.Group(); g.add(o); add(new THREE.CylinderGeometry(r0, r1, len, 10), m, 0, -len / 2, 0, o); add(new THREE.SphereGeometry(r0 * 1.02, 10, 8), jm || m, 0, 0, 0, o); return o; };
+  U.torso = new THREE.Group(); g.add(U.torso); const tz = add(new THREE.CylinderGeometry(.185, .135, .5, 12), shirt, 0, .29, 0, U.torso); tz.scale.z = .68; const sh = add(new THREE.SphereGeometry(.185, 12, 8), shirt, 0, .53, 0, U.torso); sh.scale.set(1.1, .42, .68); add(new THREE.CylinderGeometry(.05, .055, .12, 8), skin, 0, .62, 0, U.torso);
+  U.pelvis = new THREE.Group(); g.add(U.pelvis); const pv = add(new THREE.SphereGeometry(.15, 12, 8), pants, 0, 0, 0, U.pelvis); pv.scale.set(1.08, .72, .78); const bt = add(new THREE.CylinderGeometry(.14, .145, .045, 12), sole, 0, .07, 0, U.pelvis); bt.scale.z = .72;
+  U.head = new THREE.Group(); g.add(U.head); add(new THREE.SphereGeometry(.125, 14, 12), skin, 0, .12, 0, U.head).scale.set(.92, 1.08, 1); add(new THREE.SphereGeometry(.132, 14, 8, 0, 6.3, 0, 1.45), cap, 0, .14, -.004, U.head); const br = add(new THREE.CylinderGeometry(.1, .1, .014, 14), cap, 0, .165, .115, U.head); br.scale.set(.95, 1, 1.15); br.rotation.x = .12;
+  for (const sd of [-1, 1]) { add(new THREE.SphereGeometry(.014, 6, 5), sole, sd * .045, .125, .118, U.head); add(new THREE.SphereGeometry(.024, 6, 5), skin, sd * .115, .115, 0, U.head); } add(new THREE.SphereGeometry(.019, 6, 5), skin, 0, .1, .127, U.head);
+  U.legs = [-1, 1].map(() => { const f = new THREE.Group(); g.add(f); add(new THREE.BoxGeometry(.1, .07, .25), shoe, 0, 0, .05, f); add(new THREE.BoxGeometry(.105, .022, .26), sole, 0, -.042, .05, f); return { a: limb(.088, .066, LEG, pants), b: limb(.066, .048, LEG, pants), f: f }; });
+  U.arms = [-1, 1].map(() => { const h = add(new THREE.SphereGeometry(.05, 8, 6), skin, 0, 0, 0); h.scale.set(1, 1.15, .8); return { a: limb(.06, .05, ARM, shirt, dark), b: limb(.044, .034, ARM, skin), h: h }; });
+  U.hm = lam(0xffffff); U.hd = makeDisc(U.hm); g.add(U.hd);
+  U.bl = new THREE.Mesh(blobGeo, blobMat); U.bl.scale.setScalar(1.3); g.add(U.bl); U.pose = null; return g;
+}
+/* body keys: [time, hip x y z, hip turn, chest turn, lean forward, lean left, right hand x y z, left hand x y z, right elbow points x y z]
+   foot keys: [start moving, land, x, z, turn] */
+const THROWS = [
+  { n: 'backhand', rel: 1.16, // x-step: right foot, left crosses behind, right plants, long reach back, pull through, spin out
+    K: [[0, 0, .85, -1.25, 78, 78, .04, .05, .37, 1.12, -1.14, .35, 1.1, -1.4, .6, -.6, .3], [.32, 0, .85, -.93, 84, 88, .04, .06, .38, 1.1, -.86, .36, 1.08, -1.1, .6, -.6, .3],
+      [.62, -.03, .86, -.52, 98, 118, 0, .08, .34, 1.14, -.92, .32, 1, -.74, .6, -.3, .2], [.89, 0, .79, -.2, 104, 160, -.12, .12, .16, 1.2, -1, .3, .98, -.3, .5, .1, .6], [1.06, 0, .79, -.05, 58, 100, .02, .12, .33, 1.13, .02, .16, .98, -.3, .5, .2, 1],
+      [1.16, 0, .81, .05, 24, 48, .06, .06, .1, 1.15, .62, .12, .95, -.22, .3, .2, .6], [1.32, 0, .84, .13, 0, -8, .04, 0, -.62, 1.32, .4, .22, .95, .02, 0, -.6, .4], [1.6, -.02, .87, .28, -24, -58, 0, -.04, -.56, 1.5, -.1, .34, .98, .42, -.4, -.5, .2], [2.2, 0, .87, .42, 0, 0, 0, 0, -.28, .84, .5, .28, .82, .5, -.4, 0, -1]],
+    R: [[0, 0, .02, -1, 84], [.04, .31, .02, -.56, 84], [.62, .88, .03, .28, 66], [1.14, 1.5, .03, .28, 4]], L: [[0, 0, 0, -1.5, 92], [.3, .62, -.15, -.36, 108], [1.2, 1.68, .2, .55, 0]] },
+  { n: 'forehand', rel: 1.02, // side on, left foot leads, elbow comes first, then the wrist flicks through low
+    K: [[0, 0, .85, -1.15, -66, -54, .04, -.04, -.46, 1.06, -1.02, -.02, 1.06, -.84, -.5, -.8, -.4], [.28, 0, .85, -.84, -74, -68, .02, -.05, -.46, 1.1, -.98, -.1, 1.06, -.54, -.5, -.7, -.4],
+      [.55, .03, .86, -.48, -86, -88, 0, -.06, -.4, 1.18, -.88, -.1, 1.16, -.1, -.6, -.4, -.4], [.81, 0, .79, -.14, -60, -86, -.08, -.14, -.44, 1.22, -.62, .04, 1.2, .34, -.7, -.5, -.1], [.93, 0, .79, 0, -18, -28, .04, -.16, -.6, 1, -.26, .3, 1.02, .2, -.2, -.7, 1],
+      [1.02, 0, .81, .06, 2, 8, .1, -.12, -.5, 1.06, .4, .36, .96, .02, -.4, -.7, .3], [1.14, 0, .83, .11, 14, 36, .12, -.04, -.14, 1.26, .62, .38, .94, -.02, -.3, -.8, .2], [1.45, 0, .87, .28, 18, 38, .04, 0, .08, 1.24, .76, .38, .95, .16, -.3, -.8, .1], [2, 0, .87, .42, 0, 0, 0, 0, -.28, .84, .5, .28, .82, .5, -.4, 0, -1]],
+    R: [[0, 0, 0, -1.4, -80], [.28, .55, .15, -.3, -100], [.99, 1.5, -.2, .6, 0]], L: [[0, 0, .02, -.9, -70], [.03, .28, .02, -.5, -70], [.55, .8, 0, .32, -22], [1, 1.3, 0, .32, 2]] },
+  { n: 'tomahawk', rel: 1.02, // over the top like a baseball throw: point with the left hand, disc behind the ear, chop down
+    K: [[0, 0, .85, -1.15, -60, -50, .04, 0, -.34, 1.16, -1.06, -.02, 1.08, -.84, -.7, -.7, -.2], [.28, 0, .85, -.84, -72, -66, 0, 0, -.4, 1.34, -1.02, -.08, 1.14, -.5, -.8, -.4, -.4],
+      [.55, .03, .86, -.48, -84, -86, -.1, 0, -.36, 1.62, -.9, -.06, 1.4, -.02, -.9, 0, -.5], [.81, 0, .8, -.14, -62, -86, -.22, .06, -.3, 1.74, -.5, .02, 1.56, .38, -1, .1, -.2], [.93, 0, .8, 0, -16, -22, -.04, .14, -.4, 1.84, -.2, .28, 1.14, .24, -1, .2, .7],
+      [1.02, 0, .82, .06, 4, 12, .16, .12, -.2, 1.96, .32, .32, .98, .02, -.8, .2, .6], [1.14, 0, .8, .12, 14, 34, .46, .06, .04, 1.4, .74, .34, .94, -.04, -.7, .1, .3], [1.42, 0, .81, .3, 18, 46, .5, .04, .28, .86, .72, .4, .98, .1, -.7, -.2, .2], [2, 0, .87, .42, 0, 0, 0, 0, -.28, .84, .5, .28, .82, .5, -.4, 0, -1]],
+    R: [[0, 0, 0, -1.4, -70], [.28, .55, .15, -.3, -100], [1, 1.46, -.2, .6, 0]], L: [[0, 0, .02, -.9, -60], [.03, .28, .02, -.5, -66], [.55, .8, 0, .32, -20], [1, 1.3, 0, .32, 2]] },
+  { n: 'putt', rel: .46, still: 1, // no run-up: dip, rise, and push the disc straight at the chains
+    K: [[0, .02, .85, -.1, 34, 26, .06, 0, .04, 1.06, .34, .2, 1, .28, -.5, -.8, 0], [.22, .02, .76, -.16, 38, 34, .26, 0, .12, .84, .2, .28, .86, .16, -.4, -.8, -.1], [.46, 0, .86, .1, 24, 12, .14, 0, -.02, 1.26, .68, .34, .98, -.02, -.4, -.8, 0], [.62, 0, .87, .15, 22, 8, .12, 0, -.04, 1.42, .7, .36, 1, -.06, -.4, -.8, 0], [1.2, 0, .86, 0, 12, 6, 0, 0, -.28, .86, .12, .3, .84, .08, -.4, 0, -1]],
+    R: [[0, 0, -.04, .2, 24]], L: [[0, 0, .12, -.36, 48], [.4, .56, .1, -.3, 30], [.75, 1.1, .12, -.3, 30]] }];
+for (const T of THROWS) { const k = T.K.find(k => k[0] === T.rel); T.off = .5 - (k[10] + (T.n === 'tomahawk' ? .04 : .1)); }
+const throwKind = () => puttMode() ? 3 : style;
+function bodyAt(K, t, o) { // smooth curve through the key moments
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const b = K[i], c = K[i + 1], a = K[i - 1] || b, d = K[i + 2] || c, h = c[0] - b[0], u = clamp((t - b[0]) / h, 0, 1), u2 = u * u, u3 = u2 * u;
+  for (let j = 1; j < b.length; j++) { const m0 = a === b ? 0 : (c[j] - a[j]) / (c[0] - a[0]) * h, m1 = d === c ? 0 : (d[j] - b[j]) / (d[0] - b[0]) * h; o[j] = (2 * u3 - 3 * u2 + 1) * b[j] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[j] + (u3 - u2) * m1; } return o;
+}
+function footAt(S, t, o) { let p = S[0]; o[0] = p[2]; o[1] = 0; o[2] = p[3]; o[3] = p[4]; o[4] = 0;
+  for (let i = 1; i < S.length; i++) { const s = S[i]; if (t <= s[0]) break; const u = clamp((t - s[0]) / (s[1] - s[0]), 0, 1), e = ease(u), far = Math.min(1, Math.hypot(s[2] - p[2], s[3] - p[3]) * 2.5); o[0] = lerp(p[2], s[2], e); o[2] = lerp(p[3], s[3], e); o[3] = lerp(p[4], s[4], e); o[1] = Math.sin(u * Math.PI) * .13 * far; o[4] = Math.sin(u * Math.PI) * .5 * far; p = s; } return o; }
+const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _e = new V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), UPY = new V3(0, 1, 0), AXX = new V3(1, 0, 0), AXZ = new V3(0, 0, 1);
+function bend(A, T, pole, l, up, lo) { // two-bone joint: puts the knee or elbow where it has to be so the hand or foot reaches T
+  _d.subVectors(T, A); const L = Math.min(_d.length(), l * 1.995) || 1e-3; _d.normalize(); T.copy(A).addScaledVector(_d, L); _e.copy(pole).addScaledVector(_d, -pole.dot(_d)); if (_e.lengthSq() < 1e-6) _e.set(0, 0, 1); _e.normalize();
+  const mid = _c.copy(A).addScaledVector(_d, L / 2).addScaledVector(_e, Math.sqrt(Math.max(0, l * l - L * L / 4)));
+  up.position.copy(A); up.quaternion.setFromUnitVectors(SEGDN, _e.subVectors(mid, A).normalize()); lo.position.copy(mid); lo.quaternion.setFromUnitVectors(SEGDN, _e.subVectors(T, mid).normalize()); return _e;
+}
+function surf(x, z) { const p = player(); if (p && p.strokes <= 1 && p.lastX === 0 && p.lastZ === 0 && HOLES[hole]) { const q = pathPt(HOLES[hole], .05), a = Math.atan2(q.x, q.z), s = Math.sin(a), c = Math.cos(a), u = x * s + z * c - .3, v = x * c - z * s; if (Math.abs(u) < 2.5 && Math.abs(v) < .85 && Math.hypot(x, z) < 4) return groundH(0, 0) + .085; } return groundH(x, z); }
+const _B = [], _F = [[], []], _S = [];
+function posePerson(p, kind, t, sway, tight) {
+  const g = p.person, U = g.userData, T = THROWS[kind], B = bodyAt(T.K, t, _B), yaw = aimYaw, sy = Math.sin(yaw), cy = Math.cos(yaw);
+  const gy = groundH(p.x, p.z), off = T.off + (tight && !T.still ? 1.15 * (1 - clamp(t / T.rel, 0, 1)) : 0); // beside a tree there is no room to run up, so step in place
+  g.position.set(p.x + sy * off, gy, p.z + cy * off); g.rotation.y = yaw;
+  const lift = (x, z) => surf(g.position.x + x * cy + z * sy, g.position.z - x * sy + z * cy) - gy, rock = sway * Math.sin(performance.now() / 210) * .035 - sway * .05;
+  const hipY = B[2] + lift(B[1], B[3]) - sway * .035, hz = B[3] + rock, hy = B[4] / 57.2958, chest = (B[5] + (kind === 0 ? 14 : kind === 3 ? 4 : -10) * sway) / 57.2958;
+  U.pelvis.position.set(B[1], hipY, hz); U.pelvis.rotation.y = hy; U.bl.position.set(B[1], lift(B[1], hz) + .03, hz);
+  _q.setFromAxisAngle(AXX, B[6]); _q.multiply(_q2.setFromAxisAngle(AXZ, -B[7])); const lean = _S[0] = (_S[0] || new THREE.Quaternion()).copy(_q); _q.multiply(_q2.setFromAxisAngle(UPY, chest)); U.torso.position.set(B[1], hipY + .02, hz); U.torso.quaternion.copy(_q);
+  const neck = _a.set(0, .63, 0).applyQuaternion(_q); U.head.position.set(B[1] + neck.x, hipY + .02 + neck.y, hz + neck.z); U.head.quaternion.copy(lean).slerp(_q2.identity(), .6).multiply(_q2.setFromAxisAngle(UPY, clamp(0, chest - 1.25, chest + 1.25)));
+  for (const s of [0, 1]) { const sd = s ? 1 : -1, L = U.legs[s], A = U.arms[s], f = footAt(s ? T.L : T.R, t, _F[s]), fy = f[3] / 57.2958;
+    const ank = _b.set(f[0], f[1] + .085 + lift(f[0], f[2]), f[2]); _a.set(sd * .085, -.03, 0).applyAxisAngle(UPY, hy); _a.x += B[1]; _a.y += hipY; _a.z += hz; _v.set(Math.sin(lerp(fy, hy, .4)), .05, Math.cos(lerp(fy, hy, .4))); bend(_a, ank, _v, LEG, L.a, L.b); L.f.position.copy(ank); L.f.position.y -= .03; L.f.rotation.set(f[4], fy, 0, 'YXZ');
+    _a.set(sd * .205, .52, 0).applyQuaternion(_q); _a.x += B[1]; _a.y += hipY + .02; _a.z += hz; const b = s ? 11 : 8, dy = hipY - B[2]; _b.set(B[b], B[b + 1] + dy, B[b + 2] + rock - (s ? 0 : sway * (kind === 0 ? .16 : .08))); if (s) _v.set(.5, -.7, -.3); else _v.set(B[14], B[15], B[16]);
+    const dir = bend(_a, _b, _v, ARM, A.a, A.b); A.h.position.copy(_b); A.h.quaternion.copy(A.b.quaternion);
+    if (!s) { const tilt = ANGLES[angleI].b, h = U.hd; _v.copy(dir); if (kind === 2) { _t.set(1, 0, 0); } else _t.set(kind === 1 ? -tilt : tilt, 1, 0); _t.normalize(); _v.addScaledVector(_t, -_v.dot(_t)); if (_v.lengthSq() < .04) _v.set(0, 0, 1); _v.normalize(); h.quaternion.setFromUnitVectors(UPY, _t); h.position.copy(_b).addScaledVector(_v, .095); } }
+}
+function tightSpot(p) { const s = Math.sin(aimYaw), c = Math.cos(aimYaw); for (const t of H.trees) { const dx = t.x - p.x, dz = t.z - p.z; if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const u = dx * s + dz * c, v = dx * c - dz * s; if (u > -2.4 && u < .9 && Math.abs(v) < t.tr + .45) return true; } return false; }
 function updRibbon() {
   const P0 = PV.pts, n = Math.min(P0.length, RIB_N); if (n < 2) { rib.visible = false; return; }
   const step_ = (P0.length - 1) / (n - 1), cp = camera.position;
@@ -1091,7 +1146,7 @@ function updRibbon() {
   ribGeo.attributes.position.needsUpdate = true; ribGeo.setDrawRange(0, (n - 1) * 6); rib.visible = true;
 }
 function drawAim(now) {
-  const p = player(); if (!p) return; p.person.rotation.y = aimYaw;
+  const p = player(); if (!p) return;
   const pr = predictPower(), pt = puttMode();
   const pw = state === 'charge' ? Math.max(.08, Math.min(power, 1)) : (pr.p != null ? pr.p : 1);
   const key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 4), Math.round(aimYaw * 600), Math.round(pw * 80)].join();
@@ -1113,7 +1168,7 @@ function drawAim(now) {
 /* ================= camera ================= */
 function aimCam() {
   const p = player(), gy = groundH(p.x, p.z), fx_ = Math.sin(aimYaw), fz = Math.cos(aimYaw), lx = Math.cos(aimYaw), lz = -Math.sin(aimYaw), pt = puttMode();
-  const back = pt ? 3.6 : 5.2, up = pt ? 2.1 : 2.6;
+  const back = pt ? 3.6 : 6.3, up = pt ? 2.1 : 2.7;
   camGoalP.set(p.x - fx_ * back + lx * .6, gy + up, p.z - fz * back + lz * .6);
   const ahead = pt ? Math.max(2, distToBasket(p)) : 26, tilt = clamp(loft - 7, -15, 45) * Math.PI / 180 * .42; camGoalL.set(p.x + fx_ * ahead, (pt ? H.by + .9 : gy + 1.6) + ahead * Math.tan(tilt), p.z + fz * ahead);
   const sy = groundH(camGoalP.x, camGoalP.z) + .8; if (camGoalP.y < sy) camGoalP.y = sy;
@@ -1125,9 +1180,10 @@ function updateCamera(dt) {
     camGoalP.set(lerp(H.bx + 6, 0, e1), lerp(H.by + 26, 3, e1), lerp(H.bz + 22, -7, e1));
     camGoalL.set(lerp(H.bx, H.bx * .3, e1), lerp(H.by, 2, Math.min(1, introT / 3)), lerp(H.bz, H.len * .4, e1)); k = 1 - Math.exp(-5 * dt);
     if (introT > 3.2) nextTurn(); }
+  else if (state === 'windup') { aimCam(); const p = player(); if (p.kind !== 3) { const s = Math.sin(aimYaw), c = Math.cos(aimYaw), sd = p.kind === 0 ? 1 : -1, tall = camera.aspect < 1, ah = tall ? -.1 : 1.8, x = p.x - s * 4.7 + c * 3 * sd, z = p.z - c * 4.7 - s * 3 * sd; if (!H.trees.some(t => Math.hypot(t.x - x, t.z - z) < t.tr + .9)) { camGoalP.set(x, Math.max(groundH(p.x, p.z) + 1.75, groundH(x, z) + .8), z); camGoalL.set(p.x + s * ah, groundH(p.x, p.z) + 1.15, p.z + c * ah); } } k = 1 - Math.exp(-4.2 * dt); }
   else if (state === 'aim' || state === 'charge') { if (mapView) mapCam(); else aimCam(); k = 1 - Math.exp(-(mapView ? 3 : 5) * dt); }
   else if (state === 'flight' && F) { const hv = Math.hypot(F.vx, F.vz); let dx = F.vx / (hv || 1), dz = F.vz / (hv || 1); if (hv < 1) { dx = Math.sin(aimYaw); dz = Math.cos(aimYaw); }
-    const pt = F.putt; camGoalP.set(F.x - dx * (pt ? 3 : 7) + 1, Math.max(F.y + (pt ? 1.2 : 2.6), groundH(F.x - dx * 7, F.z - dz * 7) + 1.2), F.z - dz * (pt ? 3 : 7)); camGoalL.set(F.x + dx * 3, F.y, F.z + dz * 3); k = 1 - Math.exp(-(pt ? 3 : 4) * dt); }
+    const pt = F.putt; camGoalP.set(F.x - dx * (pt ? 3 : 7) + 1, Math.max(F.y + (pt ? 1.2 : 2.6), groundH(F.x - dx * 7, F.z - dz * 7) + 1.2), F.z - dz * (pt ? 3 : 7)); camGoalL.set(F.x + dx * 3, F.y, F.z + dz * 3); k = 1 - Math.exp(-(pt ? 3 : 4) * ease(clamp((stT - .12) / .7, .02, 1)) * dt); } // hang back a moment so you see the follow-through
   camPos.lerp(camGoalP, k); camLook.lerp(camGoalL, Math.min(1, k * 1.6));
   camera.position.copy(camPos); camera.lookAt(camLook); sky.position.copy(camera.position);
 }
@@ -1154,7 +1210,7 @@ let nudge = 0, nudgeV = 0;
 for (const [id, v] of [['nU', 1], ['nD', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudgeV = v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudgeV = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['nL', 1], ['nR', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudge = -v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudge = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 function startCharge() { if (state !== 'aim' || paused || curScr) return; state = 'charge'; charging = true; power = 0; mapView = false; }
-function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } launch(power); } }
+function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } const p = player(); state = 'windup'; stT = 0; p.kind = throwKind(); p.throwT = 0; p.tight = tightSpot(p); windPw = power; } }
 function pollPad() {
   let pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) {}
   let gp = null; for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
@@ -1194,7 +1250,7 @@ function pumpToast(dt) { if (toastBusy > 0) toastBusy -= dt; else if (toastQ.len
 function setInfo(t, s) { setTxt('info', t); infoT = s; }
 function renderBag() { const p = player(); if (!p) return; const d = DISCS[p.disc];
   $('dDot').style.background = d.css; setTxt('dName', d.n); setTxt('dNums', d.t + ' · ' + d.nums);
-  setTxt('bStyle', STYLES[style].n); setTxt('bAngle', style === 2 ? ANGLES[angleI].t : ANGLES[angleI].n); p.person.userData.hd.rotation.set(style === 2 ? 0 : Math.PI / 2, 0, style === 2 ? -Math.PI / 2 : 0); p.person.userData.hm.color.setHex(d.col); }
+  setTxt('bStyle', STYLES[style].n); setTxt('bAngle', style === 2 ? ANGLES[angleI].t : ANGLES[angleI].n); p.person.userData.hm.color.setHex(d.col); }
 function setDisc(i) { const p = player(); if (state !== 'aim' || !p || DISCS[i].lv > p.level) return; p.disc = i; p.pref[rangeCat(distToBasket(p))] = i; renderBag(); predKey = ''; }
 function toggleStyle() { if (state !== 'aim') return; const was = STYLES[style], keep = loft - was.def; style = (style + 1) % 3; const S = STYLES[style]; hand = S.hand; loft = style === 1 ? clamp(S.def + keep, S.lo, S.hi) : S.def; angleI = 1; renderBag(); updMeter(true);
   if (style === 2) setInfo('Up and over, finishes left', 2.2); }
@@ -1211,7 +1267,7 @@ function updMeter(force) {
   setTxt('mL', pt ? 'Putt · let go in the green' : 'Power ' + Math.round(power * 100) + '%');
   setTxt('mR', pt ? Math.round(distToBasket(player()) * FT) + ' ft putt' : pr.p == null ? 'Max ≈ ' + pr.maxFt + ' ft with this disc' : 'let go in the green');
 }
-const IN_GAME = { aim: 1, charge: 1, flight: 1, rest: 1, holeDone: 1, intro: 1 };
+const IN_GAME = { aim: 1, charge: 1, windup: 1, flight: 1, rest: 1, holeDone: 1, intro: 1 };
 function hud(dt) {
   setCls('hud', 'on', !!IN_GAME[state]); setCls('ctl', 'on', state === 'aim' || state === 'charge');
   if (state === 'aim' || state === 'charge') updMeter();
@@ -1310,6 +1366,7 @@ function frame(now) {
   for (const k in KE) KE[k] = false;
   if (state === 'title') { titleT += dt * .06; const cx = H.bx / 2, cz = H.len / 2; camera.position.set(cx + Math.sin(titleT) * 70, groundH(cx, cz) + 26, cz + Math.cos(titleT) * 70); camera.lookAt(cx, groundH(cx, cz) + 2, cz); sky.position.copy(camera.position); }
   else if (!paused) {
+    if (state === 'windup') { const p = player(); p.throwT += dt; if (p.throwT >= THROWS[p.kind].rel) { const x = p.throwT; launch(windPw); p.throwT = x; } }
     if (state === 'charge') power = power < 1 ? power + dt / 1.45 : Math.min(1.15, power + dt / 1.9);
     if (state === 'flight' && F) {
       const sub = 8, h = dt * (F.putt ? 1 : 1.35) / sub;
@@ -1339,12 +1396,9 @@ function drawDisc(dt) {
   if (F.mode === 'air' && trailCount < trailN) { trailPos[trailCount * 3] = F.x; trailPos[trailCount * 3 + 1] = F.y; trailPos[trailCount * 3 + 2] = F.z; trailCount++; trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, trailCount); }
 }
 function animPerson(dt) {
-  const p = player(); if (!p || !p.person) return; const arm = p.person.userData.arm;
-  if (style === 2 && state === 'charge') { arm.rotation.x = lerp(arm.rotation.x, 2.5, 1 - Math.exp(-8 * dt)); arm.rotation.z = lerp(arm.rotation.z, 0, .2); p.person.rotation.y = aimYaw; }
-  else if (style === 2 && (state === 'flight' || state === 'rest')) { p.throwT = (p.throwT || 0) + dt; arm.rotation.x = lerp(2.5, 5, ease(clamp(p.throwT / .25, 0, 1))); arm.rotation.z = 0; p.person.rotation.y = aimYaw; }
-  else if (state === 'charge') { arm.rotation.z = lerp(arm.rotation.z, hand > 0 ? -1.3 : .3, 1 - Math.exp(-8 * dt)); arm.rotation.x = lerp(arm.rotation.x, -.2 * power, .2); p.person.rotation.y = aimYaw + (hand > 0 ? .5 : -.4) * Math.min(power, 1); }
-  else if (state === 'flight' || state === 'rest') { p.throwT = (p.throwT || 0) + dt; const k = ease(clamp(p.throwT / .25, 0, 1)); arm.rotation.z = lerp(hand > 0 ? -1.3 : .3, hand > 0 ? .9 : -1.2, k); p.person.rotation.y = aimYaw - (hand > 0 ? .4 : -.3) * k; }
-  else if (state === 'aim') { arm.rotation.z = lerp(arm.rotation.z, 0, .1); arm.rotation.x = lerp(arm.rotation.x, 0, .1); p.person.userData.hd.visible = true; }
+  const p = player(); if (!p || !p.person || !p.person.visible) return; const aim = state === 'aim' || state === 'charge';
+  if (aim) { p.person.userData.hd.visible = true; p.kind = throwKind(); p.tight = tightSpot(p); p.sway = lerp(p.sway || 0, state === 'charge' ? .35 + .65 * Math.min(power, 1) : 0, 1 - Math.exp(-7 * dt)); posePerson(p, p.kind, 0, p.sway, p.tight); }
+  else { if (state !== 'windup') p.throwT += dt; p.sway = (p.sway || 0) * Math.exp(-9 * dt); posePerson(p, p.kind || 0, p.throwT, p.sway, p.tight); }
 }
 try { buildHole(0); renderPlayers(); renderCourse(); resize(); applyShadows(); $('boot').style.display = 'none'; requestAnimationFrame(frame); cloudInit(); }
 catch (err) { $('boot').textContent = 'Could not start: ' + (err && err.message || err) + ' — screenshot this for Claude'; $('boot').style.fontSize = '18px'; $('boot').style.padding = '24px'; $('boot').style.textAlign = 'center'; }
