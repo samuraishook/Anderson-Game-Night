@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.12 (in progress)
+## 1.13 (in progress)
+
+## 1.12 (released 2026-12-17)
 - The Aspen Ridge card on the main screen now says Dry Creek is in there.
 
 ## 1.11 (released 2026-12-17)
