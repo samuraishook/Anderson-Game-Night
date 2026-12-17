@@ -175,12 +175,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #aimPad .chip{width:62px;height:50px;font-size:20px;flex:none}
 #loftPad{position:absolute;right:calc(12px + var(--sr));bottom:calc(138px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}
 #loftPad .chip{width:54px;height:46px;font-size:18px;flex:none;padding:0}
+#stepPad{position:absolute;left:calc(12px + var(--sl));bottom:calc(172px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}
+#stepPad div{display:flex;gap:5px}#stepPad .chip{width:50px;height:44px;font-size:16px;flex:none;padding:0}#stepT{padding:3px 10px;font-size:13px;white-space:nowrap}#stepT.on{background:#ffd23f;color:#222}
 #loftT{min-width:48px;text-align:center;font-size:14px;padding:3px 6px;border-radius:999px;pointer-events:none}
 #throw{position:absolute;right:calc(16px + var(--sr));bottom:calc(16px + var(--sb));width:104px;height:104px;border-radius:50%;pointer-events:auto;font-size:22px;border:4px solid #fff;background:radial-gradient(circle at 40% 35%,#ffa056,#ff7a1a 55%,#d4560a);box-shadow:0 5px 0 #8a3606,0 10px 20px rgba(0,0,0,.3);color:#fff;text-shadow:0 2px 0 #8a3606}
 #throw:active,#throw.act{transform:translateY(3px);box-shadow:0 2px 0 #8a3606}
 #aimHint{position:absolute;left:50%;top:56%;transform:translateX(-50%);font-size:14px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);white-space:nowrap;display:none}
 @media (min-width:641px) and (max-width:1000px){#meterW{left:calc(50% + 42px);width:34vw}#aimPad{left:calc(50% + 42px)}}
-@media (max-width:640px){#meterW{bottom:calc(132px + var(--sb));width:70vw}#aimPad{bottom:calc(176px + var(--sb))}#loftPad{bottom:calc(184px + var(--sb))}#aimHint{top:42%}#land{top:calc(96px + var(--st))}.chip{padding:0 9px;font-size:13px}#throw{width:92px;height:92px}#info{bottom:calc(240px + var(--sb))}}
+@media (max-width:640px){#meterW{bottom:calc(132px + var(--sb));width:70vw}#aimPad{bottom:calc(176px + var(--sb))}#loftPad{bottom:calc(184px + var(--sb))}#stepPad{bottom:calc(236px + var(--sb))}#aimHint{top:42%}#land{top:calc(96px + var(--st))}.chip{padding:0 9px;font-size:13px}#throw{width:92px;height:92px}#info{bottom:calc(240px + var(--sb))}}
 
 /* screens */
 .screen{position:fixed;inset:0;z-index:8;display:none;overflow-y:auto;touch-action:pan-y;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
@@ -277,6 +279,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   </div>
   <div id="meterW"><div id="meter"><div id="mFill"></div><div id="mZone"></div><div id="mOver"></div><div id="mMark"></div></div><div id="mLbl"><span id="mL">Power</span><span id="mR"></span></div></div>
   <div id="aimPad"><button class="chip" id="nL" aria-label="Aim left">◀</button><button class="chip" id="nR" aria-label="Aim right">▶</button></div>
+  <div id="stepPad"><span id="stepT" class="glass">Step</span><div><button class="chip" id="sL" aria-label="Step left, keeping one foot on the lie">◀</button><button class="chip" id="sR" aria-label="Step right, keeping one foot on the lie">▶</button></div></div>
   <div id="loftPad"><button class="chip" id="nU" aria-label="Aim up">▲</button><span id="loftT" class="glass">+7°</span><button class="chip" id="nD" aria-label="Aim down">▼</button></div>
   <div id="aimHint">Drag sideways to aim · drag up or down for height</div>
   <button id="throw" class="lil" aria-label="Hold to throw">THROW</button>
@@ -308,7 +311,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <p style="margin:0 0 8px"><b>Level up</b> by playing: par +20 XP, birdie +40, eagle +80, ace +200, finishing a round +50, winning +40. New levels unlock new discs — 47 in all — and new <b>characters</b>: Taylor at level 3, Dayton at level 5 and Mr. Therapist Wyatt at level 8. Pick yours under Characters on the main screen. Levels save to each player's name.</p>
   <p style="margin:0 0 8px"><b>Cliffs, canyons and boulders.</b> Off a cliff, discs fly much farther than usual, so a big drop can carry you 500 feet or more. Land in a canyon and you rethrow with a penalty. Discs bounce off boulders and tumble down steep rock. Tap <b>New</b> on the main screen to see the 15 new courses.</p>
   <p style="margin:0 0 8px"><b>Water and lava are out of bounds</b>: one penalty throw. Hyzer bends the disc more, anhyzer bends it the other way. Wind pushes it too.</p>
-  <p style="margin:0"><b>Controller:</b> left stick aims (right stick fine aim, and up/down for height) · hold A or RT to throw · LB/RB change disc · X throw style · D-pad up/down angle · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim, up/down for height (Shift = fine), hold Space, Q/E disc, B bag, F throw style, R angle, M map, Tab card, Esc pause.</p>
+  <p style="margin:0"><b>Controller:</b> left stick aims (right stick fine aim, and up/down for height) · hold A or RT to throw · LB/RB change disc · X throw style · D-pad up/down angle · D-pad left/right step out · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim, up/down for height (Shift = fine), hold Space, Q/E disc, B bag, F throw style, R angle, Z/C step out, M map, Tab card, Esc pause.</p>
   </div>
   <button class="btn go lil" id="bHowBack" data-nav data-back>Got it</button>
 </div></div>
@@ -1581,17 +1584,27 @@ function sndCheer() { if (!AC) return; const t = AC.currentTime; for (let i = 0;
 function sndLevel() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1046, 1318].forEach((f, i) => tone(t + i * .08, .35, f, .1, 'triangle')); }
 
 /* ================= game state ================= */
-let PL = [], hole = 0, cur = -1, state = 'title', stT = 0, aimYaw = 0, power = 0, charging = false, F = null, angleI = 1, hand = 1, turnN = 0, style = 0, loft = 7;
+let PL = [], hole = 0, cur = -1, state = 'title', stT = 0, aimYaw = 0, power = 0, charging = false, F = null, angleI = 1, hand = 1, turnN = 0, style = 0, loft = 7, stepN = 0;
 const camPos = new V3(0, 30, -40), camLook = new V3(0, 0, 40), camGoalP = new V3(), camGoalL = new V3();
 let windTh = null, predict = null, predKey = '', mapView = false, introT = 0, paused = false;
 function player() { return PL[cur]; }
 function distToBasket(p) { return Math.hypot(H.bx - p.x, H.bz - p.z); }
+// stepping out: one foot stays on the lie and you step to the side to throw around a tree. Each step moves the release about 35 cm, up to 4 each way.
+const STEP = .35, STEP_N = 4;
+function stepAt(p, n) { const c = Math.cos(aimYaw), s = Math.sin(aimYaw), d = n * STEP; return { x: p.x - c * d, z: p.z + s * d }; } // +n is the thrower's right
+function stepClear(x, z) { for (const t of H.trees) { if (t.nt && !t.post) continue; const dx = x - t.x, dz = z - t.z; if (Math.abs(dx) > 2.5 || Math.abs(dz) > 2.5) continue; if (Math.hypot(dx, dz) < t.tr + .3) return false; } return !inPond(x, z) && Math.hypot(x - H.bx, z - H.bz) > .45; }
+function stepUse(p) { let n = stepN; while (n && !stepClear(stepAt(p, n).x, stepAt(p, n).z)) n -= Math.sign(n); return n; } // the step you asked for, cut short if a trunk or water is in the way
+function stepPt(p) { return stepAt(p, stepUse(p)); }
+function stepTo(n) { const p = player(); if (state !== 'aim' || !p) return; n = clamp(n, -STEP_N, STEP_N); if (n === stepN) return;
+  if (n && !stepClear(stepAt(p, n).x, stepAt(p, n).z)) { setInfo('No room to step there', 1.2); return; }
+  stepN = n; predKey = ''; PV.key = ''; updStep(); }
+function updStep() { const ft = Math.round(Math.abs(stepN) * STEP * FT); setTxt('stepT', stepN ? (stepN < 0 ? '◀ ' + ft + ' ft' : ft + ' ft ▶') : 'Step'); setCls('stepT', 'on', !!stepN); }
 function puttMode() { const p = player(); return !!p && distToBasket(p) <= PUTT_R && DISCS[p.disc].putter && style !== 2; }
 // one place builds every throw, so the aim line and the real throw always agree
 function makeFl(p, pw, yaw, b0) {
-  const d = DISCS[p.disc], putt = puttMode(), tm = style === 2, gy = groundH(p.x, p.z), fx_ = Math.sin(yaw), fz = Math.cos(yaw), over = Math.max(0, pw - 1);
-  const Fl = { x: p.x + fx_ * .5, y: gy + (tm ? 2 : 1.15), z: p.z + fz * .5, vx: 0, vy: 0, vz: 0, d: d, putt: putt, tm: tm, roll: tm ? b0 * 1.3 : 0, ta: 0, fa: 0, b0: putt ? 0 : b0, hand: hand, t: 0, mode: 'air', bank: 0, dr: 1 };
-  if (putt) { const dist = distToBasket(p), D = pw * (dist * 1.25 + 1.5), vh = (5.5 + D * .38) * clamp(1 - (loft - 7) / 33 * .58, .42, 1.3), T = Math.max(.4, D - .9) / vh, dy = H.by + 1.14 - Fl.y; Fl.vx = fx_ * vh; Fl.vz = fz * vh; Fl.vy = (dy + .5 * G * T * T) / T; }
+  const d = DISCS[p.disc], putt = puttMode(), tm = style === 2, sp = stepPt(p), gy = groundH(sp.x, sp.z), fx_ = Math.sin(yaw), fz = Math.cos(yaw), over = Math.max(0, pw - 1);
+  const Fl = { x: sp.x + fx_ * .5, y: gy + (tm ? 2 : 1.15), z: sp.z + fz * .5, vx: 0, vy: 0, vz: 0, d: d, putt: putt, tm: tm, roll: tm ? b0 * 1.3 : 0, ta: 0, fa: 0, b0: putt ? 0 : b0, hand: hand, t: 0, mode: 'air', bank: 0, dr: 1 };
+  if (putt) { const dist = Math.hypot(H.bx - sp.x, H.bz - sp.z), D = pw * (dist * 1.25 + 1.5), vh = (5.5 + D * .38) * clamp(1 - (loft - 7) / 33 * .58, .42, 1.3), T = Math.max(.4, D - .9) / vh, dy = H.by + 1.14 - Fl.y; Fl.vx = fx_ * vh; Fl.vz = fz * vh; Fl.vy = (dy + .5 * G * T * T) / T; }
   else { const v0 = d.vmax * (.4 + .6 * Math.min(pw, 1)) * (1 + over * .35), la = loft * Math.PI / 180; Fl.vx = fx_ * v0 * Math.cos(la); Fl.vz = fz * v0 * Math.cos(la); Fl.vy = v0 * Math.sin(la); if (!tm) Fl.dr = 1 + Math.max(0, loft - 10) * .035; } // a steep nose-up throw stalls
   return Fl;
 }
@@ -1631,7 +1644,7 @@ function nextTurn() {
   const tee = left.filter(k => PL[k].strokes === 0).sort((a, b) => PL[a].teeOrder - PL[b].teeOrder);
   cur = tee.length ? tee[0] : left.sort((a, b) => distToBasket(PL[b]) - distToBasket(PL[a]))[0]; }
   const p = player(), d = distToBasket(p);
-  style = 0; loft = STYLES[0].def; p.disc = pickDisc(p, d); angleI = 1; hand = 1;
+  style = 0; loft = STYLES[0].def; p.disc = pickDisc(p, d); angleI = 1; hand = 1; stepN = 0; updStep();
   // face roughly down the line, but never exactly at the target: the aiming is yours
   let base = Math.atan2(H.bx - p.x, H.bz - p.z); if (p.strokes === 0) { const q = pathPt(HOLES[hole], d > 70 ? .45 : .9); base = Math.atan2(q.x, q.z); }
   const off = (d <= PUTT_R ? .035 + Math.random() * .05 : .06 + Math.random() * .1) * (Math.random() < .5 ? -1 : 1);
@@ -1648,7 +1661,7 @@ function makeThrow(pw) {
   if (sweet && !putt) setInfo('Clean release!', 1.2);
   pw *= 1 + gauss() * (sweet ? .012 : .025);
   const Fl = Object.assign(makeFl(p, pw, aimYaw + err, ANGLES[angleI].b - over * 1.1 * Math.random()), { spin: 0, sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null }); delete Fl.d;
-  return { id: nid(), v: NET.applied + 1, seat: cur, disc: p.disc, style: style, ang: angleI, yaw: aimYaw, loft: loft, pw: pw, kind: throwKind(), tight: tightSpot(p), seed: Math.random() * 1e9 | 0, w: [H.wx, H.wz], fl: Fl };
+  return { id: nid(), v: NET.applied + 1, seat: cur, disc: p.disc, style: style, ang: angleI, yaw: aimYaw, loft: loft, pw: pw, kind: throwKind(), tight: tightSpot(p) || !!stepUse(p), step: stepN, seed: Math.random() * 1e9 | 0, w: [H.wx, H.wz], fl: Fl };
 }
 function startWindup(th) { const p = player(); state = 'windup'; stT = 0; p.kind = th.kind; p.throwT = 0; p.tight = th.tight; windTh = th; }
 function fire(th) {
@@ -1752,13 +1765,13 @@ function roundDone() {
 
 /* ================= power prediction & flight preview ================= */
 function predictPower() {
-  const p = player(), key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 2), Math.round(aimYaw * 20)].join();
+  const p = player(), key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 2), Math.round(aimYaw * 20), stepN].join();
   if (key === predKey) return predict; predKey = key;
-  const dist = distToBasket(p);
+  const sp = stepPt(p), dist = Math.hypot(H.bx - sp.x, H.bz - sp.z);
   if (puttMode()) { predict = { putt: true, p: dist / (dist * 1.25 + 1.5) }; return predict; }
   let best = null, maxD = 0;
   const reach = pw => { const Fl = makeFl(p, pw, aimYaw, ANGLES[angleI].b);
-    while (Fl.mode === 'air') step(Fl, 1 / 40, false); return Math.hypot(Fl.x - p.x, Fl.z - p.z); };
+    while (Fl.mode === 'air') step(Fl, 1 / 40, false); return Math.hypot(Fl.x - sp.x, Fl.z - sp.z); };
   let lo = 0;
   for (let pw = .05; pw <= 1.001; pw += .05) { const D = reach(pw); maxD = Math.max(maxD, D); if (D >= dist) { best = pw; break; } lo = pw; }
   if (best != null) { let a = lo, b = best; for (let k = 0; k < 6; k++) { const m = (a + b) / 2; if (reach(m) >= dist) b = m; else a = m; } best = b; }
@@ -1859,17 +1872,19 @@ function posePerson(p, kind, t, sway, tight) {
   const gy = groundH(p.ox, p.oz), off = T.off + (tight && !T.still ? 1.15 * (1 - clamp(t / T.rel, 0, 1)) : 0); // beside a tree there is no room to run up, so step in place
   g.position.set(p.ox + sy * off, gy, p.oz + cy * off); g.rotation.y = yaw;
   const lift = (x, z) => surf(g.position.x + x * cy + z * sy, g.position.z - x * sy + z * cy) - gy, rock = sway * Math.sin(performance.now() / 210) * .035 - sway * .05;
-  const hipY = B[2] + lift(B[1], B[3]) - sway * .035, hz = B[3] + rock, hy = B[4] / 57.2958, chest = (B[5] + (kind === 0 ? 14 : kind === 3 ? 4 : -10) * sway) / 57.2958;
+  let ps = -1, plx = 0, plz = 0, drop = 0; if (p.plant && p === player()) { ps = p.plant > 0 ? 1 : 0; const dx = p.x - g.position.x, dz = p.z - g.position.z; plx = dx * cy - dz * sy; plz = dx * sy + dz * cy; // stepped out: this foot stays on the lie
+    const hx = plx - (B[1] + (ps ? 1 : -1) * U.hw), hz0 = plz - B[3], top = Math.sqrt(Math.max(.05, LEG * LEG * 3.76 - hx * hx - hz0 * hz0)) + .085 + lift(plx, plz); drop = Math.max(0, B[2] + lift(B[1], B[3]) - top); }
+  const hipY = B[2] + lift(B[1], B[3]) - sway * .035 - drop, hz = B[3] + rock, hy = B[4] / 57.2958, chest = (B[5] + (kind === 0 ? 14 : kind === 3 ? 4 : -10) * sway) / 57.2958;
   U.pelvis.position.set(B[1], hipY, hz); U.pelvis.rotation.y = hy; U.bl.position.set(B[1], lift(B[1], hz) + .03, hz);
   _q.setFromAxisAngle(AXX, B[6]); _q.multiply(_q2.setFromAxisAngle(AXZ, -B[7])); const lean = _S[0] = (_S[0] || new THREE.Quaternion()).copy(_q); _q.multiply(_q2.setFromAxisAngle(UPY, chest)); U.torso.position.set(B[1], hipY + .02, hz); U.torso.quaternion.copy(_q);
   const neck = _a.set(0, .63, 0).applyQuaternion(_q); U.head.position.set(B[1] + neck.x, hipY + .02 + neck.y, hz + neck.z); U.head.quaternion.copy(lean).slerp(_q2.identity(), .6).multiply(_q2.setFromAxisAngle(UPY, clamp(0, chest - 1.25, chest + 1.25)));
   for (const s of [0, 1]) { const sd = s ? 1 : -1, L = U.legs[s], A = U.arms[s], f = footAt(s ? T.L : T.R, t, _F[s]), fy = f[3] / 57.2958;
-    const ank = _b.set(f[0] + sd * (U.hw - .085) * .8, f[1] + .085 + lift(f[0], f[2]), f[2]); _a.set(sd * U.hw, -.03, 0).applyAxisAngle(UPY, hy); _a.x += B[1]; _a.y += hipY; _a.z += hz; _v.set(Math.sin(lerp(fy, hy, .4)), .05, Math.cos(lerp(fy, hy, .4))); bend(_a, ank, _v, LEG, L.a, L.b); L.f.position.copy(ank); L.f.position.y -= .03; L.f.rotation.set(f[4], fy, 0, 'YXZ');
+    const ank = s === ps ? _b.set(plx, .085 + lift(plx, plz), plz) : _b.set(f[0] + sd * (U.hw - .085) * .8, f[1] + .085 + lift(f[0], f[2]), f[2]); _a.set(sd * U.hw, -.03, 0).applyAxisAngle(UPY, hy); _a.x += B[1]; _a.y += hipY; _a.z += hz; _v.set(Math.sin(lerp(fy, hy, .4)), .05, Math.cos(lerp(fy, hy, .4))); bend(_a, ank, _v, LEG, L.a, L.b); L.f.position.copy(ank); L.f.position.y -= .03; L.f.rotation.set(f[4], fy, 0, 'YXZ');
     _a.set(sd * U.sw, .52, 0).applyQuaternion(_q); _a.x += B[1]; _a.y += hipY + .02; _a.z += hz; const b = s ? 11 : 8, dy = hipY - B[2]; _b.set(B[b], B[b + 1] + dy, B[b + 2] + rock - (s ? 0 : sway * (kind === 0 ? .16 : .08))); offBelly(U, _b); if (s) _v.set(.5, -.7, -.3); else _v.set(B[14], B[15], B[16]);
     const dir = bend(_a, _b, _v, ARM, A.a, A.b); A.h.position.copy(_b); A.h.quaternion.copy(A.b.quaternion);
     if (!s) { const tilt = ANGLES[angleI].b, h = U.hd; _v.copy(dir); if (kind === 2) { _t.set(1, 0, 0); } else _t.set(kind === 1 ? -tilt : tilt, 1, 0); _t.normalize(); _v.addScaledVector(_t, -_v.dot(_t)); if (_v.lengthSq() < .04) _v.set(0, 0, 1); _v.normalize(); h.quaternion.setFromUnitVectors(UPY, _t); h.position.copy(_b).addScaledVector(_v, .095); } }
 }
-function tightSpot(p) { const s = Math.sin(aimYaw), c = Math.cos(aimYaw); for (const t of H.trees) { const dx = t.x - p.x, dz = t.z - p.z; if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const u = dx * s + dz * c, v = dx * c - dz * s; if (u > -2.4 && u < .9 && Math.abs(v) < t.tr + .45) return true; } return false; }
+function tightSpot(p) { const s = Math.sin(aimYaw), c = Math.cos(aimYaw), sp = stepPt(p); for (const t of H.trees) { const dx = t.x - sp.x, dz = t.z - sp.z; if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const u = dx * s + dz * c, v = dx * c - dz * s; if (u > -2.4 && u < .9 && Math.abs(v) < t.tr + .45) return true; } return false; }
 function updRibbon() {
   const P0 = PV.pts, n = Math.min(P0.length, RIB_N); if (n < 2) { rib.visible = false; return; }
   const step_ = (P0.length - 1) / (n - 1), cp = camera.position;
@@ -1882,7 +1897,7 @@ function drawAim(now) {
   const p = player(); if (!p) return;
   const pr = predictPower(), pt = puttMode();
   const pw = state === 'charge' ? Math.max(.08, Math.min(power, 1)) : (pr.p != null ? pr.p : 1);
-  const key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 4), Math.round(aimYaw * 600), Math.round(pw * 80)].join();
+  const key = [cur, turnN, p.disc, angleI, style, Math.round(loft * 4), Math.round(aimYaw * 600), Math.round(pw * 80), stepN].join();
   if (key !== PV.key) {
     PV.key = key; const s = simPath(pw); setTxt('loftT', (s.deg > 0 ? '+' : s.deg < 0 ? '−' : '') + Math.abs(s.deg) + '°'); PV.pts = s.pts; PV.land = s.land; PV.w = pt ? .022 : .06;
     const L = s.pts.length, W = pt ? .1 : .3;
@@ -1945,6 +1960,7 @@ thr.addEventListener('pointerup', relT); thr.addEventListener('pointercancel', r
 let nudge = 0, nudgeV = 0;
 for (const [id, v] of [['nU', 1], ['nD', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudgeV = v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudgeV = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['nL', 1], ['nR', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudge = -v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudge = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
+for (const [id, v] of [['sL', -1], ['sR', 1]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); stepTo(stepN + v); });
 function startCharge() { if (state !== 'aim' || paused || curScr) return; state = 'charge'; charging = true; power = 0; mapView = false; }
 function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } const th = makeThrow(power); if (NET.on) { NET.seen[th.id] = 1; netEmit('th', th); } startWindup(th); } }
 function pollPad() {
@@ -1970,6 +1986,7 @@ function gameInput(dt) {
     if (KE.KeyQ || (p && p.edge(4))) cycleDisc(-1); if (KE.KeyE || (p && p.edge(5))) cycleDisc(1); if (KE.KeyB) openBag();
     if (KE.KeyF || (p && p.edge(2))) toggleStyle(); if (KE.KeyR) setAngle((angleI + 1) % 3); if (p && p.edge(12)) setAngle(angleI - 1); if (p && p.edge(13)) setAngle(angleI + 1);
     if (KE.KeyM || (p && p.edge(3))) toggleMap();
+    if (KE.KeyZ || (p && p.edge(14))) stepTo(stepN - 1); if (KE.KeyC || (p && p.edge(15))) stepTo(stepN + 1);
   }
   if (state === 'intro' && (KE.Space || KE.Enter || (p && p.edge(0)))) introT = 9;
   if (KE.Tab || (p && p.edge(8))) openCard(); if (KE.Escape || (p && p.edge(9))) openPause();
@@ -2155,16 +2172,16 @@ function netNext() { // a throw (or the hole summary) has finished showing here
   if (d.hole !== hole || d.status === 'over') { if (NET.showHole < hole) { NET.showHole = hole; d.P.forEach((q, k) => { PL[k].scores = q.sc.slice(0, hole + 1); PL[k].strokes = q.sc[hole]; }); holeDone(); return; } }
   netApply();
 }
-function netPlay(th) { const p = player(); NET.seen[th.id] = 1; NET.played = true; p.disc = th.disc; style = th.style; hand = STYLES[style].hand; angleI = th.ang; loft = th.loft; aimYaw = th.yaw; H.wx = th.w[0]; H.wz = th.w[1]; p.person.userData.hm.color.setHex(DISCS[p.disc].col); startWindup(th); }
+function netPlay(th) { const p = player(); NET.seen[th.id] = 1; NET.played = true; p.disc = th.disc; style = th.style; hand = STYLES[style].hand; angleI = th.ang; loft = th.loft; aimYaw = th.yaw; stepN = th.step || 0; H.wx = th.w[0]; H.wz = th.w[1]; p.person.userData.hm.color.setHex(DISCS[p.disc].col); startWindup(th); }
 function netAim(a) { if (state !== 'watch' || a.s !== cur || a.v !== NET.applied) return; NET.look = a; NET.idle = 0; }
 function netFrame(dt) {
   const d = NET.doc; if (!d || !NET.snap || d.status === 'lobby') return;
   if (state === 'aim' || state === 'charge') { if (d.v > NET.applied) { setInfo(d.P[NET.seat] && d.P[NET.seat].out ? 'You were skipped. Tap the screen to get back in' : '', 4); charging = false; netApply(); return; }
-    NET.aimT -= dt; const k = [aimYaw.toFixed(3), loft.toFixed(1), style, player().disc].join(); if (NET.aimT <= 0 && k !== NET.aimK) { NET.aimT = .35; NET.aimK = k; netEmit('am', { s: cur, v: NET.applied, y: aimYaw, l: loft, st: style, d: player().disc }); } }
+    NET.aimT -= dt; const k = [aimYaw.toFixed(3), loft.toFixed(1), style, player().disc, stepN].join(); if (NET.aimT <= 0 && k !== NET.aimK) { NET.aimT = .35; NET.aimK = k; netEmit('am', { s: cur, v: NET.applied, y: aimYaw, l: loft, st: style, d: player().disc, sp: stepN }); } }
   else if (state === 'watch') {
     const t = NET.pend && NET.pend.v === NET.applied + 1 && NET.pend.seat === cur ? NET.pend : d.v === NET.applied + 1 && d.th && d.th.seat === cur ? d.th : null; NET.idle += dt;
     if (t && !NET.seen[t.id]) { NET.pend = null; NET.look = null; netPlay(t); } else if (d.v > NET.applied) netNext();
-    else if (NET.look) { const a = NET.look, p = player(); aimYaw += (a.y - aimYaw) * (1 - Math.exp(-7 * dt)); loft = lerp(loft, a.l, 1 - Math.exp(-7 * dt)); if (p.disc !== a.d || style !== a.st) { p.disc = a.d; style = a.st; hand = STYLES[style].hand; p.person.userData.hm.color.setHex(DISCS[p.disc].col); } } }
+    else if (NET.look) { const a = NET.look, p = player(); aimYaw += (a.y - aimYaw) * (1 - Math.exp(-7 * dt)); loft = lerp(loft, a.l, 1 - Math.exp(-7 * dt)); stepN = a.sp || 0; if (p.disc !== a.d || style !== a.st) { p.disc = a.d; style = a.st; hand = STYLES[style].hand; p.person.userData.hm.color.setHex(DISCS[p.disc].col); } } }
   const w = state === 'watch' && !curScr, n = w ? PL[cur].name : ''; setSty('netBar', 'display', w ? 'flex' : 'none');
   if (w) { const out = NET.seat >= 0 && PL[NET.seat].out; setTxt('netT', (out ? 'You’re sitting out this hole · ' : '') + 'Waiting for ' + n + ' to throw'); setSty('netSkip', 'display', NET.idle > 60 && NET.seat >= 0 ? 'block' : 'none'); setTxt('netSkip', 'Skip ' + n); }
 }
@@ -2271,10 +2288,11 @@ function drawDisc(dt) {
 }
 function standAt(p) { // where the body goes: at the lie, or a step back from it when the lie is right under the basket
   const m = p.ch === 'wyatt' ? 1.6 : 1.15; let dx = p.x - H.bx, dz = p.z - H.bz, d = Math.hypot(dx, dz); p.ox = p.x; p.oz = p.z; if (d >= m) return; if (d < .05) { dx = -Math.sin(aimYaw); dz = -Math.cos(aimYaw); d = 1; } p.ox = H.bx + dx / d * m; p.oz = H.bz + dz / d * m; }
+function stepBody(p) { const n = stepUse(p), sp = stepAt(p, n); p.plant = Math.sign(n); if (!n) return; const k = Math.min(.62, .72 / Math.abs(n * STEP)); p.ox = p.x + (sp.x - p.x) * k; p.oz = p.z + (sp.z - p.z) * k; } // the body goes partway out; the arm reaches the rest
 function animPerson(dt) {
   const p = player(); if (!p || !p.person || !p.person.visible) return; const aim = state === 'aim' || state === 'charge' || state === 'watch';
-  if (aim) { standAt(p); p.person.userData.hd.visible = true; p.kind = throwKind(); p.tight = tightSpot(p); p.sway = lerp(p.sway || 0, state === 'charge' ? .35 + .65 * Math.min(power, 1) : 0, 1 - Math.exp(-7 * dt)); posePerson(p, p.kind, 0, p.sway, p.tight); }
-  else { if (state === 'windup' || p.ox == null) standAt(p); if (state !== 'windup') p.throwT += dt; p.sway = (p.sway || 0) * Math.exp(-9 * dt); posePerson(p, p.kind || 0, p.throwT, p.sway, p.tight); }
+  if (aim) { standAt(p); stepBody(p); p.marker.visible = !!p.plant; if (p.plant) p.marker.position.set(p.x, groundH(p.x, p.z) + .03, p.z); p.person.userData.hd.visible = true; p.kind = throwKind(); p.tight = tightSpot(p) || !!p.plant; p.sway = lerp(p.sway || 0, state === 'charge' ? .35 + .65 * Math.min(power, 1) : 0, 1 - Math.exp(-7 * dt)); posePerson(p, p.kind, 0, p.sway, p.tight); }
+  else { if (state === 'windup' || p.ox == null) { standAt(p); stepBody(p); } if (state !== 'windup') p.throwT += dt; p.sway = (p.sway || 0) * Math.exp(-9 * dt); posePerson(p, p.kind || 0, p.throwT, p.sway, p.tight); }
 }
 try { buildHole(0); renderPlayers(); renderCourse(); resize(); applyShadows(); $('boot').style.display = 'none'; requestAnimationFrame(frame); cloudInit(); }
 catch (err) { $('boot').textContent = 'Could not start: ' + (err && err.message || err) + ' — screenshot this for Claude'; $('boot').style.fontSize = '18px'; $('boot').style.padding = '24px'; $('boot').style.textAlign = 'center'; }

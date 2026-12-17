@@ -1,6 +1,11 @@
 # Changelog
 
 ## 1.16 (in progress)
+- Aspen Ridge Disc Golf: step out to throw around a tree. Step ◀ ▶ (left side of the screen, D-pad
+  left/right on a controller, Z/C on a keyboard) keeps one foot on your lie, marked with a mini, and
+  moves your release up to about 4½ ft to either side. The thrower lunges out with the planted foot on
+  the mini, there is no run-up while stepped out, the aim line and power guide throw from the new spot,
+  and a step is refused if a trunk or water is there. Online, the other phone sees the step too.
 
 ## 1.15 (released 2026-12-17)
 - Aspen Ridge Disc Golf: Creekside, the real 18-hole course at Creekside Park in Holladay, Utah
