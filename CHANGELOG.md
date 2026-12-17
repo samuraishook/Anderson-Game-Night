@@ -1,7 +1,10 @@
 # Changelog
 
 ## 1.3 (in progress)
-_No changes yet._
+- Aspen Ridge Disc Golf: every tree on every course is now drawn like Dry Creek hole 10,
+  with separate leaves, detailed bark, roots and limbs, needled pine boughs, leaf-shaped
+  shadows and a light sway in the wind. Hole layouts are unchanged.
+- Leaves between the camera and the player fade while aiming, so trees don't block a throw.
 
 ## 1.2 (released 2026-12-16)
 - Online play is switched on: the app is linked to the family's Firebase project.
