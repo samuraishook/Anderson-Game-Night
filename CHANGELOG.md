@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.13 (in progress)
+## 1.13 (released 2026-12-17)
 - Aspen Ridge Disc Golf: Dragonfly, the real 18-hole course at Dragonfly Disc Golf Park in Lehi, Utah
   (32 courses, 300 holes). Laid out from the city's course map at the park, with the blue-tee
   distances and pars, Spring Creek, the wire fence, the gravel lot and about 2,000 Russian olive
