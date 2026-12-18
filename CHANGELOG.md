@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18 (in progress)
+- Aspen Ridge Disc Golf: Mr. Therapist Wyatt is now a normal-sized man (same build as the other
+  players) in his cardigan and tie, holding his notepad, and has many more things to say after a
+  good or bad throw (13 and 14 lines).
+
 ## 1.17 (released 2026-12-18)
 - Aspen Ridge Disc Golf: Ross Park, the real Upper Ross Park course in Pocatello, Idaho. Its 9 holes
   have A and B baskets and are played on the first basket then the second for 18. Laid out from the
