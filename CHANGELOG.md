@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.17 (in progress)
+## 1.17 (released 2026-12-18)
 - Aspen Ridge Disc Golf: Ross Park, the real Upper Ross Park course in Pocatello, Idaho. Its 9 holes
   have A and B baskets and are played on the first basket then the second for 18. Laid out from the
   park's course map fitted to aerial photos, with UDisc's distances. The lawns round the veterans
