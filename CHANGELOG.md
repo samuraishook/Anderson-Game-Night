@@ -1,6 +1,23 @@
 # Changelog
 
 ## 1.17 (in progress)
+- Aspen Ridge Disc Golf: Ross Park, the real Upper Ross Park course in Pocatello, Idaho. Its 9 holes
+  have A and B baskets and are played on the first basket then the second for 18. Laid out from the
+  park's course map fitted to aerial photos, with UDisc's distances. The lawns round the veterans
+  memorial (round brick plaza, granite stones and the flag), the drop down the black lava rock to the
+  lower park, lava-rock ledges and the rock wall round basket 8, the second basket of each hole on its
+  dirt ring, grey paver tee pads, the picnic pavilion, the restroom, the course map and park-hours
+  signs, the chain-link fence of Zoo Idaho, white birches, Avenue of the Chiefs and the lots with cars.
+- Aspen Ridge Disc Golf: Freeman Park, the real 18-hole course in Idaho Falls, Idaho (36 courses,
+  372 holes). Laid out from the course map fitted to aerial photos, with UDisc's distances and
+  par 4s on 9 and 15. About 4,000 cottonwoods, blue spruces, pines and creek willows traced from the
+  photos, concrete tee pads and wooden tee signs, baskets with cream bands, the Snake River along the
+  west side and the creek with stone banks on the east side (all water is out of bounds), the park
+  roads, the river trail, the paved and gravel lots with cars, the restroom, the brown picnic shelter,
+  the octagonal bandshell, the memorial with its flag in the small loop, the ballfield backstop, the
+  playground, sand volleyball courts, benches and cans, and the condos past the south-east corner.
+  The game opens on it once.
+- The Aspen Ridge card on the main screen now names the two Idaho courses too.
 
 ## 1.16 (released 2026-12-17)
 - Aspen Ridge Disc Golf: step out to throw around a tree. Step ◀ ▶ (left side of the screen, D-pad
