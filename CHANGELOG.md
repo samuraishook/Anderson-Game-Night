@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.18 (in progress)
+## 1.18 (released 2026-12-18)
 - Aspen Ridge Disc Golf: Mr. Therapist Wyatt is now a normal-sized man (same build as the other
   players) in his cardigan and tie, holding his notepad, and has many more things to say after a
   good or bad throw (13 and 14 lines).
