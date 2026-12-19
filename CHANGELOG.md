@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.23 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 1: the winter trees are now only trunks, branches, twigs and bark. The leaf-like
+  twig clumps are gone, nothing on the trees sways in the wind, no leaves fall, the far-off yard trees are bare sticks
+  instead of round green tops, the creek grass is dry and tan, and a disc hitting a tree knocks off bits of bark.
+- Dry Creek hole 2, rebuilt from Dayton's photos and the satellite view, in December like hole 1: the new concrete pad
+  with its dirt edge; the sign on a round wooden post with all three baskets (A 282', B 291', C 276') and "Next tee use
+  crosswalk"; the young tree behind the sign in a light blue trunk guard; the big old tree right of the tee in its
+  mulch ring; young trees in white guards with green tags along the winding sidewalk; the trail on the left with a
+  wooden pole and street light, and two people walking a black dog and a grey and white husky toward the tee; a grey
+  electrical box; old snow in the shade.
+- Hole 2: the houses across Nuttall Drive face the park, with white vinyl fences, a silver pickup and a white car in
+  driveways, red chairs on a porch, a wreath on a front door, blue spruces in the yards, a red hydrant, a mailbox and
+  cars at the park-side curb. 1350 North across the far end has the crosswalk where the trail crosses, low boulders at
+  the corner by Nuttall, and the big white horse trailer and a white box trailer beside the corner house.
+
 ## 1.22 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 1 in December, as in Dayton's photos: the trees are bare, with limbs that
   fork into branches and fine twigs and no leaves; dormant yellow-green grass, a deep blue winter sky and grey-brown bark.
