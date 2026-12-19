@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.29 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 8, from Dayton's fourteen photos in December: the pad right where the cracked
+  asphalt trail crosses in front of it, the worn dirt path up the fairway, the mando on the tree just right of the
+  line near the tee with its drop zone, the boulder retaining wall up the left with a mulched slope, red-twig
+  dogwoods, a young spruce and old snow, young trees in light blue guards, the pole with its street light, a wooden
+  bench, white-barked cottonwoods along the creek and blue spruces toward the basket. At the far end: the tall
+  rusted-steel DRY CREEK monument by the basket, the long concrete curb wall with a rusted wood-and-wire fence,
+  barrel planters and red and blue art, the modern house with the big butterfly roof, glass and steel railings and
+  a terraced lawn, and the grey-blue two-story house with green awnings. The sign reads A 267', B 303'.
+
 ## 1.28 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 7, from Dayton's eight photos in December: the fairway now sits on a bank
   that rises to the left up to the path; the old trees along it are crack willows (no longer Russian olives), huge,
