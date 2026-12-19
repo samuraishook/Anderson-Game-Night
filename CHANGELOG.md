@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.28 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 7, from Dayton's eight photos in December: the fairway now sits on a bank
+  that rises to the left up to the path; the old trees along it are crack willows (no longer Russian olives), huge,
+  gnarled and sprawling, with the fallen one lying low; the creek runs along the right with white-barked poplars
+  beside it and the white footbridge behind the basket; a dark juniper and a blue spruce by the basket; the brown
+  bench on its pad by the tee; a heavy carpet of fallen leaves and patches of snow; and past the path a chain-link
+  fence with dead vines, stone pillars, arborvitae and a red-twig shrub. The sign reads A 248', B 274', C 242'.
+- Holes 1 to 7: the long grass beside the mown lanes is dry and tan for winter.
+
 ## 1.27 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 6, from Dayton's nine photos in December: the two huge old cottonwoods
   framing the pad with dirt round it, the metal bench on its concrete pad right of the tee, the long double row of
