@@ -1,6 +1,6 @@
 /* Anderson's Game Night service worker.
    Bump VERSION on every release so phones pick up the new files. */
-const VERSION = "v1.18.0";
+const VERSION = "v1.19.0";
 const CACHE = "gn-" + VERSION;
 const RUNTIME = "gn-runtime";
 const PRECACHE = [
@@ -27,6 +27,7 @@ const PRECACHE = [
   "dice.html",
   "disc.html",
   "dots.html",
+  "drycreek10.html",
   "flip7.html",
   "golf.html",
   "index.html",

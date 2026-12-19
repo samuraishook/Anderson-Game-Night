@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19 (released 2026-12-18)
+- Dry Creek hole 10 is now its own page in the app, `drycreek10.html`: the real hole 10 at Dry Creek
+  Trail Park in Lehi, with the homes around the park (ramblers, two-story stucco houses and white vinyl
+  fences along Center Street and Nuttall Drive) and the real mountain skyline (Lone Peak, Timpanogos,
+  the Oquirrhs and Point of the Mountain). Copied from the Claude artifact "Dry Creek hole 10".
+  It works offline after the first visit.
+
 ## 1.18 (released 2026-12-18)
 - Aspen Ridge Disc Golf: Mr. Therapist Wyatt is now a normal-sized man (same build as the other
   players) in his cardigan and tie, holding his notepad, and has many more things to say after a
