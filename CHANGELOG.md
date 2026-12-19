@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 1 in December, as in Dayton's photos: the trees are bare, with limbs that
+  fork into branches and fine twigs and no leaves; dormant yellow-green grass, a deep blue winter sky and grey-brown bark.
+- Hole 1: the parking lot redrawn from the satellite view. It is a rectangle west of the tee with painted stalls
+  along its north and south sides and a few cars parked, the tan restroom with its grey hip roof in the middle of the
+  south row, a curb and sidewalk along its south edge with a single row of boulders beyond, the concrete plaza behind
+  the tee where the trail comes in, and the sidewalk along Nuttall Drive on the park side.
+
 ## 1.21 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 1, rebuilt from Dayton's photos at the tee:
   the hole sign on the left of the pad on a round wooden post, showing tee A 241 ft and tee B 238 ft, with the
