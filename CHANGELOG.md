@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.30 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 9, from Dayton's five photos in December: the pad on its dirt apron at the
+  creek bank with the creek crossing in front; the gnarled old willows at the water's edge (no longer Russian
+  olives); a cluster of white-barked poplars right of the tee; the worn path; a pair of mallards on the creek; the
+  dark wooden pavilion with picnic tables on the left; the basket by two blue spruces; the chain-link fence along the
+  back with the red shed (white trim, red door) and its open lean-to; the steep grassy hill behind with snow on it;
+  and the white footbridge off to the right. The sign reads A 206', B 217', C 177', "Next tee" and "To bridge".
+
 ## 1.29 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 8, from Dayton's fourteen photos in December: the pad right where the cracked
   asphalt trail crosses in front of it, the worn dirt path up the fairway, the mando on the tree just right of the
