@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.24 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 3, rebuilt from Dayton's photos in December, with each tree the right kind:
+  five dense blue-green blue spruces (one behind the sign, one left of the fairway, one in the middle and a pair on
+  the right), one long-needled pine with an open crown by the road, the big bare spreading tree that carries the
+  mando, and three white-barked young trees on the left. The open lawn in front of the tee has no other trees.
+- Hole 3: the sign on a round post (A 218', B 253', "Next tee use sidewalk") with snow in the spruce bed behind it,
+  worn dirt in front of the pad, the red mando sign on the big tree's trunk and the drop zone marker right of it.
+  Frontage Road across the far end with the sidewalk and a curving bed of boulders on the park side, wooden power
+  poles with wires, the long tan sound wall along I-15, the tall highway light, the big sign on its pole over the
+  wall, the cell tower, a red car and a grey SUV on the road, and old snow by the road.
+
 ## 1.23 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 1: the winter trees are now only trunks, branches, twigs and bark. The leaf-like
   twig clumps are gone, nothing on the trees sways in the wind, no leaves fall, the far-off yard trees are bare sticks
