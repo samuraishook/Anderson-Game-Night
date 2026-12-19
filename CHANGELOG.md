@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.26 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 5, from Dayton's six photos in December: the big single-trunk mando tree on
+  the left in its boulder bed with red-brown mulch and low shrubs, its red M sign and drop zone; young trees in light
+  blue guards; the trail curving right with the wooden pole and street light; white railings where the trail crosses
+  the creek; the tall boulder wall with a river-rock slope along the road at the far end; a stop sign and a 25 mph
+  sign; and across the road a white horse trailer and RV, a grey Jeep, a dark car and a red pickup. The sign reads
+  A 264', B 253' and "Next tee use crosswalk". Fallen leaves and old snow on the grass.
+
 ## 1.25 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 4, the long par 4, from Dayton's eight photos in December: bare winter trees
   of the right kinds, with three big pale-barked cottonwoods along the trail on the right, the multi-trunk mando tree
