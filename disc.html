@@ -563,7 +563,14 @@ Object.assign(DC, { dry: 1, sign: ['DRY', 'CREEK'], con: [2, 4, 5], lp: [0, 3, 6
 const DCH = [[1198, 449, 1446, 500, 241, 3, 20, 0], [1818, 532, 2159, 555, 291, 3, 0, 0], [2734, 438, 2993, 348, 218, 3, 6, .3], [3317, 63, 2707, 350, 517, 4, -22, -.8], [2603, 342, 2300, 521, 264, 3, 38, -.6], [1806, 487, 1536, 516, 257, 3, 30, 0], [854, 407, 537, 436, 248, 3, 27, 0], [405, 525, 53, 550, 303, 3, 3, 0], [255, 453, 406, 293, 217, 3, 0, .6], [474, 407, 494, 265, 140, 3, 0, .3], [578, 122, 658, 333, 183, 3, 8, 0], [680, 148, 880, 317, 243, 3, 10, -3]];
 Object.assign(THEMES, { drycreek: { leafy: 'long', fog: 0xcddde6, lo: [.83, .9, .95], hi: [.3, .57, .88], hs: 0xf2fbf0, hg: 0x5a7a34, rough: [.31, .52, .19], fair: [.37, .6, .22], dry: [.46, .53, .28], shore: [.47, .37, .25], water: 0x5d7f78, pine: .16, ps: 1.15, pc: [[.2, .36, .3], [.23, .4, .33], [.26, .43, .36]], ds: 1.5, dcb: 1.7, leaf: [[.42, .62, .24], [.36, .56, .22], [.5, .68, .28]], bark: 0, trunk: [.36, .27, .19], rock: [.62, .6, .56], rockN: 0, rockS: .7, tuft: [.3, .54, .18], tuftN: 0, flowers: 0, hills: 1, mtn: [.5, .6, .62], cap: [.96, .97, 1], mesa: 0, band: 0x2f74d8, ink: 1, kin: ['squirrel', 'rabbit', 'squirrel'], fly: ['swallow'] } });
 // each real hole is scaled so it plays at its posted length; j picks out the holes that have their own special build (Dry Creek only)
-const realHoles = (L, C, sp) => L.map((a, i) => { const len = a[4] / 3.281, s = len / Math.hypot(a[2] - a[0], a[3] - a[1]), h = P(a[5], len, -2 * a[6] * s, 0, a[7], .5); h.dc = { i: i, j: sp ? i : -1, C: C, x: a[0], y: a[1], s: s, fx: (a[2] - a[0]) * s / len, fy: (a[3] - a[1]) * s / len }; return h; });
+// Dry Creek holes whose tee faces up the fairway with the basket off to one side, read off the Lehi City sign at each tee:
+// [metres the basket sits left (+) or right (-) of the line the tee faces, how far the fairway bows left (+) or right (-) on the way]
+const DC_AIM = { 3: [-13, 0], 4: [15, -4], 5: [-7, 0], 6: [5.2, 0], 7: [-15.6, 3] };
+const realHoles = (L, C, sp) => L.map((a, i) => { const len = a[4] / 3.281, s = len / Math.hypot(a[2] - a[0], a[3] - a[1]), h = P(a[5], len, -2 * a[6] * s, 0, a[7], .5); h.dc = { i: i, j: sp ? i : -1, C: C, x: a[0], y: a[1], s: s, fx: (a[2] - a[0]) * s / len, fy: (a[3] - a[1]) * s / len };
+  const fix = sp && DC_AIM[i]; if (fix) { const ph = Math.asin(fix[0] / len), d = h.dc, c = Math.cos(ph), sn = Math.sin(ph), fx = d.fx, fy = d.fy; let best = null;
+    for (const sg of [1, -1]) { const nx = fx * c - fy * sn * sg, ny = fx * sn * sg + fy * c, q = { x: d.x, y: d.y, s: s, fx: nx, fy: ny }, b = dcXf(q, a[2], a[3]); if (!best || Math.abs(b.x - fix[0]) < Math.abs(best.b.x - fix[0])) best = { nx, ny, b }; }
+    d.fx = best.nx; d.fy = best.ny; h.flen = len; h.len = best.b.z; h.end = best.b.x; h.bend = fix[1]; }
+  return h; });
 COURSES.push({ id: 'drycreek', tier: 'B', n: 'Dry Creek', real: 1, sub: 'The real 12-hole course in Lehi, 2026 layout', th: 'drycreek', holes: realHoles(DCH, DRY, 1) });
 /* ================= Dragonfly Disc Golf Park, Lehi: the real course =================
    18 holes in a wetland of Russian olives by Spring Creek, south of 1630 South. Tees, baskets, the creek, the fence line, the gravel lot
@@ -893,7 +900,9 @@ const T3 = [[3.6, -1.6, 2.3, 'p', 'blue'], [5.5, 19.2, 1.8, 'p', 'blue'], [-6.6,
   [6.1, 29.4, 5.6, 'g', 'mando'], [12.5, 27, 1.6, 'l', 'white'], [15.2, 31.5, 1.4, 'l', 'white'], [19.5, 24.5, 1.8, 'l', 'white']];
 // hole 4's trees from Dayton's eight photos down the fairway: blue spruces, a pine by the houses, the big pale-barked cottonwoods along the trail and the multi-trunk mando
 const T4 = [[-11.5, 44, 2.6, 'p', 'blue'], [-13.5, 59, 2.2, 'p', 'blue'], [-9, 74, 2.8, 'p', 'blue'], [28, 128, 2.4, 'p', 'blue'], [31, 134, 2.1, 'p', 'blue'], [26, 141, 2.5, 'p', 'blue'], [33, 147, 2.2, 'p', 'open'],
-  [-2.5, 112, 5.2, 'g', 'mando'], [-16, 92, 5.4, 'g', 'cotton'], [-15, 118, 5.8, 'g', 'cotton'], [-20, 140, 5, 'g', 'cotton']];
+  [-2.5, 112, 5.2, 'g', 'mando'], [-16, 92, 5.4, 'g', 'cotton'], [-15, 118, 5.8, 'g', 'cotton'], [-20, 140, 5, 'g', 'cotton'],
+  [2.3, 2.3, 1.6, 'g', 'young'], [-2.6, 2.9, 1.8, 'g', 'young'], // the two young trees either side of the pad
+  [-5.5, 148, 4, 'g'], [-21, 151, 3.4, 'g'], [-8, 168, 3.6, 'g'], [-19, 166, 2.3, 'p', 'blue'], [-26, 160, 2.1, 'p', 'blue']]; // and the trees round the basket
 // hole 5: the big single-trunk mando tree in its boulder bed on the left
 const T5 = [[6.5, 30, 5.6, 'g', 'mando']];
 // hole 6: the two huge old cottonwoods framing the pad, the multi-stem clump by the creek, and the double row of young trees in light blue guards
@@ -909,6 +918,8 @@ const T9 = [[5, 69.5, 2.3, 'p', 'blue'], [12, 61, 3, 'p', 'blue'], [-6.4, 2.6, 1
 const T10 = [[-12, 18, 1.1, 'p', 'blue'], [-20, 24, 2.3, 'p', 'blue'], [-23.5, 27.5, 2.1, 'p', 'blue']];
 // hole 12: the huge furrowed cottonwood that carries the mando, and a big pine on the hill
 const T12 = [[3.6, 40, 6.2, 'g', 'mando'], [53, 80, 2.8, 'p', 'open']];
+// hole 2: the smaller trees that pinch the fairway, from the photo down the line from the pad
+const T2 = [[7.5, 18, 1.8, 'g'], [7, 34, 2.2, 'g'], [6.4, 50, 2, 'g'], [7.4, 64, 1.8, 'g'], [-6.4, 28, 2, 'g'], [-7, 40, 2.3, 'g'], [-9.6, 34, 1.9, 'g'], [-6, 55, 2.1, 'g'], [-7, 68, 1.8, 'g']];
 // hole 11's trees, read off the photo from the new pad: metres right of the line, metres out, crown radius, kind, height factor, stems, lean (right, out)
 const T11 = [[-3.3, 23, 3.7, 'g', 1.35, 1, -.5, .2], [-4.6, 42, 4, 'l', 1.3, 3, .4, .3], [5, 16, 2.1, 'd', 1, 1, 0, 0], [9.5, 18.5, 1.7, 'g', 1, 1, 0, 0], [7.6, 33, 4.4, 'g', 1.45, 2, .3, .5], [17, 29, 3.6, 'd', 1.3, 3, .5, 0], [-9.5, 34, 3.6, 'g', 1.3, 2, -.3, .3], [-15, 35, 3.4, 's', 1, 2, -.6, .3], [-7.2, 8.5, 2.4, 'l', .8, 3, -.2, .2], [-13, 24, 4.2, 'g', 1.45, 2, .5, -.2], [13, 37, 3.2, 'l', 1.25, 2, -.3, .2]];
 function dcTrees(h) {
@@ -916,7 +927,7 @@ function dcTrees(h) {
   const d = h.dc, r = rng(9100 + d.i * 7 + (DC.dry ? 0 : 500)), ten = d.j === 9, cand = [];
   for (const q of DC.T) { const p = dcXf(d, q[0], q[1]); if (Math.abs(p.x - H.bx / 2) > 85 || p.z < -75 || p.z > h.len + 75) continue; const np = nearPath(p.x, p.z); let rr = clamp(q[2] * d.s, .6, 9); if (np.d > 64 || (np.d > 34 && rr < 1.6)) continue; cand.push({ p: p, r: rr, k: q[3], d: np.d, t: np.t }); }
   cand.sort((a, b) => a.d - b.d); cand.length = Math.min(cand.length, 225); // the same trees on every phone, so online throws agree
-  if (DC.dry && ((d.j >= 2 && d.j <= 9) || d.j === 11)) for (const q of d.j === 11 ? T12 : [T3, T4, T5, T6, T7, T8, T9, T10][d.j - 2]) { const t = dcTree(q[0], q[1], q[2], q[3], .5); if (q[4] === 'blue') t.blue = 1; if (q[4] === 'open') { t.open = 1; t.cb = 2.2; t.ch = 10.5; } if (q[4] === 'white') { t.white = 1; t.tr = .09; } if (q[4] === 'mando') { t.photo = 1; t.st = d.j === 3 ? 3 : d.j === 4 || d.j === 7 || d.j === 11 ? 2 : 4; if (d.j === 11) { t.tall = 1.45; t.pale = 0; } t.tall = 1.05; t.sap = false; t.mando = 1; } if (q[4] === 'cotton') { t.photo = 1; t.st = d.j === 5 ? 2 : 3; t.tall = 1.3; t.sap = false; t.pale = 1; } if (q[4] === 'clump') { t.photo = 1; t.st = 5; t.tall = .9; t.sap = false; } if (q[4] === 'young') { t.young = 1; t.sap = true; t.tr = .07; } if (q[4] === 'juniper') { t.juniper = 1; t.ch = 6.5; t.cb = .3; } if (q[4] === 'blue' && q[2] < 1.3) { t.ch = 9; t.cr = 1.1; } t.y = groundH(t.x, t.z); t.top = t.y + t.cb + t.ch; H.trees.push(t); }
+  if (DC.dry && ((d.j >= 1 && d.j <= 9) || d.j === 11)) for (const q of d.j === 11 ? T12 : [T2, T3, T4, T5, T6, T7, T8, T9, T10][d.j - 1]) { const t = dcTree(q[0], q[1], q[2], q[3], .5); if (q[4] === 'blue') t.blue = 1; if (q[4] === 'open') { t.open = 1; t.cb = 2.2; t.ch = 10.5; } if (q[4] === 'white') { t.white = 1; t.tr = .09; } if (q[4] === 'mando') { t.photo = 1; t.st = d.j === 3 ? 3 : d.j === 4 || d.j === 7 || d.j === 11 ? 2 : 4; if (d.j === 11) { t.tall = 1.45; t.pale = 0; } t.tall = 1.05; t.sap = false; t.mando = 1; } if (q[4] === 'cotton') { t.photo = 1; t.st = d.j === 5 ? 2 : 3; t.tall = 1.3; t.sap = false; t.pale = 1; } if (q[4] === 'clump') { t.photo = 1; t.st = 5; t.tall = .9; t.sap = false; } if (q[4] === 'young') { t.young = 1; t.sap = true; t.tr = .07; } if (q[4] === 'juniper') { t.juniper = 1; t.ch = 6.5; t.cb = .3; } if (q[4] === 'blue' && q[2] < 1.3) { t.ch = 9; t.cr = 1.1; } t.y = groundH(t.x, t.z); t.top = t.y + t.cb + t.ch; H.trees.push(t); }
   if (d.j === 10) for (const q of T11) { const t = dcTree(-q[0], q[1], q[2], q[3], .5); t.photo = 1; t.tall = q[4]; t.st = q[5]; t.la = q[6] || q[7] ? Math.atan2(q[7], -q[6]) : null; t.y = groundH(t.x, t.z); t.top = t.y + t.cb + t.ch; H.trees.push(t); }
   for (const c of cand) { let x = c.p.x, z = c.p.z, cr = c.r, k = c.k; const v = r(); if (DC.dry && (d.j === 6 || d.j === 8) && k === 's') k = 'g'; /* hole 7: these are the old crack willows in the photos */
     if (d.j === 10 && z > 1 && z < 44 && Math.abs(x) < 19) continue;
@@ -1511,7 +1522,7 @@ function dcBits(add, K) {
 function dcHole4(h, add) {
   const K = dcB(), B = dcBits(add, K), { person } = dcKit(add);
   B.blob(0, .4, 1.5, 2.6, B.dirt, .04, 3);
-  B.pole(-3.8, 2.6, 0, false);
+  B.pole(-3, 4.4, 0, false);
   const m = H.hero && H.hero.find(t => t.mando); if (m) B.mando(m, m.x - 4.5, m.z + 2);
   B.guards(t => Math.abs(t.x) < 30 && t.z > 8 && t.z < 170, 0xa6dbe4);
   B.dogwood(9, 26, 3, 41); B.dogwood(11.5, 29, 2, 42); B.dogwood(-6, 140, 2, 43);
@@ -1540,10 +1551,10 @@ function dcHole5(h, add) {
   // white railings where the trail crosses the creek
   { const k = B.G(-33.5, 92, .55); for (const sx of [-1.4, 1.4]) { for (const z of [-2.5, -1.25, 0, 1.25, 2.5]) add(new THREE.BoxGeometry(.08, 1.1, .08), lam(0xf1f1ee), sx, .55, z, 0, k); for (const hh of [.4, 1.05]) add(new THREE.BoxGeometry(.06, .07, 5), lam(0xf1f1ee), sx, hh, 0, 0, k); } }
   // the far road (the one crossing the end of the hole), with the boulder wall and the river-rock slope on the park side
-  const RD = DRY.rd.map(q => q[1].map(p => dcXf(h.dc, p[0], p[1]))).sort((A, Bq) => segDist(A, 0, 99).d - segDist(Bq, 0, 99).d)[0], P = [];
+  const RD = DRY.rd.map(q => q[1].map(p => dcXf(h.dc, p[0], p[1]))).sort((A, Bq) => segDist(A, H.bx, H.bz + 12).d - segDist(Bq, H.bx, H.bz + 12).d)[0], P = [];
   for (let i = 0; i < RD.length - 1; i++) { const a = RD[i], b = RD[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); for (let f = 0; f < l; f += 1.1) { let nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l; const x = lerp(a.x, b.x, f / l), z = lerp(a.z, b.z, f / l); if (nx * (0 - x) + nz * (40 - z) < 0) { nx = -nx; nz = -nz; } P.push({ x: x, z: z, nx: nx, nz: nz, ux: (b.x - a.x) / l, uz: (b.z - a.z) / l }); } }
   const rr = lam(0xd8d2c6, Object.assign({ map: grassTex }, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-  P.forEach((p, i) => { if (Math.abs(p.x) > 45) return; const wx = p.x + p.nx * 7.2, wz = p.z + p.nz * 7.2; for (let row = 0; row < 3; row++) rock(wx + p.nx * row * .5 + (R2() - .5) * .3, wz + p.nz * row * .5 + (R2() - .5) * .3, .5 + R2() * .25 - row * .08, 1); if (i % 3 === 0) B.blob(p.x + p.nx * 9.6, p.z + p.nz * 9.6, 2.2, 1.6, rr, .06, i); });
+  P.forEach((p, i) => { if (Math.abs(p.x - H.bx) > 45 || p.z < 55) return; const wx = p.x + p.nx * 7.2, wz = p.z + p.nz * 7.2; for (let row = 0; row < 3; row++) rock(wx + p.nx * row * .5 + (R2() - .5) * .3, wz + p.nz * row * .5 + (R2() - .5) * .3, .5 + R2() * .25 - row * .08, 1); if (i % 3 === 0) B.blob(p.x + p.nx * 9.6, p.z + p.nz * 9.6, 2.2, 1.6, rr, .06, i); });
   const at = (x0, o) => { let b = P[0]; for (const p of P) if (Math.abs(p.x - x0) < Math.abs(b.x - x0)) b = p; return { x: b.x + b.nx * o, z: b.z + b.nz * o, ry: Math.atan2(b.ux, b.uz) }; };
   // the stop sign and the 25 mph sign
   { const p = at(12, -8.5), k = B.G(p.x, p.z, p.ry + Math.PI / 2); add(new THREE.CylinderGeometry(.04, .04, 2.6, 8), lam(0x9aa0a6), 0, 1.3, 0, 0, k); const st = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .03, 8), B.sign(128, 128, g => { g.fillStyle = '#c8202a'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#fff'; g.font = '900 36px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('STOP', 64, 76); })); st.rotation.x = Math.PI / 2; st.rotation.y = Math.PI / 8; st.position.y = 2.5; k.add(st); }
@@ -1581,6 +1592,7 @@ function dcHole6(h, add) {
   B.guards(t => t.young || (Math.abs(t.x) < 26 && t.z > 8 && t.z < 85), 0xa6dbe4);
   for (const t of H.trees) if (t.young && (t.z | 0) % 2) B.blob(t.x + .8, t.z + .3, .9, .5, B.snow, .075, t.z);
   dcBench(add, B.G, -5.4, 8, Math.PI / 2 + .2, true, true);
+  { const t = H.trees.find(q => Math.hypot(q.x - 2.4, q.z - 3.2) < 1.5); if (t) B.mando(t, .6, 10); }
   { const L = [{ x: .6, z: 14 }, { x: -.6, z: 24 }, { x: 1, z: 34 }, { x: -.4, z: 46 }, { x: .8, z: 58 }]; drape(L, .7, B.dirt, .045); }
   dcBench(add, B.G, 3.8, 31, -Math.PI / 2, false, false);
   B.pole(-13.8, 36, -1.5, true);
@@ -2350,7 +2362,7 @@ function addSign(i, x, z, ta) {
   g.fillStyle = '#6b4428'; g.fillRect(0, 0, 256, 176); g.strokeStyle = '#3a2414'; g.lineWidth = 10; g.strokeRect(5, 5, 246, 166);
   g.fillStyle = '#ffd9a0'; g.textAlign = 'center'; g.font = '800 20px Nunito, sans-serif'; g.fillText(CO.n.toUpperCase(), 128, 36);
   g.fillStyle = '#fff7e0'; g.font = '60px "Lilita One", sans-serif'; g.fillText('Hole ' + (i + 1), 128, 98); g.font = '800 28px Nunito, sans-serif';
-  g.fillText('Par ' + HOLES[i].par + ' · ' + Math.round(HOLES[i].len * FT) + ' ft', 128, 146);
+  g.fillText('Par ' + HOLES[i].par + ' · ' + Math.round((HOLES[i].flen || HOLES[i].len) * FT) + ' ft', 128, 146);
   const tx = new THREE.CanvasTexture(c); OWN.add(tx);
   const y = groundH(x, z), sign = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .96), new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide }));
   sign.position.set(x, y + 1.42, z); sign.rotation.y = ta + Math.PI; world.add(sign);
@@ -2501,7 +2513,7 @@ function loadHole(i) {
   cur = -1; state = 'intro'; introT = 0; disc.visible = false; shadow.visible = false; trailCount = 0; trail.geometry.setDrawRange(0, 0);
   setTxt('hcH', 'Hole ' + (i + 1) + ' · Par ' + H.par); const drop = Math.round((groundH(0, 0) - H.by) * FT), dtx = drop > 24 ? ' · ↓' + drop + ' ft' : drop < -24 ? ' · ↑' + -drop + ' ft' : ''; setTxt('hcP', Math.round(H.len * FT) + ' ft' + (dtx || ' · ' + CO.n));
   const mph = Math.round(H.wind.s * 2.237); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph wind');
-  toast(HOLES[i].name || 'Hole ' + (i + 1), (HOLES[i].name ? 'Hole ' + (i + 1) + ' · ' : '') + 'Par ' + H.par + ' · ' + Math.round(H.len * FT) + ' ft' + (HOLES[i].gap ? ' · carry the canyon' : drop > 60 ? ' · ' + drop + ' ft drop' : (H.ponds.length || H.rivers.length || (H.ck && H.ck.some(p => nearPath(p.x, p.z).d < 12))) ? (TH.lava ? ' · lava in play' : ' · water in play') : ''), true);
+  toast(HOLES[i].name || 'Hole ' + (i + 1), (HOLES[i].name ? 'Hole ' + (i + 1) + ' · ' : '') + 'Par ' + H.par + ' · ' + Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (HOLES[i].gap ? ' · carry the canyon' : drop > 60 ? ' · ' + drop + ' ft drop' : (H.ponds.length || H.rivers.length || (H.ck && H.ck.some(p => nearPath(p.x, p.z).d < 12))) ? (TH.lava ? ' · lava in play' : ' · water in play') : ''), true);
   camPos.set(H.bx + 6, H.by + 26, H.bz + 22); camLook.set(H.bx, H.by, H.bz);
 }
 function nextTurn() {

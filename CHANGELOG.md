@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.35 (released 2026-12-19)
+Dry Creek layouts redone from the Lehi City sign at each tee, after Dayton said holes 4 to 8 didn't match his photos:
+- Holes 4 to 8: the tee now faces straight up the fairway the way the sign draws it, with the basket off to the side where the sign puts it (hole 4 right, hole 5 left after the dogleg, hole 6 right, hole 7 left at the end, hole 8 right at the end).
+- Hole 4: the two young trees either side of the pad with the power pole behind, and five more trees round the basket.
+- Hole 5: the boulder wall at the far end follows the road behind the basket.
+- Hole 6: a mando marker on the big cottonwood right in front of the pad, with its drop zone.
+- Hole 2: smaller trees on both sides narrow the fairway like the photo from the pad.
+
 ## 1.34 (released 2026-12-19)
 
 Dry Creek cleanup pass across all 12 holes:
