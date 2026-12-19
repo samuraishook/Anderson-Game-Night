@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.34 (released 2026-12-19)
+
+Dry Creek cleanup pass across all 12 holes:
+- Bare winter trees now follow the Graphics setting: High keeps the finest twigs on trees near the fairway, Fast uses lighter branches everywhere so phones stay smooth.
+- Fallen leaves on the ground scale with the Graphics setting.
+- Winter bark is a touch darker and greyer to match the photos.
+- Every hole builds with no errors; all six courses checked.
+
 ## 1.33 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 12, from Dayton's eleven photos in December: the curved concrete curb bed
   with mulch and the chain-link fence left of the pad, the black tee marker, the huge furrowed cottonwood mando
