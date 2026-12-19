@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.32 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 11, lined up with Dayton's six new photos and set in December: bare winter
+  trees, the chain-link fence beside the sign (A 183', B 216', 15 ft drop), dirt round the pad at the top of the
+  slope, the small lower pad with its two black posts, worn dirt round the basket, two blue spruces past the creek,
+  old snow and fallen leaves.
+
 ## 1.31 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 10, checked against Dayton's eight new photos: it still throws east, which
   agrees with the sun in his hole 1 and hole 2 photos. Bare winter trees; the white aluminium footbridge (X-braced
