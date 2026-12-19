@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.33 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 12, from Dayton's eleven photos in December: the curved concrete curb bed
+  with mulch and the chain-link fence left of the pad, the black tee marker, the huge furrowed cottonwood mando
+  with its red M and drop zone, the dark wooden bridge over the creek beside the basket, the two dark wooden
+  pavilions on stone pillars at their real spots, the green-screened fence and green shed, the tall pale water
+  tower, the steep brushy hill on the left with snow, red-twig brush and a stairway, the cream two-story house and
+  the red-brick rambler with its deck on top, and a big pine on the hill. The sign reads A 224', B 234', C 243' and
+  "Course exit".
+- All twelve Dry Creek holes are now in December, with bare trees.
+
 ## 1.32 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 11, lined up with Dayton's six new photos and set in December: bare winter
   trees, the chain-link fence beside the sign (A 183', B 216', 15 ft drop), dirt round the pad at the top of the
