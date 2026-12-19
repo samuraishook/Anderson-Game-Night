@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.27 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 6, from Dayton's nine photos in December: the two huge old cottonwoods
+  framing the pad with dirt round it, the metal bench on its concrete pad right of the tee, the long double row of
+  young trees in light blue guards with snow round their mulch rings, the worn dirt path up the fairway with a
+  wooden bench beside it, the multi-stem clump by the creek, the pole with its street light by the trail, two people
+  walking on the left, and past the basket the playground, the pavilion with picnic tables and the tan restroom.
+  The sign reads A 229', B 261', C 257' and "Next tee by pavilion".
+
 ## 1.26 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 5, from Dayton's six photos in December: the big single-trunk mando tree on
   the left in its boulder bed with red-brown mulch and low shrubs, its red M sign and drop zone; young trees in light
