@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.25 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 4, the long par 4, from Dayton's eight photos in December: bare winter trees
+  of the right kinds, with three big pale-barked cottonwoods along the trail on the right, the multi-trunk mando tree
+  two thirds of the way down with its red M sign and drop zone, blue spruces on the right and by the houses at the
+  far end, and a pine by the houses. The middle of the long fairway is open lawn, as in the photos.
+- Hole 4: the sign on a round post (A 505', B 541', C 517'), dirt round the pad, the wooden utility pole by the trail,
+  young trees in light blue guards with mulch rings, red-twig dogwoods, someone walking a dog on the trail, fallen
+  leaves through the fairway and old snow in the shade.
+- Hole 3: the power poles along the frontage road are no longer drawn twice.
+
 ## 1.24 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 3, rebuilt from Dayton's photos in December, with each tree the right kind:
   five dense blue-green blue spruces (one behind the sign, one left of the fairway, one in the middle and a pair on
