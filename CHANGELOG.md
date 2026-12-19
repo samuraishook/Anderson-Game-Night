@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.21 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 1, rebuilt from Dayton's photos at the tee:
+  the hole sign on the left of the pad on a round wooden post, showing tee A 241 ft and tee B 238 ft, with the
+  orange "Keep score on your phone" UDisc sign under it; the tall wooden utility pole by the trail; three flat
+  stepping stones in the grass; the cluster of granite boulders right of the tee where the boulder row along the
+  parking lot starts, and the sidewalk on the lot side; the Dry Creek course map kiosk on its grey post; the lost
+  disc return box; a young tree in a mulch ring by the kiosk and mulch rings round the other young trees.
+- Hole 1, further out: old snow in the bottom of the bowl with the black drain pipe, and along the far bank; the
+  black iron fence and an old root stump across the trail by the creek; the white railings and white utility
+  cabinet up the trail, with two people out walking; the big blue spruce by the street at the far end.
+- Hole 1, across the street on the right: the houses face the park, in gray and beige stucco with stone or brown
+  brick along the bottom, front stoops with white railings, white garage doors and white vinyl side fences;
+  the dark blue SUV at the curb, a white pickup in a driveway, cars parked up the street, the cluster mailbox
+  and a tall street light. The sun in the photos confirms hole 1 throws about south.
+
 ## 1.20 (released 2026-12-18)
 - Aspen Ridge Disc Golf, Dry Creek: the homes round the park on all 12 holes. Low brick ramblers back onto the park
   behind white vinyl fences, with streets, driveways, garages and yard trees, and rows of newer two-story stucco homes
