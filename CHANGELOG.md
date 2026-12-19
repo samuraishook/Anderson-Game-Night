@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.31 (released 2026-12-19)
+- Aspen Ridge Disc Golf, Dry Creek hole 10, checked against Dayton's eight new photos: it still throws east, which
+  agrees with the sun in his hole 1 and hole 2 photos. Bare winter trees; the white aluminium footbridge (X-braced
+  rails, grated deck) over the creek to the right of the tee; the open ground between the pad and the bridge; the
+  juniper over the sign on its round post (A 140', B 176'); a tall narrow spruce and blue spruces past the bridge;
+  young trees in light blue guards and old snow on the lawn.
+- Hole 9: the chain-link pen behind the basket now holds the animals (a pig, turkeys and chickens), with the red
+  shed beside it.
+- The footbridges where the trail crosses the creek on holes 1 to 10 are white aluminium, as in the photos.
+
 ## 1.30 (released 2026-12-19)
 - Aspen Ridge Disc Golf, Dry Creek hole 9, from Dayton's five photos in December: the pad on its dirt apron at the
   creek bank with the creek crossing in front; the gnarled old willows at the water's edge (no longer Russian
