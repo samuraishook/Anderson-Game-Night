@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20 (released 2026-12-18)
+- Aspen Ridge Disc Golf, Dry Creek: the homes round the park on all 12 holes. Low brick ramblers back onto the park
+  behind white vinyl fences, with streets, driveways, garages and yard trees, and rows of newer two-story stucco homes
+  further out, about 2,700 homes in all, out to the haze. The houses the city's course map shows along the west side
+  stay where they are.
+- Dry Creek: the real mountain skyline on every hole, as on the hole 10 page: Lone Peak and Timpanogos to the east,
+  the Lake Mountains and the Oquirrhs to the west, and the Traverse Mountains and Point of the Mountain to the north.
+  Each hole faces the right way, worked out from hole 10 throwing east. One number in `disc.html` (`DC_H10`) turns
+  the whole course if hole 10 really throws west.
+- Dry Creek: the land past the park is flatter, so the streets and houses sit level.
+
 ## 1.19 (released 2026-12-18)
 - Dry Creek hole 10 is now its own page in the app, `drycreek10.html`: the real hole 10 at Dry Creek
   Trail Park in Lehi, with the homes around the park (ramblers, two-story stucco houses and white vinyl
