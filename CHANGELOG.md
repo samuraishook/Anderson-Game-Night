@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.37 (released 2026-12-19)
+Discs skip and roll, a new Roller throw, and no mando on Dry Creek hole 4:
+- A disc no longer stops dead where it lands. It skids on, sometimes hops in a little skip, and a disc that comes in on its edge can stand up and roll away. Every landing comes out a little different.
+- New Roller throw: tap the throw-style button (Backhand, Forehand, Tomahawk, Roller) until it says Roller. The disc is thrown low, hits the ground a few metres out and rolls like a wheel. Hyzer curves it left, Flat sends it fairly straight, Anhyzer curves it right. It turns harder as it slows down, wobbles over bumps and falls over at the end, so no two rollers are quite the same. The aim line shows the roll along the ground.
+- Dry Creek hole 4: the mando marker is gone (the tree stays).
+
 ## 1.36 (released 2026-12-19)
 Dry Creek is green again, at Dayton's request:
 - All 12 holes are back to green grass and full, leafy trees that move in the wind, with no snow on the ground.
