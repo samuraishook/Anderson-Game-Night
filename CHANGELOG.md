@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.39 (released 2026-12-19)
+Ace party, a clear map view, and Dry Creek holes 9, 11 and 12 from Dayton's notes:
+- Ace celebration: a hole in one now sets off confetti across the screen, a big gold ACE! banner with your name, a fanfare with a sparkle run and clapping, fireworks over the basket and a long rumble on a controller. The game holds the next turn a few extra seconds so you can enjoy it.
+- Map view: your name tag hides while the map is open, so it can never sit over the basket.
+- Hole 9: the left side is open lawn now, with most of the trees there taken out.
+- Hole 11: the creek behind the basket sits about 10 feet farther back.
+- Hole 12: the basket moved about 28 feet left, so the hole curves left and the mando tree hides the basket from the tee.
+
 ## 1.38 (released 2026-12-20)
 Map view, longer putts, three 18-hole Dry Creek routes and hole 7 from Dayton's tee photo:
 - Map view: the camera now lines up so you are near the bottom of the screen and the basket near the top, both in the clear space between your name and the controls, so neither is hidden and you can aim straight at the basket.

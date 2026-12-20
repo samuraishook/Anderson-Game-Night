@@ -141,6 +141,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #wind{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px}
 #windArrow{width:18px;height:18px}
 #turn{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);padding:7px 16px;border-radius:999px;font-size:15px;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:50vw;overflow:hidden}
+#turn.mapHide{opacity:0;pointer-events:none}
+#aceFx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#aceFx i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:aceFall linear forwards}
+@keyframes aceFall{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+#aceFx b{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font:900 min(26vw,150px)/1 Nunito,sans-serif;color:#ffd23f;letter-spacing:4px;text-shadow:0 0 18px rgba(255,170,0,.85),0 6px 0 #c47a00,0 10px 22px rgba(0,0,0,.45);animation:acePop 4.2s ease-out forwards}
+#aceFx em{position:absolute;left:50%;top:calc(30% + min(16vw,92px));transform:translateX(-50%);font:800 20px Nunito,sans-serif;font-style:normal;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap;animation:aceSub 4.2s ease-out forwards}
+@keyframes acePop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.25) rotate(4deg);opacity:1}22%{transform:translate(-50%,-50%) scale(.95) rotate(-2deg)}30%,40%,50%,60%,70%{transform:translate(-50%,-50%) scale(1.06)}35%,45%,55%,65%{transform:translate(-50%,-50%) scale(.98)}85%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
+@keyframes aceSub{0%,10%{opacity:0}20%,85%{opacity:1}100%{opacity:0}}
 #turn i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 #tr{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));display:flex;gap:6px;pointer-events:auto}
 .ib{min-width:48px;height:44px;padding:0 12px;font-size:14px}
@@ -553,7 +561,7 @@ DC.wf = [[430, 556], [512, 546], [592, 533], [700, 524], [850, 517], [1030, 516]
 DC.bw = [[[2585, 392], [2530, 407], [2472, 427], [2444, 455], [2421, 480]], [[2410, 492], [2396, 530], [2342, 551], [2292, 561], [2274, 532], [2270, 482]], [[1214, 464], [1210, 500], [1211, 546]]]; // boulder walls
 DC.ne = [[-200, 330], [100, 345], [200, 322], [240, 245], [480, 195], [540, 155], [556, 60], [600, 15], [660, 15], [710, 62], [800, 108], [960, 138], [1020, 180], [1045, 238], [1200, 262], [1450, 240], [1700, 200]]; // foot of the hillside north of the creek
 // tall uncut grass: half-width of the mown lane on the left, on the right (99 = all mown)
-DC.mw = [[99, 99], [99, 99], [99, 99], [99, 11], [99, 99], [99, 15], [6.5, 8], [12, 8], [8, 7], [7, 7], [99, 99], [6.5, 6.5]];
+DC.mw = [[99, 99], [99, 99], [99, 99], [99, 11], [99, 99], [99, 15], [6.5, 8], [12, 8], [99, 7], [7, 7], [99, 99], [6.5, 6.5]]; // hole 9's left side is open lawn (Dayton, Dec 20)
 // trees that lean a known way in the photos: hole index, map x, y, lean x, y
 DC.lean = [[6, 800, 383, -.35, .9], [6, 822, 374, -.3, .9], [8, 383, 300, .2, .9], [11, 747, 208, .5, .7], [2, 2868, 308, .8, -.4], [2, 2905, 326, .7, .5]];
 DC.pv = [[957, 232, .32, 6.5, 5], [955, 396, -.2, 8, 7], [292, 297, .35, 5, 5.5]];
@@ -570,6 +578,7 @@ const realHoles = (L, C, sp) => L.map((a, i) => { const len = a[4] / 3.281, s = 
   const fix = sp && DC_AIM[i]; if (fix) { const ph = Math.asin(fix[0] / len), d = h.dc, c = Math.cos(ph), sn = Math.sin(ph), fx = d.fx, fy = d.fy; let best = null;
     for (const sg of [1, -1]) { const nx = fx * c - fy * sn * sg, ny = fx * sn * sg + fy * c, q = { x: d.x, y: d.y, s: s, fx: nx, fy: ny }, b = dcXf(q, a[2], a[3]); if (!best || Math.abs(b.x - fix[0]) < Math.abs(best.b.x - fix[0])) best = { nx, ny, b }; }
     d.fx = best.nx; d.fy = best.ny; h.flen = len; h.len = best.b.z; h.end = best.b.x; h.bend = fix[1]; }
+  if (sp && i === 11) { h.end = 8.5; h.bend = 2.5; h.flen = len; h.len = Math.sqrt(len * len - 72); } // hole 12: the basket curves off left, tucked behind the mando (Dayton, Dec 20)
   return h; });
 COURSES.push({ id: 'drycreek', tier: 'B', n: 'Dry Creek', real: 1, sub: 'The real 12-hole course in Lehi, 2026 layout', th: 'drycreek', holes: realHoles(DCH, DRY, 1) });
 /* ================= Dragonfly Disc Golf Park, Lehi: the real course =================
@@ -881,6 +890,7 @@ const CKW = 2;
 function dcPrep(h) {
   const d = h.dc; DC = d.C; H.wet = null; const far = p => Math.hypot(p.x - H.bx / 2, p.z - h.len / 2) < h.len / 2 + 125, trim = L => { let a = L.findIndex(far), b = L.length - 1; while (b > 0 && !far(L[b])) b--; return a < 0 ? [] : L.slice(Math.max(0, a - 1), b + 2); };
   let ck = DC.ck.length ? trim(dcLine(d, DC.ck, 2)) : []; if (d.j === 9) { const l = ck.filter(p => p.x < -36), r = ck.filter(p => p.x > 36), m = []; for (let x = -26; x <= 26; x += 1.5) m.push({ x: x, z: creekZ10(x) }); const up = ck[0].x < ck[ck.length - 1].x; ck = up ? l.concat(m, r) : r.concat(m.reverse(), l); }
+  if (DC.dry && d.j === 10) ck = ck.map(p => ({ x: p.x, z: p.z + 3.05 })); // hole 11: ten more feet before the creek (Dayton, Dec 20)
   H.ck = ck.length > 3 ? ck : null; H.pave = DC.pa.map((p, k) => ({ w: DC.pw || 1.35, con: DC.con.includes(k), L0: p, L: trim(dcLine(d, p, 2)) })).concat(DC.rd.map(q => ({ w: q[0] * d.s / 2, road: 1, grav: q[2], L: trim(dcLine(d, q[1], 1)) }))).filter(q => q.L.length > 1);
   if (DC.dry && d.j === 0) { H.pave = H.pave.filter(q => !(q.road && q.w > 10)); H.pave.push({ w: 10.7, road: 1, lot: 1, L: [{ x: -49.8, z: -5.45 }, { x: -8.4, z: -5.45 }] }, { w: 7.7, con: 1, L: [{ x: -2.2, z: -18.4 }, { x: -2.2, z: -1.4 }] }); }
   if (H.ck) for (const q of H.pave) q.over = q.L.some((p, i) => { const n = q.L[i + 1]; if (!n) return false; for (let k = 0; k < 4; k++) if (ckD(lerp(p.x, n.x, k / 4), lerp(p.z, n.z, k / 4)).d < .7) return true; return false; });
@@ -937,7 +947,7 @@ function dcTrees(h) {
     if (d.j === 10 && z > 1 && z < 44 && Math.abs(x) < 19) continue;
     if (DC.dry && d.j === 2) { const th = Math.atan2(-x, z) * 57.3, dd = Math.hypot(x, z); if (th > -20 && th < 44 && dd > 4 && dd < 140) continue; } // hole 3: the photos show open lawn here
     if (DC.dry && (d.j === 3 || d.j === 4) && c.d < 8 && c.t > .03 && c.t < .97) continue;
-    if (DC.dry && d.j === 5 && (c.d < 9.5 && c.t < .97 || Math.hypot(x, z) < 9)) continue; // hole 6: the long lane between the two rows of young trees
+    if (DC.dry && d.j === 5 && (c.d < 9.5 && c.t < .97 || Math.hypot(x, z) < 9)) continue;
     if (DC.dry && d.j === 4 && Math.hypot(x - 6.5, z - 30) < 7) continue;
     if (DC.dry && d.j === 11 && (c.d < 6 && c.t > .04 && c.t < .95 || Math.hypot(x - 3.6, z - 40) < 8 || (x > 36 && x < 70))) continue; /* hole 12: open lawn down the line, the mando, and the hill */
     if (DC.dry && d.j === 8 && (Math.hypot(x - 7, z - 66) < 7 || Math.hypot(x + 7, z - 4) < 4.5 || z > 78)) continue;
@@ -2164,7 +2174,7 @@ function buildHole(i) {
     const t = pine ? { pine: 1, x: x, z: z, tr: .22 * s, cb: 1.6 * s, ch: (8 + R() * 5) * s, cr: (2.2 + R() * 1.2) * s } : { pine: 0, x: x, z: z, tr: (TH.dcb < 1 ? .2 : .16) * s, cb: TH.dcb * s, cr: (TH.dcb < 1 ? 1.5 + R() * .9 : 1.8 + R() * 1.1) * s };
     if (!pine) { t.cy = t.cb + t.cr; t.ch = t.cr * 2; } if (inFair) t.cr *= .8;
     if (!ok(x, z, t.cr * .5)) return; t.y = groundH(x, z); t.top = t.y + t.cb + t.ch; H.trees.push(t); };
-  if (h.dc) { dcTrees(h); dcRocks(h); dcScene(h); } else {
+  if (h.dc) { dcTrees(h); if (DC.dry && h.dc.j === 8) { const open = t => !t.photo && !t.blue && !t.white && t.x > 4 && t.z > -4 && t.z < 86 && (t.x < 32 || Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233)) < .7), gone = new Set(), kept = new Set(); for (const t of H.trees) if (!t.nt && open(t)) { gone.add(t); if (t.kid) gone.add(t.kid); } H.trees = H.trees.filter(t => !gone.has(t)); } /* hole 9: open grass on the left (Dayton, Dec 20) */ dcRocks(h); dcScene(h); } else {
   for (let k = 0; k < Math.round(h.dens * 6); k++) { const t = .22 + R() * .6, p = pathPt(h, t); place(p.x + (R() - .5) * tfw * 1.6, p.z + (R() - .5) * 6, true); }
   for (let k = 0; k < N; k++) { const t = -.15 + R() * 1.35, p = pathPt(h, clamp(t, 0, 1.15)), q = pathPt(h, clamp(t, 0, 1.15) + .01), dl = Math.hypot(q.x - p.x, q.z - p.z) || 1, side = R() < .5 ? -1 : 1, off = tfw + 1 + Math.pow(R(), 1.4) * 58;
     let x = p.x + (q.z - p.z) / dl * off * side, z = p.z - (q.x - p.x) / dl * off * side; if (t < 0) { z = t * 60; x = (R() - .5) * 90; } place(x, z, false); } }
@@ -2474,6 +2484,20 @@ function audioInit() { try { if (!AC) { const C = window.AudioContext || window.
   const L = AC.sampleRate * 2; NB = AC.createBuffer(1, L, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < L; i++) d[i] = Math.random() * 2 - 1; ambience(); } if (AC.state !== 'running') AC.resume(); } catch (e) {} }
 function noise(t0, dur, type, f, q, vol, f2) { const s = AC.createBufferSource(); s.buffer = NB; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur); fl.Q.value = q;
   const g = AC.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); s.connect(fl); fl.connect(g); g.connect(MG); s.start(t0, Math.random()); s.stop(t0 + dur + .05); }
+// an ace: confetti across the screen, the big gold ACE!, a fanfare and fireworks over the basket
+function aceParty(name) {
+  try { const old = document.getElementById('aceFx'); if (old) old.remove(); const w = document.createElement('div'); w.id = 'aceFx'; const cols = ['#ffd23f', '#ff5a5f', '#3ec1ff', '#7be07b', '#ff9f1c', '#c77dff', '#ffffff'];
+    for (let k = 0; k < 150; k++) { const c = document.createElement('i'), d = 2.2 + Math.random() * 2.2; c.style.left = (Math.random() * 100) + 'vw'; c.style.background = cols[k % cols.length]; c.style.animationDuration = d + 's'; c.style.animationDelay = (Math.random() * .9) + 's'; c.style.setProperty('--dx', ((Math.random() - .5) * 40) + 'vw'); c.style.setProperty('--r', ((Math.random() - .5) * 1440) + 'deg'); if (k % 3 === 0) { c.style.width = '7px'; c.style.height = '7px'; c.style.borderRadius = '50%'; } w.appendChild(c); }
+    const b = document.createElement('b'); b.textContent = 'ACE!'; w.appendChild(b); const e = document.createElement('em'); e.textContent = name + ' hits the chains on the first throw!'; w.appendChild(e);
+    document.body.appendChild(w); setTimeout(() => w.remove(), 5200); } catch (err) {}
+  if (AC) { const t = AC.currentTime + .05, N = [[0, 392, .16], [.16, 523, .16], [.32, 659, .16], [.48, 784, .42], [.95, 659, .14], [1.1, 784, .7]]; // ta-da-da-DAAA, da-DAAAA
+    for (const q of N) { tone(t + q[0], q[2] + .25, q[1], .13, 'square'); tone(t + q[0], q[2] + .3, q[1] / 2, .09, 'triangle'); tone(t + q[0], q[2] + .2, q[1] * 1.5, .04, 'sine'); }
+    for (let i = 0; i < 12; i++) tone(t + 1.9 + i * .07, .22, [1047, 1319, 1568, 2093][i % 4], .05, 'triangle'); // sparkle run
+    for (let i = 0; i < 7; i++) tone(t + 2.8 + i * .32, .18, 180 + Math.random() * 40, .06, 'sawtooth'); } // crowd claps
+  const cols = [0xffd23f, 0xff5a5f, 0x3ec1ff, 0x7be07b, 0xc77dff];
+  for (let k = 0; k < 6; k++) setTimeout(() => { if (!H) return; const a = k * 1.1; burst(26, fxPl, cols[k % cols.length], H.bx + Math.cos(a) * 1.5, H.by + 3 + (k % 3), H.bz + Math.sin(a) * 1.5, 5, 0); }, 150 + k * 380);
+  rumble(700, 1); aceHold = 4.6; }
+let aceHold = 0;
 function tone(t0, dur, f, vol, type) { const o = AC.createOscillator(); o.type = type || 'sine'; o.frequency.value = f; const g = AC.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(MG); o.start(t0); o.stop(t0 + dur + .05); }
 function ambience() { const s = AC.createBufferSource(); s.buffer = NB; s.loop = true; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; const g = AC.createGain(); g.gain.value = .035; s.connect(f); f.connect(g); g.connect(MG); s.start(); }
 function sndThrow(p) { if (!AC) return; const t = AC.currentTime; noise(t, .35, 'bandpass', 900, 1.2, .25 + p * .2, 2600); noise(t + .02, .12, 'lowpass', 400, 1, .3); }
@@ -2647,7 +2671,7 @@ function flightDone() {
   const thrown = Math.round(Math.hypot((Fl.landX != null ? Fl.landX : Fl.x) - Fl.sx, (Fl.landZ != null ? Fl.landZ : Fl.z) - Fl.sz) * FT);
   if (Fl.mode === 'in') { p.holed = true; p.x = H.bx; p.z = H.bz; const rl = p.strokes - H.par;
     msg = p.strokes === 1 ? 'ACE!' : rl <= -2 ? 'Eagle!' : rl === -1 ? 'Birdie!' : rl === 0 ? 'Par' : rl === 1 ? 'Bogey' : rl === 2 ? 'Double bogey' : '+' + rl;
-    sub = p.name + (thrown < 40 ? ' drains it' : ' from ' + thrown + ' ft!'); if (rl <= -1) sndCheer(); }
+    sub = p.name + (thrown < 40 ? ' drains it' : ' from ' + thrown + ' ft!'); if (p.strokes === 1) aceParty(p.name); else if (rl <= -1) sndCheer(); }
   else if (Fl.mode === 'water') { p.strokes++; const Pd = Fl.pond, a = Math.atan2(Fl.x - Pd.x, Fl.z - Pd.z); if (Pd.ck) ckOut(p, Fl); else { p.x = Pd.x + Math.sin(a) * (Pd.r + 1.8); p.z = Pd.z + Math.cos(a) * (Pd.r + 1.8); } msg = TH.lava ? 'Melted!' : 'Splash!'; sub = 'Out of bounds · +1 penalty'; }
   else if (inGap(Fl.x, Fl.z)) { p.strokes++; p.x = p.lastX; p.z = p.lastZ; msg = 'Into the canyon!'; sub = '+1 · rethrow from your last spot'; }
   else { const np = nearPath(Fl.x, Fl.z); if (np.d > 95) { p.strokes++; p.x = p.lastX; p.z = p.lastZ; msg = 'Out of bounds'; sub = '+1 · rethrow from your last spot'; }
@@ -2959,7 +2983,7 @@ function hud(dt) {
   if (state === 'aim' || state === 'charge') updMeter();
   setSty('aimHint', 'display', state === 'aim' && power === 0 && turnN < 4 && !padOn ? 'block' : 'none');
   if (H && IN_GAME[state]) { const ang = Math.atan2(H.wx, H.wz) - aimYaw; setSty('windArrow', 'transform', 'rotate(' + Math.round(-ang * 180 / Math.PI) + 'deg)'); setSty('windArrow', 'opacity', H.wind.s < .45 ? '.2' : '1'); }
-  setCls('bMap', 'sel', mapView);
+  setCls('bMap', 'sel', mapView); setCls('turn', 'mapHide', mapView && state === 'aim');
   if (infoT > 0) { infoT -= dt; if (infoT <= 0) setTxt('info', ''); }
 }
 function fillCard(tbl) {
@@ -3200,7 +3224,7 @@ function frame(now) {
       if (state === 'flight' || state === 'rest') drawDisc(dt);
       stT += dt;
     }
-    if (state === 'rest' || state === 'holeDone') { stT += dt; if (state === 'rest' && stT > 1.7) { if (NET.on) netNext(); else nextTurn(); } else if (state === 'holeDone' && stT > 3.4 && NET.on) netNext(); else if (state === 'holeDone' && stT > 3.4) { if (hole < HOLES.length - 1) loadHole(hole + 1); else roundDone(); } }
+    if (state === 'rest' || state === 'holeDone') { stT += dt; if (state === 'rest' && stT > Math.max(1.7, aceHold)) { aceHold = 0; if (NET.on) netNext(); else nextTurn(); } else if (state === 'holeDone' && stT > 3.4 && NET.on) netNext(); else if (state === 'holeDone' && stT > 3.4) { if (hole < HOLES.length - 1) loadHole(hole + 1); else roundDone(); } }
     if (IN_GAME[state]) updateCamera(dt);
     animPerson(dt);
   }
