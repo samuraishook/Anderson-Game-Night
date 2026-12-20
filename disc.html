@@ -720,7 +720,7 @@ const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfe3ef, 150, 640);
 const camera = new THREE.PerspectiveCamera(62, 1, .1, 1600);
 const maxPR = () => Math.min(DPR, ST.gfx === 'high' ? 2 : 1.25);
 const minPR = () => Math.min(DPR, ST.gfx === 'high' ? 1.25 : .9);
-let prCur = maxPR();
+let prCur = maxPR(), perfHold = 0, perfSlow = 0, perfFast = 0, perfDrops = 0;
 function resize() { renderer.setPixelRatio(prCur); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 const SUN = new V3(-.45, .75, .35).normalize();
@@ -2143,6 +2143,7 @@ function fenceHit(Fl, dt) {
 
 let wetG = null;
 function buildHole(i) {
+  perfHold = 3; perfSlow = 0; perfFast = 0; // a new hole takes a moment to settle, so its first frames don't count
   clearWorld(); const h = HOLES[i], si = CO.base != null && h.dc ? h.dc.i : i, sc = CO.base != null ? CO.base : CI; R = rng(1000 + si * 77 + sc * 5003); TH = THEMES[CO.th]; applyTheme(); /* Dry Creek is green with leaves again (Dayton, Dec 20); DC_WINTER kept below for a winter mode later */
   H = { i: i, si: si, sc: sc, par: h.par, len: h.len, ps: [], trees: [], ponds: [], chains: null, sway: { t: 9, ax: 0, az: 0 }, rivers: [], falls: [], cw: null, bare: false };
   if (h.nw && h.fall && !h.fp) { h.fp = 1; for (const c of h.cl) if (c.drop > 20 && !TH.lava) h.ponds.push({ t: c.t + 21 / h.len, off: h.fall * 28, r: 7.5 }); }
@@ -3192,7 +3193,7 @@ $('bLocker').onclick = () => { renderLocker(); show('locker'); };
 $('bLockBack').onclick = () => show('title');
 $('bChars').onclick = () => { readNames(); renderChars(); show('chars'); }; $('bCharBack').onclick = () => show('title');
 const qLbl = () => 'Graphics: ' + (ST.gfx === 'high' ? 'High' : 'Fast (smoother on older phones)');
-$('bQuality').onclick = () => { ST.gfx = ST.gfx === 'high' ? 'low' : 'high'; save(); prCur = maxPR(); resize(); applyShadows(); $('bQuality').textContent = qLbl(); };
+$('bQuality').onclick = () => { ST.gfx = ST.gfx === 'high' ? 'low' : 'high'; save(); prCur = maxPR(); perfDrops = 0; perfHold = 3; resize(); applyShadows(); $('bQuality').textContent = qLbl(); };
 $('bQuality').textContent = qLbl();
 $('bQuit').onclick = () => { paused = false; toTitle(); };
 $('bMenu').onclick = toTitle;
@@ -3264,8 +3265,12 @@ function frame(now) {
   if (H && H.beam) H.beam.material.opacity = .2 + .1 * Math.sin(now / 400);
   if (!paused) updWind(dt); updLeaves(dt); updSway(dt); updFx(dt); hud(dt); pumpToast(dt);
   renderer.render(scene, camera);
-  // adaptive resolution keeps the frame rate smooth
-  perfS += dt; perfN++; perfT += dt; if (perfT > 1.2) { const avg = perfS / perfN; perfT = perfS = perfN = 0; const mx = maxPR(); if (avg > 1 / 45 && prCur > minPR()) { prCur = Math.max(minPR(), prCur - .1); resize(); } else if (avg < 1 / 58 && prCur < mx) { prCur = Math.min(mx, prCur + .1); resize(); } }
+  // adaptive resolution keeps the frame rate smooth. It used to step the sharpness down and back up every second or so, which showed as a
+  // little glitch every few seconds (Dayton, Dec 20); now it only drops after slow frames that last, and only steps back up after half a minute of smooth play
+  if (perfHold > 0) perfHold -= dt; else { perfS += Math.min(dt, .1); perfN++; perfT += dt; }
+  if (perfT > 2) { const avg = perfS / perfN, mx = maxPR(); perfT = perfS = perfN = 0;
+    if (avg > 1 / 42) { perfFast = 0; if (++perfSlow >= 2 && prCur > minPR()) { prCur = Math.max(minPR(), prCur - .2); perfSlow = 0; perfDrops++; perfHold = 3; resize(); } }
+    else { perfSlow = 0; perfFast = avg < 1 / 57 ? perfFast + 2 : 0; if (perfFast >= 30 && perfDrops < 2 && prCur < mx) { prCur = Math.min(mx, prCur + .1); perfFast = 0; perfHold = 3; resize(); } } }
 }
 function drawDisc(dt) {
   disc.position.set(F.x, F.y, F.z); const hv = Math.hypot(F.vx, F.vz), yaw = Math.atan2(F.vx, F.vz);
