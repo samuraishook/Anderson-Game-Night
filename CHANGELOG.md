@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.40 (in progress)
+Real mountains around Dry Creek, at Dayton's pick (mountains only), and a fix for a glitch every few seconds:
+- The painted mountain skyline is replaced by mountains built from real elevation data: Lone Peak and Box Elder to the north-east, Timpanogos to the east, Nebo far south, the Lake Mountains and Utah Lake to the south-west, the Oquirrhs to the west and the Traverse hills to the north. They shift in the right direction as you move from hole to hole, with snow on the high peaks by season.
+- The neighborhood homes around the park stay exactly as they were.
+- Fixed the little glitch every few seconds that Dayton saw. The game was stepping the screen's sharpness down and straight back up again and again to keep the frame rate smooth. Now it only lowers the sharpness after slow frames that last, settles within about 20 seconds, and only steps back up after half a minute of smooth play.
+
 ## 1.39 (released 2026-12-19)
 Ace party, a clear map view, and Dry Creek holes 9, 11 and 12 from Dayton's notes:
 - Ace celebration: a hole in one now sets off confetti across the screen, a big gold ACE! banner with your name, a fanfare with a sparkle run and clapping, fireworks over the basket and a long rumble on a controller. The game holds the next turn a few extra seconds so you can enjoy it.
