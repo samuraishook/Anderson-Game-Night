@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.38 (in progress)
+## 1.38 (released 2026-12-20)
 Map view, longer putts, three 18-hole Dry Creek routes and hole 7 from Dayton's tee photo:
 - Map view: the camera now lines up so you are near the bottom of the screen and the basket near the top, both in the clear space between your name and the controls, so neither is hidden and you can aim straight at the basket.
 - Putting: any disc now throws on the steady putting line out to about 80 feet (it used to be 40 feet, and only with a putter). Aiming uses the fine, slow drag, the camera looks at the chains, and you start lined up closer to the basket. Longer putts and non-putters wobble a little more, so the green release zone still matters.
