@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.38 (in progress)
+Map view, longer putts, three 18-hole Dry Creek routes and hole 7 from Dayton's tee photo:
+- Map view: the camera now lines up so you are near the bottom of the screen and the basket near the top, both in the clear space between your name and the controls, so neither is hidden and you can aim straight at the basket.
+- Putting: any disc now throws on the steady putting line out to about 80 feet (it used to be 40 feet, and only with a putter). Aiming uses the fine, slow drag, the camera looks at the chains, and you start lined up closer to the basket. Longer putts and non-putters wobble a little more, so the green release zone still matters.
+- Dry Creek: three new 18-hole courses in the course list, built from the park's two 6-hole halves: Front-Back-Front, Back-Front-Back and Front-Back-Back. A repeated hole looks and plays exactly the same each time round.
+- Dry Creek hole 7, from Dayton's photo off the tee: the huge old multi-trunk willow right of the line with its big limb reaching low across the fairway to the left, the fallen trunk lying on the right, the small tree leaning left, and a backless brown bench on its own slab just right of the pad with a worn dirt strip in front.
+
 ## 1.37 (released 2026-12-19)
 Discs skip and roll, a new Roller throw, and no mando on Dry Creek hole 4:
 - A disc no longer stops dead where it lands. It skids on, sometimes hops in a little skip, and a disc that comes in on its edge can stand up and roll away. Every landing comes out a little different.
