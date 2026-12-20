@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.40 (in progress)
+## 1.40 (released 2026-12-20)
 Real mountains around Dry Creek, at Dayton's pick (mountains only), and a fix for a glitch every few seconds:
 - The painted mountain skyline is replaced by mountains built from real elevation data: Lone Peak and Box Elder to the north-east, Timpanogos to the east, Nebo far south, the Lake Mountains and Utah Lake to the south-west, the Oquirrhs to the west and the Traverse hills to the north. They shift in the right direction as you move from hole to hole, with snow on the high peaks by season.
 - The neighborhood homes around the park stay exactly as they were.
