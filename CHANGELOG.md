@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.41 (in progress)
+## 1.41 (released 2026-12-20)
 Grass you can see blade by blade, and real weeds, at Dayton's request:
 - Single strands of grass now cover the ground all round where you stand and round the basket, each blade leaning its own way, darker at the root and lighter at the tip, and matched to the colour of the grass it grows in. They move to your new spot at the start of every turn.
 - Weeds in the turf all along each hole: dandelions in flower, white puffballs, white clover with its three-leaf sprigs and little flowers, broadleaf plantain with seed spikes, and tall seed stalks poking above the grass.
