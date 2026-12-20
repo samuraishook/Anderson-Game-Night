@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.41 (in progress)
+Grass you can see blade by blade, and real weeds, at Dayton's request:
+- Single strands of grass now cover the ground all round where you stand and round the basket, each blade leaning its own way, darker at the root and lighter at the tip, and matched to the colour of the grass it grows in. They move to your new spot at the start of every turn.
+- Weeds in the turf all along each hole: dandelions in flower, white puffballs, white clover with its three-leaf sprigs and little flowers, broadleaf plantain with seed spikes, and tall seed stalks poking above the grass.
+- The tall grass clumps in the rough, by the creek and in the uncut meadows are finer: 11 thin curved blades each instead of 7 thick ones, shaded from root to tip. There are a few fewer clumps, so the game runs as smoothly as before.
+- No grass grows on paths, tee pads, water, sand, rock or snow.
+
 ## 1.40 (released 2026-12-20)
 Real mountains around Dry Creek, at Dayton's pick (mountains only), and a fix for a glitch every few seconds:
 - The painted mountain skyline is replaced by mountains built from real elevation data: Lone Peak and Box Elder to the north-east, Timpanogos to the east, Nebo far south, the Lake Mountains and Utah Lake to the south-west, the Oquirrhs to the west and the Traverse hills to the north. They shift in the right direction as you move from hole to hole, with snow on the high peaks by season.
