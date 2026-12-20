@@ -565,7 +565,7 @@ Object.assign(THEMES, { drycreek: { leafy: 'long', fog: 0xcddde6, lo: [.83, .9, 
 // each real hole is scaled so it plays at its posted length; j picks out the holes that have their own special build (Dry Creek only)
 // Dry Creek holes whose tee faces up the fairway with the basket off to one side, read off the Lehi City sign at each tee:
 // [metres the basket sits left (+) or right (-) of the line the tee faces, how far the fairway bows left (+) or right (-) on the way]
-const DC_AIM = { 3: [-13, 0], 4: [15, -4], 5: [-7, 0], 6: [5.2, 0], 7: [-15.6, 3] };
+const DC_AIM = { 3: [-13, 0], 5: [-7, 0], 6: [5.2, 0], 7: [-15.6, 3] }; // hole 5 keeps its first layout (Dayton, Dec 20)
 const realHoles = (L, C, sp) => L.map((a, i) => { const len = a[4] / 3.281, s = len / Math.hypot(a[2] - a[0], a[3] - a[1]), h = P(a[5], len, -2 * a[6] * s, 0, a[7], .5); h.dc = { i: i, j: sp ? i : -1, C: C, x: a[0], y: a[1], s: s, fx: (a[2] - a[0]) * s / len, fy: (a[3] - a[1]) * s / len };
   const fix = sp && DC_AIM[i]; if (fix) { const ph = Math.asin(fix[0] / len), d = h.dc, c = Math.cos(ph), sn = Math.sin(ph), fx = d.fx, fy = d.fy; let best = null;
     for (const sg of [1, -1]) { const nx = fx * c - fy * sn * sg, ny = fx * sn * sg + fy * c, q = { x: d.x, y: d.y, s: s, fx: nx, fy: ny }, b = dcXf(q, a[2], a[3]); if (!best || Math.abs(b.x - fix[0]) < Math.abs(best.b.x - fix[0])) best = { nx, ny, b }; }
@@ -1421,7 +1421,7 @@ function dcHole2(h, add) {
   // the young trees along the sidewalk on the right wear white guards with green tags, with a ring of mulch each
   for (const t of H.trees) if (!t.nt && !t.pine && !t.kid && t !== H.trees[H.trees.length - 1] && t.cr < 3.4 && t.x < -0.5 && t.x > -17 && t.z > 6 && t.z < 92) { blob(t.x, t.z, 1 + t.cr * .2, 1 + t.cr * .2, mulch, .05, t.x); guard(t.x + .02, t.z, 0xf1f1ec, 0x3e8a3c); t.tr = Math.min(t.tr, .1); }
   // old snow in the shade: under the creek woods past the trail, and in the front yards across the street
-  const snow = lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6)));
+  const snow = (m => (m.visible = !!H.bare, m))(lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6))));
   [[22, 18, 2.2, 1.1], [25, 34, 3, 1.4], [21.5, 52, 1.8, .9], [27, 63, 2.4, 1.2], [19.5, 8, 1.3, .7], [-33, 24, 2.6, 1.2], [-36, 48, 1.9, 1], [-31, 70, 2.2, .9], [-35, 88, 1.4, .7]].forEach((q, k) => blob(q[0], q[1], q[2], q[3], snow, .07, k * 1.9));
   // the wooden pole by the trail with a street light on its arm, reaching out over the path
   { const k = G(14.6, 66, -1.45), wood = lam(0xa58d6c); add(new THREE.CylinderGeometry(.12, .17, 9.4, 10), wood, 0, 4.7, 0, 0, k); const arm = add(new THREE.CylinderGeometry(.035, .035, 2.4, 8), lam(0x8d9196), 0, 8.6, 1.1, 0, k); arm.rotation.x = 1.35;
@@ -1470,7 +1470,7 @@ function dcHole2(h, add) {
 function dcHole3(h, add) {
   const off = f => ({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f }), K = dcB(), { blob, G, ob, car } = dcKit(add);
   blob(0, 4.2, 1.6, 4.3, lam(0x8a7259, Object.assign({ map: grassTex }, off(-4))), .04, 5); // the grass is worn to dirt in front of the pad
-  const mulch = lam(0x3f2d22, Object.assign({ map: grassTex }, off(-5))), snow = lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6)));
+  const mulch = lam(0x3f2d22, Object.assign({ map: grassTex }, off(-5))), snow = (m => (m.visible = !!H.bare, m))(lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6))));
   blob(3.4, -1.4, 2.4, 2, mulch, .05, 2.2); [[4.6, .8, 1.6, .9], [6.4, -2.2, 1.1, .6], [1.6, -3.4, .9, .5]].forEach((q, k) => blob(q[0], q[1], q[2], q[3], snow, .07, k * 2.3)); // the spruce bed behind the sign, with snow in its shade
   // the mando: a red M with an arrow on the big tree's trunk, facing the tee, and the drop zone marker right of it
   { const t = H.hero && H.hero.find(q => q.mando) || { x: 6.1, z: 29.4 }, a = Math.atan2(-t.x, -t.z), c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#d2232a'; g.beginPath(); g.arc(64, 54, 40, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '900 52px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('M', 64, 72); g.fillStyle = '#d2232a'; g.beginPath(); g.moveTo(30, 108); g.lineTo(90, 108); g.lineTo(90, 100); g.lineTo(108, 112); g.lineTo(90, 124); g.lineTo(90, 116); g.lineTo(30, 116); g.fill();
@@ -1503,7 +1503,7 @@ function dcHole3(h, add) {
 // mulch rings, a red-twig dogwood clump, and a wooden utility pole
 function dcBits(add, K) {
   const { blob, G, ob } = dcKit(add), off = f => ({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f });
-  const mulch = lam(0x3f2d22, Object.assign({ map: grassTex }, off(-5))), snow = lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6))), dirt = lam(0x8a7259, Object.assign({ map: grassTex }, off(-4)));
+  const mulch = lam(0x3f2d22, Object.assign({ map: grassTex }, off(-5))), snow = (m => (m.visible = !!H.bare, m))(lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6)))), dirt = lam(0x8a7259, Object.assign({ map: grassTex }, off(-4)));
   const sign = (w, h0, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h0; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); OWN.add(t); return new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }); };
   const mando = (t, dzx, dzz) => { const a = Math.atan2(-t.x, -t.z), w = .45, k = G(t.x + Math.sin(a) * w, t.z + Math.cos(a) * w, a);
     const m = sign(128, 128, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#d2232a'; g.beginPath(); g.arc(64, 54, 40, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '900 52px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('M', 64, 72); g.fillStyle = '#d2232a'; g.beginPath(); g.moveTo(30, 108); g.lineTo(90, 108); g.lineTo(90, 100); g.lineTo(108, 112); g.lineTo(90, 124); g.lineTo(90, 116); g.lineTo(30, 116); g.fill(); });
@@ -1551,10 +1551,10 @@ function dcHole5(h, add) {
   // white railings where the trail crosses the creek
   { const k = B.G(-33.5, 92, .55); for (const sx of [-1.4, 1.4]) { for (const z of [-2.5, -1.25, 0, 1.25, 2.5]) add(new THREE.BoxGeometry(.08, 1.1, .08), lam(0xf1f1ee), sx, .55, z, 0, k); for (const hh of [.4, 1.05]) add(new THREE.BoxGeometry(.06, .07, 5), lam(0xf1f1ee), sx, hh, 0, 0, k); } }
   // the far road (the one crossing the end of the hole), with the boulder wall and the river-rock slope on the park side
-  const RD = DRY.rd.map(q => q[1].map(p => dcXf(h.dc, p[0], p[1]))).sort((A, Bq) => segDist(A, H.bx, H.bz + 12).d - segDist(Bq, H.bx, H.bz + 12).d)[0], P = [];
+  const RD = DRY.rd.map(q => q[1].map(p => dcXf(h.dc, p[0], p[1]))).sort((A, Bq) => segDist(A, 0, 99).d - segDist(Bq, 0, 99).d)[0], P = [];
   for (let i = 0; i < RD.length - 1; i++) { const a = RD[i], b = RD[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); for (let f = 0; f < l; f += 1.1) { let nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l; const x = lerp(a.x, b.x, f / l), z = lerp(a.z, b.z, f / l); if (nx * (0 - x) + nz * (40 - z) < 0) { nx = -nx; nz = -nz; } P.push({ x: x, z: z, nx: nx, nz: nz, ux: (b.x - a.x) / l, uz: (b.z - a.z) / l }); } }
   const rr = lam(0xd8d2c6, Object.assign({ map: grassTex }, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-  P.forEach((p, i) => { if (Math.abs(p.x - H.bx) > 45 || p.z < 55) return; const wx = p.x + p.nx * 7.2, wz = p.z + p.nz * 7.2; for (let row = 0; row < 3; row++) rock(wx + p.nx * row * .5 + (R2() - .5) * .3, wz + p.nz * row * .5 + (R2() - .5) * .3, .5 + R2() * .25 - row * .08, 1); if (i % 3 === 0) B.blob(p.x + p.nx * 9.6, p.z + p.nz * 9.6, 2.2, 1.6, rr, .06, i); });
+  P.forEach((p, i) => { if (Math.abs(p.x) > 45) return; const wx = p.x + p.nx * 7.2, wz = p.z + p.nz * 7.2; for (let row = 0; row < 3; row++) rock(wx + p.nx * row * .5 + (R2() - .5) * .3, wz + p.nz * row * .5 + (R2() - .5) * .3, .5 + R2() * .25 - row * .08, 1); if (i % 3 === 0) B.blob(p.x + p.nx * 9.6, p.z + p.nz * 9.6, 2.2, 1.6, rr, .06, i); });
   const at = (x0, o) => { let b = P[0]; for (const p of P) if (Math.abs(p.x - x0) < Math.abs(b.x - x0)) b = p; return { x: b.x + b.nx * o, z: b.z + b.nz * o, ry: Math.atan2(b.ux, b.uz) }; };
   // the stop sign and the 25 mph sign
   { const p = at(12, -8.5), k = B.G(p.x, p.z, p.ry + Math.PI / 2); add(new THREE.CylinderGeometry(.04, .04, 2.6, 8), lam(0x9aa0a6), 0, 1.3, 0, 0, k); const st = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .03, 8), B.sign(128, 128, g => { g.fillStyle = '#c8202a'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#fff'; g.font = '900 36px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('STOP', 64, 76); })); st.rotation.x = Math.PI / 2; st.rotation.y = Math.PI / 8; st.position.y = 2.5; k.add(st); }
@@ -1758,7 +1758,7 @@ function dcHole1(h, add) {
   H.trees = H.trees.filter(t => Math.hypot(t.x + 10, t.z - 93) > 4.2 && Math.hypot(t.x + 5.2, t.z - 5.6) > 2.5);
   for (const [x, z, r, k] of [[-10, 93, 3.3, 'p'], [-5.2, 5.6, 1.9, 'g']]) { const t = dcTree(x, z, r, k, .5); t.y = groundH(x, z); t.top = t.y + t.cb + t.ch; H.trees.push(t); }
   // old snow in the bottom of the bowl and along the far bank, and the black drain pipe coming out of the snow
-  const snow = lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6)));
+  const snow = (m => (m.visible = !!H.bare, m))(lam(0xf3f5f7, Object.assign({ map: grassTex }, off(-6))));
   [[6, 63, 3.4, 1.7], [11, 66.5, 2.5, 1.3], [1.5, 64.5, 2, 1.1], [14.5, 61, 1.6, .9], [9, 58.5, 1.3, .7], [-21, 70, 2.6, 1], [-23.5, 62, 1.7, .8], [-19.5, 78, 2.1, .9], [-25, 55, 1.2, .6]].forEach((q, k) => blob(q[0], q[1], q[2], q[3], snow, .07, k * 1.7));
   { const g = G(8, 64.6, .2), pipe = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, .9, 18, 1, true), lam(0x1b1b1d, { side: THREE.DoubleSide })); pipe.rotation.x = Math.PI / 2; pipe.position.y = .22; g.add(pipe); const c = new THREE.Mesh(new THREE.CircleGeometry(.43, 18), lam(0x050505)); c.position.set(0, .22, -.2); g.add(c); }
   // dark mulch rings round the young trees
@@ -2078,8 +2078,8 @@ function fenceHit(Fl, dt) {
 
 let wetG = null;
 function buildHole(i) {
-  clearWorld(); const h = HOLES[i]; R = rng(1000 + i * 77 + CI * 5003); TH = THEMES[CO.th]; if (CO.id === 'drycreek') TH = Object.assign({}, TH, DC_WINTER); applyTheme();
-  H = { i: i, par: h.par, len: h.len, ps: [], trees: [], ponds: [], chains: null, sway: { t: 9, ax: 0, az: 0 }, rivers: [], falls: [], cw: null, bare: CO.id === 'drycreek' };
+  clearWorld(); const h = HOLES[i]; R = rng(1000 + i * 77 + CI * 5003); TH = THEMES[CO.th]; applyTheme(); /* Dry Creek is green with leaves again (Dayton, Dec 20); DC_WINTER kept below for a winter mode later */
+  H = { i: i, par: h.par, len: h.len, ps: [], trees: [], ponds: [], chains: null, sway: { t: 9, ax: 0, az: 0 }, rivers: [], falls: [], cw: null, bare: false };
   if (h.nw && h.fall && !h.fp) { h.fp = 1; for (const c of h.cl) if (c.drop > 20 && !TH.lava) h.ponds.push({ t: c.t + 21 / h.len, off: h.fall * 28, r: 7.5 }); }
   for (let k = 0; k <= 60; k++) { const t = k / 60 * 1.12, p = pathPt(h, t); H.ps.push({ x: p.x, z: p.z, t: t }); }
   const B = pathPt(h, 1); H.bx = B.x; H.bz = B.z;

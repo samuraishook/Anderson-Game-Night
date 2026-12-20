@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.36 (released 2026-12-19)
+Dry Creek is green again, at Dayton's request:
+- All 12 holes are back to green grass and full, leafy trees that move in the wind, with no snow on the ground.
+- Hole 5 is back to its first layout, the way it was before the tee-sign change.
+- The other tee-sign layout fixes on holes 4, 6, 7 and 8, the new trees on holes 2 and 4, and the hole 6 mando all stay.
+
 ## 1.35 (released 2026-12-19)
 Dry Creek layouts redone from the Lehi City sign at each tee, after Dayton said holes 4 to 8 didn't match his photos:
 - Holes 4 to 8: the tee now faces straight up the fairway the way the sign draws it, with the basket off to the side where the sign puts it (hole 4 right, hole 5 left after the dogleg, hole 6 right, hole 7 left at the end, hole 8 right at the end).
