@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.45 (in progress)
+## 1.45 (released December 21, 2026)
 Dry Creek layouts, keeping your disc, and new discs you can spot, after Dayton tried 1.44:
 - Dry Creek now has a layout row right under its course sign: 12 holes, F-B-F, B-F-B and F-B-B. Tap one to play that layout. The three 18-hole routes no longer clutter the arrows; the arrows step over Dry Creek once.
 - After your tee shot you keep the disc you just threw for your next shot, so the disc in your hand is the same colour as the one that landed. Change it any time with the disc button. Each new hole still starts you with a driver.
