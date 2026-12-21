@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.44 (in progress)
+Discs that stop in the grass, 14 new discs, landed discs in their own colour, and night mode, at Dayton's request:
+- Landings: grass now grabs a disc the way real turf does. Most throws stop within a few feet of where they land (9 in 10 within about 6 feet), a flat landing can skip a short way, and a disc that comes in on its edge can stand up and roll briefly before it flops. On paths and roads discs still skid farther. A Roller throw still rolls a long way, as it should.
+- 14 new discs, 61 in all, with a spread of flights: overstable ones that fight back left (Granite, Slickrock, Wolverine, Ironside, Tempest), stable ones that fly straight (Bluebird, Spanish Fork, Kokanee, Uinta) and understable ones that turn right (Paper Plane, Firefly, Hummingbird, Driftwood, Moonglow). Bluebird and Paper Plane are in everyone's bag now; the rest unlock between levels 2 and 19.
+- The disc lying where it landed is now the same colour as the disc you threw, not your player colour.
+- Night mode for every course: switch it on with the Night mode button under the course picker. The sky turns dark with stars, the land is moonlit, street lamps light pools of warm light along each fairway and by the basket, the lamps nearest you really light up the ground, trees and basket, and the discs glow in their own colours so you can follow them in the dark. The mountains round Dry Creek go dark against the sky.
+
 ## 1.43 (released 2026-12-21)
 Dry Creek hole 2 from Dayton's tee photo and the tee sign:
 - More room behind the basket: 1350 North and everything past it now sit about 23 feet farther back, so there are about 58 feet of park between the basket and the road (it was about 35).
