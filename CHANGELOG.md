@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.42 (in progress)
+Dry Creek feels more like the real park, from Dayton's pick of all five ideas:
+- Hole lengths and pars: all 12 holes already match the posted numbers for the 2026 layout (UDisc's Main 12, par 37). The hole card at the top left now shows the posted length on holes 4, 7, 8 and 12, where it used to read a few feet short because the basket sits off to one side.
+- The creek: already out of bounds with a one-stroke penalty, with your next throw from the bank the disc came from, and footbridges where paths cross it. Checked it still works on every hole.
+- Tee flyover: on the real courses, each hole now opens with the camera flying from the tee down the line of play to the basket and swinging back to the tee, so you can see the line around trees like the big willow on 7. Tap to skip it.
+- Signs of life: four people now walk the park paths near each hole (two on low graphics), and most of them have a dog on a red leash trotting alongside. They turn round at the end of the stretch you can see and never get in the way of a disc. The birds and trees moving in the wind are still there.
+- Route records: your best score is already kept for each 18-hole route. The Dry Creek course cards now also list the record for all three routes in one line.
+
 ## 1.41 (released 2026-12-20)
 Grass you can see blade by blade, and real weeds, at Dayton's request:
 - Single strands of grass now cover the ground all round where you stand and round the basket, each blade leaning its own way, darker at the root and lighter at the tip, and matched to the colour of the grass it grows in. They move to your new spot at the start of every turn.
