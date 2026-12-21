@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.46 (released December 21, 2026)
+Random Dry Creek baskets, five friends to play as, and a joke on hole 1, at Dayton's request:
+- Dry Creek baskets move every round. Each Dry Creek tee sign lists two or three basket spots (A, B and C) with their lengths, and every round now picks one at random for each hole, so no two rounds play the same. The hole card shows which basket you're on. On the 18-hole routes a hole you play twice gets a different basket the second time. Online, every phone in the game gets the same baskets. Only hole 2's sign map was read for where its spots sit; the others are on open ground at the sign's length, close to the line of the spot built from the photos. The scenery round each basket stays where the photos put it.
+- Five new characters, ready from level 1: Ronin (red hair and glasses), Oakley (blonde with Meta glasses), Troy (55, blonde, and he only throws forehand: the throw button switches between Forehand and Tomahawk for him), Kyson (short brown hair) and Devan (a shaggy brown mop).
+- Hole 1: off the left side, where a disc that fades too far ends up, a small kid holds the side of his head next to the disc that hit him, a paramedic checks on him, and an ambulance waits on the grass past the trail with its lights flashing.
+- Fixed a slip in 1.45 where each turn kept the last throw style's hand and your side-step instead of starting fresh.
+
 ## 1.45 (released December 21, 2026)
 Dry Creek layouts, keeping your disc, and new discs you can spot, after Dayton tried 1.44:
 - Dry Creek now has a layout row right under its course sign: 12 holes, F-B-F, B-F-B and F-B-B. Tap one to play that layout. The three 18-hole routes no longer clutter the arrows; the arrows step over Dry Creek once.

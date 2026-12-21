@@ -589,6 +589,16 @@ const realHoles = (L, C, sp) => L.map((a, i) => { const len = a[4] / 3.281, s = 
   if (sp && i === 11) { h.end = 8.5; h.bend = 2.5; h.flen = len; h.len = Math.sqrt(len * len - 72); } // hole 12: the basket curves off left, tucked behind the mando (Dayton, Dec 20)
   return h; });
 COURSES.push({ id: 'drycreek', tier: 'B', n: 'Dry Creek', real: 1, sub: 'The real 12-hole course in Lehi, 2026 layout', th: 'drycreek', holes: realHoles(DCH, DRY, 1) });
+// Every Dry Creek tee sign lists two or three basket spots (A, B, C) with their lengths (Dayton's photos, Dec 19). Each round picks one at random for every hole,
+// so no two rounds play the same (Dayton, Dec 21). [feet on the sign, metres left (+) of the tee, metres out, 1 = the spot built from the photos].
+// Only hole 2's sign map was read for where its spots sit; the rest are on open ground at the sign's length, near the line of the photo spot, and 5 m or more apart.
+const DC_PINS = [[[241, 0, 73.45, 1], [238, 5.06, 72.36]], [[282, 12.35, 85.06], [291, 3.5, 88.62, 1], [276, -3.29, 84.06]], [[218, 0, 66.44, 1], [253, 0, 77.11]], [[505, -16.71, 153.01], [541, -13.6, 164.33], [517, -13, 157.04, 1]], [[264, 0, 80.46, 1], [253, -4.04, 77]], [[229, -6.24, 69.52], [261, -12.62, 78.54], [257, -7, 78.02, 1]], [[248, 5.2, 75.41, 1], [274, 3.56, 83.44], [242, -0.07, 73.76]], [[267, -13.75, 80.21], [303, -15.6, 91.02, 1]], [[206, 4.93, 62.59], [217, 0, 66.14, 1], [177, 1.41, 53.93]], [[140, 0, 42.67, 1], [176, -9.31, 52.83]], [[183, 0, 55.78, 1], [216, 14.81, 64.15]], [[224, 7.84, 67.82], [234, 3.84, 71.22], [243, 8.5, 73.58, 1]]];
+COURSES[COURSES.length - 1].holes.forEach((h, i) => { h.pins = DC_PINS[i]; h.home = { len: h.len, end: h.end, flen: h.flen }; });
+let PINSEED = null; // null: the photo spots (title screen); otherwise the round's seed, shared by every phone in an online game
+function pinIdx(L, i, seed) { const h = L[i], n = h.pins.length; if (seed == null) return h.pins.findIndex(q => q[3]); let occ = 0; for (let j = 0; j < i; j++) if (L[j] === h) occ++;
+  return (Math.floor(rng((seed | 0) + h.dc.i * 7919)() * n) + occ) % n; }
+function setPin(L, i, seed) { const h = L[i]; if (!h || !h.pins) return; const k = pinIdx(L, i, seed), q = h.pins[k]; if (h.pinK === k) return; h.pinK = k; h.pinL = 'ABC'[k]; h.dc.e0 = null;
+  if (q[3]) { h.len = h.home.len; h.end = h.home.end; h.flen = h.home.flen; } else { h.len = q[2]; h.end = q[1]; h.flen = q[0] / FT; } }
 /* ================= Dragonfly Disc Golf Park, Lehi: the real course =================
    18 holes in a wetland of Russian olives by Spring Creek, south of 1630 South. Tees, baskets, the creek, the fence line, the gravel lot
    and 2,000 trees are traced from Lehi City's course map at the kiosk; distances and pars are the blue tees on that map.
@@ -684,6 +694,13 @@ const CHARS = [
   { id: 'taylor', n: 'Taylor', lv: 3, d: 'Loves being outside', good: ['Love it out here!', 'What a day!', 'Right down the trail!'], bad: ['Still a great walk', 'Fresh air fixes everything', 'The trees say hi'] },
   { id: 'dayton', n: 'Dayton', lv: 5, d: 'The driving instructor', good: ['You passed!', 'Mirror, signal, perfect', 'Smooth stop!'], bad: ['Check your mirrors!', 'We’ll practice that one', 'Easy on the gas'] },
   { id: 'wyatt', n: 'Mr. Therapist Wyatt', lv: 8, d: 'Calm guy, big arm, great listener', good: ['And how did that make you feel?', 'That’s a breakthrough!', 'We made real progress today', 'I’m hearing a lot of confidence', 'That’s some real growth', 'Let’s sit with this win for a moment', 'You should journal about that one', 'I’m proud of the work you’re doing', 'Trust the process', 'Put that one on your gratitude list', 'Healing looks good on you', 'That disc found its inner peace', 'See what happens when you let go?'], bad: ['Let’s unpack that', 'It’s okay to feel that', 'Same time next week?', 'Deep breath in… and out', 'This is a safe space', 'What I’m hearing is frustration', 'Let’s not catastrophize', 'Mistakes are how we grow', 'Let’s reframe that as a learning moment', 'Your feelings are valid', 'Where do you feel that in your body?', 'Sounds like a boundary issue with the trees', 'Be gentle with yourself', 'We’re almost out of time, so let’s park that'] }];
+const HAIRC = { ronin: 0xb4522a, oakley: 0xe5c67a, troy: 0xd2c19a, kyson: 0x4a3220, devan: 0x5b3d22 };
+CHARS.push( // Dayton's friends (Dec 21)
+  { id: 'ronin', n: 'Ronin', lv: 1, d: 'Red hair, glasses, sees every line', good: ['Called it!', 'Saw that line a mile away', 'Specs never lie', 'Chains, baby!'], bad: ['Need to clean my glasses', 'The sun got in my lenses', 'That one’s on the glasses'] },
+  { id: 'oakley', n: 'Oakley', lv: 1, d: 'Blonde, films every throw on Meta glasses', good: ['Got that on video!', 'Posting that one', 'Hey Meta, save that!', 'Instant highlight'], bad: ['Deleting that clip', 'That one stays off the feed', 'Glasses were not recording'] },
+  { id: 'troy', n: 'Troy', lv: 1, d: '55, blonde, forehand only', fh: 1, good: ['Flick it!', 'Forehand never fails', 'Thirty years of flicks', 'Still got it!'], bad: ['Backhand? Never.', 'Flicked it a hair late', 'The kids make it look easy'] },
+  { id: 'kyson', n: 'Kyson', lv: 1, d: 'Short brown hair, smooth release', good: ['Too easy', 'Smooth!', 'Money!', 'Let’s go!'], bad: ['All good, next one', 'Shake it off', 'Wind got it'] },
+  { id: 'devan', n: 'Devan', lv: 1, d: 'Shaggy brown mop, big fade', good: ['Nobody got hit this time!', 'Clean line!', 'Mop says yes', 'Fade on point'], bad: ['FORE! Everybody duck!', 'Faded too far again', 'Is the playground clear?'] });
 const charOf = id => CHARS.find(c => c.id === id) || CHARS[0];
 const myChar = n => { const p = ST.prof[pkey(n)], c = charOf(p && p.ch); return c.lv <= lvlOf(peekXP(n)) ? c.id : 'rookie'; };
 
@@ -865,7 +882,7 @@ function buildLife(h) {
 }
 function scare(x, z) { if (H && H.pets) for (const a of H.pets) { const d = Math.hypot(a.x - x, a.z - z); if (d < 13 && a.st !== 'flee' && !a.k.owl) { a.st = 'flee'; a.t = 2.6 + Math.random() * 1.6; a.yaw = Math.atan2(a.x - x, a.z - z) + (Math.random() - .5) * .7; } } }
 function updLife(dt) {
-  if (!H) return; const cp = camera.position, T = performance.now() / 1000; watTex.offset.y = (watTex.offset.y - dt * (TH.lava ? .05 : .22)) % 1; fallTex.offset.y = (fallTex.offset.y - dt * 1.5) % 1; clouds.position.set(cp.x, 0, cp.z); if (H.mtn) { H.mtn.position.x = cp.x; H.mtn.position.z = cp.z; } clouds.rotation.y += dt * .0016; if (stars.visible) stars.position.copy(cp);
+  if (!H) return; const cp = camera.position, T = performance.now() / 1000; if (H.amb) { const f = Math.floor(T * 3.2) % 2; H.amb[0].color.setHex(f ? 0xff2a2a : 0x4a0c0c); H.amb[1].color.setHex(f ? 0x1a2a55 : 0x2a5cff); } // the ambulance lights on hole 1 watTex.offset.y = (watTex.offset.y - dt * (TH.lava ? .05 : .22)) % 1; fallTex.offset.y = (fallTex.offset.y - dt * 1.5) % 1; clouds.position.set(cp.x, 0, cp.z); if (H.mtn) { H.mtn.position.x = cp.x; H.mtn.position.z = cp.z; } clouds.rotation.y += dt * .0016; if (stars.visible) stars.position.copy(cp);
   if (motes.visible) { const M = TH.mote, p = motes.geometry.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) { a[i] += (Math.sin(T * .7 + i) * .5 + H.wx * .25) * dt; a[i + 1] += (M[2] + Math.sin(T * .9 + i * 1.7) * .35) * dt; a[i + 2] += (Math.cos(T * .6 + i) * .5 + H.wz * .25) * dt; for (let j = 0; j < 3; j++) { const c = j === 0 ? cp.x : j === 1 ? cp.y : cp.z, e = j === 1 ? 7 : 18; if (a[i + j] < c - e) a[i + j] += 2 * e; else if (a[i + j] > c + e) a[i + j] -= 2 * e; } } p.needsUpdate = true; if (TH.stars) motes.material.opacity = .6 + .4 * Math.sin(T * 2.2); }
   for (const a of H.pets || []) { a.t -= dt; const k = a.k, g = a.g; if (Math.abs(a.x - cp.x) + Math.abs(a.z - cp.z) > 190) { g.visible = false; continue; } g.visible = true;
     if (k.owl) { a.head.rotation.y = Math.sin(T * .35 + a.ph) * 1.3; g.position.set(a.x, groundH(a.x, a.z), a.z); g.rotation.y = a.yaw; continue; }
@@ -965,7 +982,7 @@ function dcTrees(h) {
     if (DC.dry && d.j === 8 && (Math.hypot(x - 7, z - 66) < 7 || Math.hypot(x + 7, z - 4) < 4.5 || z > 78)) continue;
     if (DC.dry && d.j === 6 && (Math.hypot(x - 7, z - 79) < 6 || Math.hypot(x - 6, z - 8) < 6)) continue;
     if (DC.dry && d.j === 7 && (c.d < 5 && c.t > .05 && c.t < .95 || Math.hypot(x + 6.3, z - 21.9) < 6 || (z > 3 && z < 14 && x > -20 && x < 8))) continue; /* hole 8: the dirt path, the trail crossing and the mando */ // hole 4: the photos show the middle of the long fairway open
-    if (ten && ((z > -16 && z < 22 && Math.abs(x) < 15) || (z > H.bz + 4 && z < H.bz + 15 && Math.abs(x) < 15))) continue;
+    if (ten && ((z > -16 && z < 22 && Math.abs(x) < 15) || (z > H.hz + 4 && z < H.hz + 15 && Math.abs(x) < 15))) continue;
     const away = (cx, cz, m) => { const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz); if (l < m) { const f = m / (l || 1); x = cx + (l ? dx : 1) * f; z = cz + (l ? dz : 0) * f; } };
     if (c.d < 4.3 && c.t > .02 && c.t < .97) { const a = pathPt(h, c.t); away(a.x, a.z, 4.5); } // labels sit on the line of play; the trunks under them stand just beside it
     away(0, 0, 3.2 + cr * .55); away(H.bx, H.bz, 2.6 + cr * .6);
@@ -1504,10 +1521,10 @@ function dcHole2(h, add) {
   { const rockM = lam(0xc9c2b4), R2 = rng(2222); for (let k = 0; k < 11; k++) { const x = -9 - k * 1.05 + (R2() - .5) * .3, z = (h.dc.wz ? dcWarp(h.dc.wz, 95.5 + k * .12) : 95.5 + k * .12) + (R2() - .5) * .3, r = .38 + R2() * .22, m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), rockM); m.position.set(x, groundH(x, z) + r * .25, z); m.scale.set(r * 1.2, r * .75, r); m.rotation.set(R2(), R2() * 6, R2()); m.castShadow = m.receiveShadow = true; world.add(m); } ob(-14.3, 96, 5.6, .7); }
   // the boulder wall along 1350 North behind the basket, off to its left, like the one on hole 5: three rows of big granite boulders on the park side
   // of the curb with a river-rock slope in front (Dayton's tee photo, Dec 21). Discs bounce off it.
-  { const q = H.pave.filter(o => o.road).map(o => ({ o: o, d: segDist(o.L, H.bx + 6, H.bz + 14) })).sort((A, Bq) => A.d.d - Bq.d.d)[0];
+  { const q = H.pave.filter(o => o.road).map(o => ({ o: o, d: segDist(o.L, H.hx + 6, H.hz + 14) })).sort((A, Bq) => A.d.d - Bq.d.d)[0];
     if (q && q.d.d < 30) { const L = q.o.L, rockM = lam(0xc9c0b2), R3 = rng(2020), rr = lam(0xd8d2c6, Object.assign({ map: grassTex }, off(-4))); let n = 0;
       for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); for (let f = 0; f < l; f += 1.05) { const x = lerp(a.x, b.x, f / l), z = lerp(a.z, b.z, f / l); let nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l; if (nx * (H.bx - x) + nz * (H.bz - z) < 0) { nx = -nx; nz = -nz; }
-          const wx0 = x + nx * (q.o.w + 1.1), wz0 = z + nz * (q.o.w + 1.1); if (wx0 < H.bx - 1.5 || wx0 > H.bx + 24) continue;
+          const wx0 = x + nx * (q.o.w + 1.1), wz0 = z + nz * (q.o.w + 1.1); if (wx0 < H.hx - 1.5 || wx0 > H.hx + 24) continue;
           for (let row = 0; row < 3; row++) { const r = .52 + R3() * .25 - row * .09, wx = wx0 + nx * row * .55 + (R3() - .5) * .3, wz = wz0 + nz * row * .55 + (R3() - .5) * .3, m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), rockM), y = groundH(wx, wz) + r * .35 + (2 - row) * .32;
             m.position.set(wx, y, wz); m.scale.set(r * 1.2, r * .85, r); m.rotation.set(R3(), R3() * 6, R3()); m.castShadow = m.receiveShadow = true; world.add(m); H.bould.push({ x: wx, y: y, z: wz, r: r * .95 }); }
           if (n++ % 3 === 0) blob(wx0 - nx * 2.2, wz0 - nz * 2.2, 2.1, 1.5, rr, .06, n); } } } }
@@ -1711,13 +1728,13 @@ function dcHole8(h, add) {
   B.pole(4.6, 26, 1.5, true);
   dcBench(add, B.G, -8.5, 41, Math.PI / 2, false, false);
   // the far end: the rusted-steel DRY CREEK monument by the basket, and the concrete curb wall with a rusted wood-and-wire fence, barrel planters and art
-  { const k = B.G(H.bx + 2.6, H.bz + 1.2, Math.atan2(-H.bx, -H.bz)); add(new THREE.BoxGeometry(.9, 3.6, .3), lam(0x7a3e1e), 0, 1.8, 0, 0, k); const pl = new THREE.Mesh(new THREE.PlaneGeometry(.5, 2.8), B.sign(64, 320, g => { g.fillStyle = '#7a3e1e'; g.fillRect(0, 0, 64, 320); g.fillStyle = '#e7d8c0'; g.font = '900 30px Nunito, sans-serif'; g.textAlign = 'center'; 'DRY'.split('').forEach((c, i) => g.fillText(c, 32, 40 + i * 34)); 'CREEK'.split('').forEach((c, i) => g.fillText(c, 32, 160 + i * 32)); })); pl.position.set(0, 1.9, .16); k.add(pl); B.ob(H.bx + 2.6, H.bz + 1.2, .5, 3.6); }
-  { const z0 = H.bz + 8, rust = lam(0x8a4a26), wood = lam(0x6a5a48); const k = B.G(0, z0, 0); add(new THREE.BoxGeometry(34, .6, .35), lam(0xc8c4ba), 0, .3, 0, 0, k); for (let x = -16; x <= 16; x += 2.2) add(new THREE.BoxGeometry(.12, 1.3, .12), wood, x, 1.1, 0, 0, k); for (const y of [.8, 1.6]) add(new THREE.BoxGeometry(34, .1, .08), rust, 0, y, 0, 0, k); add(new THREE.BoxGeometry(34, .7, .02), lam(0x7a7c80, { transparent: true, opacity: .4 }), 0, 1.2, 0, 0, k);
+  { const k = B.G(H.hx + 2.6, H.hz + 1.2, Math.atan2(-H.hx, -H.hz)); add(new THREE.BoxGeometry(.9, 3.6, .3), lam(0x7a3e1e), 0, 1.8, 0, 0, k); const pl = new THREE.Mesh(new THREE.PlaneGeometry(.5, 2.8), B.sign(64, 320, g => { g.fillStyle = '#7a3e1e'; g.fillRect(0, 0, 64, 320); g.fillStyle = '#e7d8c0'; g.font = '900 30px Nunito, sans-serif'; g.textAlign = 'center'; 'DRY'.split('').forEach((c, i) => g.fillText(c, 32, 40 + i * 34)); 'CREEK'.split('').forEach((c, i) => g.fillText(c, 32, 160 + i * 32)); })); pl.position.set(0, 1.9, .16); k.add(pl); B.ob(H.bx + 2.6, H.bz + 1.2, .5, 3.6); }
+  { const z0 = H.hz + 8, rust = lam(0x8a4a26), wood = lam(0x6a5a48); const k = B.G(0, z0, 0); add(new THREE.BoxGeometry(34, .6, .35), lam(0xc8c4ba), 0, .3, 0, 0, k); for (let x = -16; x <= 16; x += 2.2) add(new THREE.BoxGeometry(.12, 1.3, .12), wood, x, 1.1, 0, 0, k); for (const y of [.8, 1.6]) add(new THREE.BoxGeometry(34, .1, .08), rust, 0, y, 0, 0, k); add(new THREE.BoxGeometry(34, .7, .02), lam(0x7a7c80, { transparent: true, opacity: .4 }), 0, 1.2, 0, 0, k);
     for (const x of [-12, -4, 6, 13]) { const b = B.G(x, z0 + 1.2, 0); add(new THREE.CylinderGeometry(.45, .4, .75, 14), lam(0x6e4a30), 0, .38, 0, 0, b); for (const y of [.15, .6]) add(new THREE.CylinderGeometry(.47, .47, .05, 14), lam(0x2c2c2e), 0, y, 0, 0, b); }
     const a1 = B.G(-8, z0 + 3, .4); add(new THREE.TorusGeometry(.8, .12, 8, 20), lam(0xb8242a), 0, 1.4, 0, 0, a1); add(new THREE.BoxGeometry(.15, .8, .15), lam(0x2a2c2e), 0, .4, 0, 0, a1);
     const a2 = B.G(9, z0 + 3.4, -.3); for (let j = 0; j < 3; j++) add(new THREE.BoxGeometry(.25, 1.2 + j * .5, .25), lam(0x2e6fb8), j * .35 - .35, .6 + j * .25, 0, 0, a2); }
-  dcModern(add, B.G, 24, H.bz + 22, Math.PI + .3);
-  { const k = B.G(-6, H.bz + 36, Math.PI), sid = lam(0x7d8ea0), trim = lam(0xf0f0ee), awn = lam(0x2f6a3a); add(new THREE.BoxGeometry(12, 6, 9), sid, 0, 3, 0, 0, k); const rf = add(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4), lam(0x4a4c50), 0, 7, 0, Math.PI / 4, k); rf.scale.set(13.5, 2.4, 10.5); for (const [x, y] of [[-3.5, 1.6], [0, 1.6], [3.5, 1.6], [-3.5, 4.4], [3.5, 4.4]]) { add(new THREE.BoxGeometry(1.3, 1.1, .1), lam(0x2c3a46), x, y, 4.52, 0, k); add(new THREE.BoxGeometry(1.5, 1.3, .06), trim, x, y, 4.5, 0, k); const a = add(new THREE.BoxGeometry(1.6, .08, .7), awn, x, y + .85, 4.8, 0, k); a.rotation.x = .45; } }
+  dcModern(add, B.G, 24, H.hz + 22, Math.PI + .3);
+  { const k = B.G(-6, H.hz + 36, Math.PI), sid = lam(0x7d8ea0), trim = lam(0xf0f0ee), awn = lam(0x2f6a3a); add(new THREE.BoxGeometry(12, 6, 9), sid, 0, 3, 0, 0, k); const rf = add(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4), lam(0x4a4c50), 0, 7, 0, Math.PI / 4, k); rf.scale.set(13.5, 2.4, 10.5); for (const [x, y] of [[-3.5, 1.6], [0, 1.6], [3.5, 1.6], [-3.5, 4.4], [3.5, 4.4]]) { add(new THREE.BoxGeometry(1.3, 1.1, .1), lam(0x2c3a46), x, y, 4.52, 0, k); add(new THREE.BoxGeometry(1.5, 1.3, .06), trim, x, y, 4.5, 0, k); const a = add(new THREE.BoxGeometry(1.6, .08, .7), awn, x, y + .85, 4.8, 0, k); a.rotation.x = .45; } }
   B.leaves(0, 50, 18, 50, 1000, 88);
   const mat = lam(0xffffff); mat.vertexColors = true; dcBMesh(K, mat);
 }
@@ -1809,6 +1826,28 @@ function dcKit(add) {
 function dcHole1(h, add) {
   const off = f => ({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f }), K = dcB(), white = [.95, .95, .93];
   const { blob, G, ob, person, car } = dcKit(add);
+  // a little joke from Dayton (Dec 21): off the left side, where a disc that fades too far ends up, a small kid holds the side of his head
+  // next to the disc that hit him, a paramedic checks on him, and an ambulance waits on the grass past the trail with its lights going
+  { const kx = 22, kz = 56.4, k = G(kx, kz, Math.atan2(-kx, -kz) + .5), skin = lam(0xe2b18e), shirt = lam(0xe0463a), shorts = lam(0x2f5d9a);
+    for (const sx of [-.055, .055]) { add(new THREE.CylinderGeometry(.042, .038, .3, 8), skin, sx, .15, 0, 0, k); add(new THREE.BoxGeometry(.08, .05, .13), lam(0xf2f2f2), sx, .025, .025, 0, k); }
+    add(new THREE.CylinderGeometry(.11, .12, .16, 12), shorts, 0, .36, 0, 0, k); add(new THREE.CylinderGeometry(.1, .12, .26, 12), shirt, 0, .55, 0, 0, k);
+    add(new THREE.SphereGeometry(.11, 14, 10), skin, 0, .8, 0, 0, k); add(new THREE.SphereGeometry(.113, 14, 8, 0, 6.3, 0, 1.4), lam(0xd9b067), 0, .82, -.005, 0, k);
+    for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(.012, 6, 5), lam(0x222222), sx * .035, .82, .1, 0, k); }
+    add(new THREE.TorusGeometry(.025, .006, 5, 10, Math.PI), lam(0x7a3b34), 0, .76, .102, 0, k); // an 'oh no' mouth
+    const ua = add(new THREE.CylinderGeometry(.03, .028, .2, 8), shirt, -.13, .68, 0, 0, k); ua.rotation.z = -1.1; const fa = add(new THREE.CylinderGeometry(.026, .024, .17, 8), skin, -.15, .8, 0, 0, k); fa.rotation.z = .35; add(new THREE.SphereGeometry(.034, 8, 6), skin, -.115, .86, .01, 0, k); // hand on the side of his head
+    const oa = add(new THREE.CylinderGeometry(.03, .026, .3, 8), shirt, .13, .5, 0, 0, k); oa.rotation.z = .2;
+    const star = lam(0xffd23f, { emissive: 0x6a5200 }); for (let s = 0; s < 4; s++) { const a = s / 4 * 6.283, m = add(new THREE.OctahedronGeometry(.035, 0), star, Math.cos(a) * .17, 1.02 + (s % 2) * .03, Math.sin(a) * .17, 0, k); m.scale.y = .5; } // cartoon stars round his head
+    const dk = G(kx - .7, kz + .5, .4); add(new THREE.CylinderGeometry(.105, .108, .028, 20), lam(0xff7a1a), 0, .02, 0, 0, dk); ob(kx, kz, .3, .9);
+    person(kx + 1, kz - .55, Math.atan2(-1, .55), 0x1f3a5f, 0x1c2430, 0x3a2a1e, 1); ob(kx + 1, kz - .55, .3, 1.8); // the paramedic
+    const ax = 30.6, az = 49.2, am = G(ax, az, .1), wht = lam(0xf4f4f2), red = lam(0xd2232a), glass = lam(0x1d252d), tire = lam(0x18181a), chrome = lam(0xb8bdc2);
+    add(new THREE.BoxGeometry(2.25, 2.35, 3.9), wht, 0, 1.6, -.9, 0, am); add(new THREE.BoxGeometry(2.1, 1.25, 2.1), wht, 0, 1.0, 2.05, 0, am); add(new THREE.BoxGeometry(1.9, .62, 1.2), glass, 0, 1.92, 1.6, 0, am);
+    add(new THREE.BoxGeometry(1.95, .5, .05), glass, 0, 1.92, 2.22, 0, am).rotation.x = -.35; add(new THREE.BoxGeometry(1.95, .9, .12), wht, 0, 1.92, 1.0, 0, am);
+    for (const sx of [-1.135, 1.135]) add(new THREE.BoxGeometry(.02, .3, 5.9), red, sx, 1.25, .1, 0, am); add(new THREE.BoxGeometry(2.27, .3, .02), red, 0, 1.25, -2.86, 0, am); add(new THREE.BoxGeometry(1.7, .16, .06), chrome, 0, .55, 3.12, 0, am);
+    for (const sx of [-.4, .4]) add(new THREE.BoxGeometry(.04, 1.7, .02), lam(0x2a2a2c), sx, 1.4, -2.86, 0, am); // the back doors
+    for (const wx of [-1, 1]) for (const wz of [-2.1, 1.95]) { const w = add(new THREE.CylinderGeometry(.42, .42, .3, 14), tire, wx, .42, wz, 0, am); w.rotation.z = Math.PI / 2; }
+    const LR = new THREE.MeshBasicMaterial({ color: 0xff2a2a }), LB = new THREE.MeshBasicMaterial({ color: 0x2a5cff }); add(new THREE.BoxGeometry(.9, .14, .3), LR, -.5, 2.85, 1.05, 0, am); add(new THREE.BoxGeometry(.9, .14, .3), LB, .5, 2.85, 1.05, 0, am);
+    for (const sx of [-.95, .95]) add(new THREE.BoxGeometry(.2, .14, .08), sx < 0 ? LR : LB, sx, 2.7, -2.86, 0, am);
+    H.amb = [LR, LB]; for (const dz of [-2.2, 0, 2.2]) ob(ax + Math.sin(.1) * dz, az + Math.cos(.1) * dz, 1.2, 2.8); }
   // the big blue spruce up by the street at the far end, and the young tree in its mulch ring by the kiosk
   H.trees = H.trees.filter(t => Math.hypot(t.x + 10, t.z - 93) > 4.2 && Math.hypot(t.x + 5.2, t.z - 5.6) > 2.5);
   for (const [x, z, r, k] of [[-10, 93, 3.3, 'p'], [-5.2, 5.6, 1.9, 'g']]) { const t = dcTree(x, z, r, k, .5); t.y = groundH(x, z); t.top = t.y + t.cb + t.ch; H.trees.push(t); }
@@ -2117,7 +2156,7 @@ function bakeParts(root, skip, mat) {
   root.add(new THREE.Mesh(g, mat));
 }
 function dcFarm() {
-  const fz = H.fenceZ = H.bz + 6.1, t = ctex(128, (g, s) => { g.clearRect(0, 0, s, s); g.lineWidth = 3; for (const [c, o] of [['rgba(70,78,84,.75)', 1.5], ['#dfe5e8', 0]]) { g.strokeStyle = c; for (let k = -4; k <= 8; k++) { const x = k * s / 4; g.beginPath(); g.moveTo(x + o, 0); g.lineTo(x + s + o, s); g.moveTo(x + s + o, 0); g.lineTo(x + o, s); g.stroke(); } } });
+  const fz = H.fenceZ = H.hz + 6.1, t = ctex(128, (g, s) => { g.clearRect(0, 0, s, s); g.lineWidth = 3; for (const [c, o] of [['rgba(70,78,84,.75)', 1.5], ['#dfe5e8', 0]]) { g.strokeStyle = c; for (let k = -4; k <= 8; k++) { const x = k * s / 4; g.beginPath(); g.moveTo(x + o, 0); g.lineTo(x + s + o, s); g.moveTo(x + s + o, 0); g.lineTo(x + o, s); g.stroke(); } } });
   OWN.add(t); t.anisotropy = grassTex.anisotropy;
   const ps = [], uv = [], ix = []; let n = 0; for (let x = -FENCE_W; x <= FENCE_W; x += 1, n++) { const y = groundH(x, fz); ps.push(x, y, fz, x, y + FENCE_H, fz); uv.push(x * 1.6, 0, x * 1.6, FENCE_H * 1.6); if (n) ix.push(n * 2 - 2, n * 2 - 1, n * 2, n * 2 - 1, n * 2 + 1, n * 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ps), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(ix); g.computeVertexNormals();
@@ -2166,11 +2205,12 @@ function fenceHit(Fl, dt) {
 let wetG = null;
 function buildHole(i) {
   perfHold = 3; perfSlow = 0; perfFast = 0; // a new hole takes a moment to settle, so its first frames don't count
+  if (HOLES[i] && HOLES[i].pins) setPin(HOLES, i, PINSEED);
   clearWorld(); const h = HOLES[i], si = CO.base != null && h.dc ? h.dc.i : i, sc = CO.base != null ? CO.base : CI; R = rng(1000 + si * 77 + sc * 5003); TH = THEMES[CO.th]; applyTheme(); /* Dry Creek is green with leaves again (Dayton, Dec 20); DC_WINTER kept below for a winter mode later */
   H = { i: i, si: si, sc: sc, par: h.par, len: h.len, ps: [], trees: [], ponds: [], chains: null, sway: { t: 9, ax: 0, az: 0 }, rivers: [], falls: [], cw: null, bare: false };
   if (h.nw && h.fall && !h.fp) { h.fp = 1; for (const c of h.cl) if (c.drop > 20 && !TH.lava) h.ponds.push({ t: c.t + 21 / h.len, off: h.fall * 28, r: 7.5 }); }
   for (let k = 0; k <= 60; k++) { const t = k / 60 * 1.12, p = pathPt(h, t); H.ps.push({ x: p.x, z: p.z, t: t }); }
-  const B = pathPt(h, 1); H.bx = B.x; H.bz = B.z;
+  const B = pathPt(h, 1); H.bx = B.x; H.bz = B.z; H.hx = h.home ? h.home.end : B.x; H.hz = h.home ? h.home.len : B.z; // H.hx/hz: the photo spot, which the scenery built round the basket stays tied to
   const fb = fbmN(si * 3 + 1 + sc * 11);
   if (h.dc) dcPrep(h);
   const raw = (x, z) => { const np = h.nw ? pathPos(x, z) : nearPath(x, z), dT = Math.hypot(x, z), dB = Math.hypot(x - H.bx, z - H.bz);
@@ -2710,7 +2750,7 @@ function makePlayers(list) {
 }
 function newRound() {
   makePlayers(ST.names.map((n, i) => { const nm = n || 'Player ' + (i + 1); return { n: nm, ch: myChar(nm.slice(0, 14)), xp: prof(nm.slice(0, 14)).xp }; }));
-  hole = 0; loadHole(0);
+  PINSEED = (Math.random() * 1e9) | 0; hole = 0; loadHole(0);
 }
 function clearPlayers() { for (const p of PL) { scene.remove(p.person); scene.remove(p.marker); disposeTree(p.person); disposeTree(p.marker); } PL = []; }
 function loadHole(i) {
@@ -2718,7 +2758,7 @@ function loadHole(i) {
   const order = PL.map((p, k) => k).sort((a, b) => { const la = PL[a].scores[i - 1], lb = PL[b].scores[i - 1]; return (la == null || lb == null) ? a - b : la - lb || a - b; });
   PL.forEach((p, k) => { p.x = 0; p.z = 0; p.strokes = 0; p.holed = false; p.teeOrder = order.indexOf(k); p.lastX = 0; p.lastZ = 0; p.marker.visible = false; });
   cur = -1; state = 'intro'; introT = 0; disc.visible = false; shadow.visible = false; trailCount = 0; trail.geometry.setDrawRange(0, 0);
-  setTxt('hcH', 'Hole ' + (i + 1) + ' · Par ' + H.par); const drop = Math.round((groundH(0, 0) - H.by) * FT), dtx = drop > 24 ? ' · ↓' + drop + ' ft' : drop < -24 ? ' · ↑' + -drop + ' ft' : ''; setTxt('hcP', Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (dtx || ' · ' + CO.n));
+  setTxt('hcH', 'Hole ' + (i + 1) + ' · Par ' + H.par + (HOLES[i].pinL && PINSEED != null ? ' · Basket ' + HOLES[i].pinL : '')); const drop = Math.round((groundH(0, 0) - H.by) * FT), dtx = drop > 24 ? ' · ↓' + drop + ' ft' : drop < -24 ? ' · ↑' + -drop + ' ft' : ''; setTxt('hcP', Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (dtx || ' · ' + CO.n));
   const mph = Math.round(H.wind.s * 2.237); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph wind');
   toast(HOLES[i].name || 'Hole ' + (i + 1), (HOLES[i].name ? 'Hole ' + (i + 1) + ' · ' : '') + 'Par ' + H.par + ' · ' + Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (HOLES[i].gap ? ' · carry the canyon' : drop > 60 ? ' · ' + drop + ' ft drop' : (H.ponds.length || H.rivers.length || (H.ck && H.ck.some(p => nearPath(p.x, p.z).d < 12))) ? (TH.lava ? ' · lava in play' : ' · water in play') : ''), true);
   camPos.set(H.bx + 6, H.by + 26, H.bz + 22); camLook.set(H.bx, H.by, H.bz);
@@ -2730,7 +2770,7 @@ function nextTurn() {
   const tee = left.filter(k => PL[k].strokes === 0).sort((a, b) => PL[a].teeOrder - PL[b].teeOrder);
   cur = tee.length ? tee[0] : left.sort((a, b) => distToBasket(PL[b]) - distToBasket(PL[a]))[0]; }
   const p = player(), d = distToBasket(p);
-  style = 0; loft = STYLES[0].def; if (p.strokes === 0 || p.disc == null || !DISCS[p.disc] || DISCS[p.disc].lv > p.level) p.disc = pickDisc(p, d); angleI = 1; // after the tee you keep the disc you just threw, so it never swaps colour on you (Dayton, Dec 21) hand = 1; stepN = 0; updStep();
+  style = fhOnly(p) ? 1 : 0; loft = STYLES[style].def; if (p.strokes === 0 || p.disc == null || !DISCS[p.disc] || DISCS[p.disc].lv > p.level) p.disc = pickDisc(p, d); angleI = 1; hand = STYLES[style].hand; stepN = 0; updStep(); // after the tee you keep the disc you just threw, so it never swaps colour on you (Dayton, Dec 21)
   // face roughly down the line, but never exactly at the target: the aiming is yours
   let base = Math.atan2(H.bx - p.x, H.bz - p.z); if (p.strokes === 0) { const q = pathPt(HOLES[hole], d > 70 ? .45 : .9); base = Math.atan2(q.x, q.z); }
   const off = (d <= PUTT_R ? .035 + Math.random() * .05 : d <= PUTT_FAR ? .02 + Math.random() * .03 : .06 + Math.random() * .1) * (Math.random() < .5 ? -1 : 1);
@@ -2907,7 +2947,7 @@ const _t = new V3(), _v = new V3(), _s = new V3();
    Local space: +z is down the throwing line, +x is the thrower's left side of it, y is up. Right-handed. */
 const LEG = .445, ARM = .29, SEGDN = new V3(0, -1, 0);
 function makePerson(col, who) {
-  const W = who === 'wyatt', D = who === 'dayton', Y = who === 'taylor', g = new THREE.Group(), tint = k => lam(new THREE.Color(col).multiplyScalar(k).getHex()), shirt = D ? lam(0x1f3158) : tint(1), dark = D ? lam(0x182645) : W ? lam(0x8a6a48) : tint(.72), skin = lam(W ? 0xe3b08c : 0xd9a47c), pants = lam(W ? 0x5a5348 : D ? 0xb59f78 : Y ? 0x6b7048 : 0x3b4250), shoe = lam(Y ? 0x7a4f2c : W ? 0x5b3a24 : 0xf1efe8), sole = lam(0x2a2a2a), cap = D ? tint(1) : lam(Y ? 0xd8bd84 : 0x2f5d3a), hair = lam(W ? 0x4a2f1e : Y ? 0xb98a4a : 0x3a2a1e), knit = lam(0x9a7650), U = g.userData;
+  const W = who === 'wyatt', D = who === 'dayton', Y = who === 'taylor', g = new THREE.Group(), tint = k => lam(new THREE.Color(col).multiplyScalar(k).getHex()), shirt = D ? lam(0x1f3158) : tint(1), dark = D ? lam(0x182645) : W ? lam(0x8a6a48) : tint(.72), skin = lam(W ? 0xe3b08c : 0xd9a47c), pants = lam(W ? 0x5a5348 : D ? 0xb59f78 : Y ? 0x6b7048 : 0x3b4250), shoe = lam(Y ? 0x7a4f2c : W ? 0x5b3a24 : 0xf1efe8), sole = lam(0x2a2a2a), cap = D ? tint(1) : lam(Y ? 0xd8bd84 : 0x2f5d3a), hair = lam(W ? 0x4a2f1e : Y ? 0xb98a4a : HAIRC[who] || 0x3a2a1e), knit = lam(0x9a7650), U = g.userData, HR = !!HAIRC[who], blk = lam(0x141414);
   const add = (geo, m, x, y, z, p) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (p || g).add(o); return o; }, ball = (m, x, y, z, sx, sy, sz, p) => { const o = add(new THREE.SphereGeometry(1, 18, 14), m, x, y, z, p); o.scale.set(sx, sy, sz); return o; };
   const limb = (r0, r1, len, m, jm) => { const o = new THREE.Group(); g.add(o); add(new THREE.CylinderGeometry(r0, r1, len, 10), m, 0, -len / 2, 0, o); add(new THREE.SphereGeometry(r0 * 1.02, 10, 8), jm || m, 0, 0, 0, o); return o; };
   U.sw = .205; U.hw = .085; U.note = W; U.torso = new THREE.Group(); g.add(U.torso); U.pelvis = new THREE.Group(); g.add(U.pelvis); const T = U.torso;
@@ -2923,8 +2963,18 @@ function makePerson(col, who) {
   const hd = U.head = new THREE.Group(); g.add(hd); ball(skin, 0, .12, 0, .115, .135, .125, hd);
   if (W) { const bd = add(new THREE.SphereGeometry(1, 18, 10, 0, 6.3, 1.75, 1.2), hair, 0, .112, .008, hd); bd.scale.set(.12, .136, .13); const hr = add(new THREE.SphereGeometry(1, 18, 10, 0, 6.3, 0, 1.3), hair, 0, .13, -.012, hd); hr.scale.set(.121, .142, .132); hr.rotation.x = -.22; }
   else if (Y) { const hr = add(new THREE.SphereGeometry(.13, 14, 8, 0, 6.3, 0, 1.75), hair, 0, .125, -.014, hd); hr.rotation.x = -.15; add(new THREE.CylinderGeometry(.235, .245, .014, 22), cap, 0, .185, 0, hd); add(new THREE.CylinderGeometry(.105, .132, .1, 16), cap, 0, .235, 0, hd); add(new THREE.CylinderGeometry(.134, .136, .028, 16), tint(1), 0, .203, 0, hd); }
+  else if (HR) { // Dayton's friends (Dec 21): their own hair and no cap
+    if (who === 'devan') { const hr = add(new THREE.SphereGeometry(.145, 16, 10, 0, 6.3, 0, 2.05), hair, 0, .118, -.01, hd); hr.scale.set(1.06, 1, 1.08); const R = rng(4242); // a shaggy brown mop with a fringe over the forehead
+      for (let k = 0; k < 15; k++) { const a = -1.15 + k / 14 * 2.3, b = ball(hair, Math.sin(a) * .118, .178 - Math.abs(a) * .035 + R() * .012, Math.cos(a) * .1, .036, .03 + R() * .012, .03, hd); b.rotation.z = a * .6; }
+      for (let k = 0; k < 18; k++) { const a = Math.PI * .55 + k / 17 * Math.PI * .9; ball(hair, Math.sin(a) * .13, .075 + R() * .05, Math.cos(a) * .125, .035, .045 + R() * .02, .03, hd); } }
+    else { const hr = add(new THREE.SphereGeometry(.13, 14, 8, 0, 6.3, 0, who === 'troy' ? 1.62 : who === 'oakley' ? 1.9 : 1.8), hair, 0, .12, -.014, hd); hr.rotation.x = -.12; if (who === 'oakley') hr.scale.set(1.04, 1.04, 1.05);
+      if (who === 'ronin') { hr.scale.set(1.05, 1.08, 1.05); add(new THREE.SphereGeometry(.05, 10, 8), hair, .02, .245, .02, hd).scale.set(1.4, .6, 1.2); } } } // Ronin's red hair sits a little fuller on top
   else { if (D) { const hr = add(new THREE.SphereGeometry(.13, 14, 8, 0, 6.3, 0, 1.8), hair, 0, .12, -.014, hd); hr.rotation.x = -.12; } add(new THREE.SphereGeometry(.132, 14, 8, 0, 6.3, 0, 1.45), cap, 0, .14, -.004, hd); const br = add(new THREE.CylinderGeometry(.1, .1, .014, 14), cap, 0, .165, .115, hd); br.scale.set(.95, 1, 1.15); br.rotation.x = .12; }
   const fz = W ? .004 : 0; for (const sd of [-1, 1]) { if (D) ball(sole, sd * .043, .128, .112, .037, .025, .016, hd); else add(new THREE.SphereGeometry(.014, 8, 6), sole, sd * .045, .125, .118 + fz, hd); add(new THREE.SphereGeometry(.024, 8, 6), skin, sd * .115, .115, 0, hd); if (D || W) { const a = add(new THREE.BoxGeometry(.006, .008, .12), sole, sd * .108, .13, .06, hd); a.rotation.y = sd * .12; } if (W) add(new THREE.TorusGeometry(.034, .0055, 6, 18), sole, sd * .043, .125, .131, hd); }
+  if (who === 'ronin') for (const sd of [-1, 1]) { add(new THREE.TorusGeometry(.033, .005, 6, 18), blk, sd * .045, .126, .124, hd); const a = add(new THREE.BoxGeometry(.006, .008, .12), blk, sd * .108, .13, .06, hd); a.rotation.y = sd * .12; }
+  if (who === 'ronin') add(new THREE.BoxGeometry(.026, .006, .006), blk, 0, .13, .128, hd);
+  if (who === 'oakley') { for (const sd of [-1, 1]) { const f = add(new THREE.TorusGeometry(.036, .009, 4, 4), blk, sd * .046, .127, .124, hd); f.rotation.z = Math.PI / 4; f.scale.set(1.15, .78, 1); const a = add(new THREE.BoxGeometry(.01, .016, .12), blk, sd * .108, .135, .06, hd); a.rotation.y = sd * .12; add(new THREE.SphereGeometry(.006, 8, 6), lam(0xf2f2f2), sd * .085, .145, .13, hd); }
+    add(new THREE.BoxGeometry(.03, .012, .01), blk, 0, .135, .13, hd); } // Meta smart glasses: thick black frames with the little camera lights at the corners
   if (W) add(new THREE.BoxGeometry(.026, .006, .006), sole, 0, .13, .134, hd); add(new THREE.SphereGeometry(W ? .021 : .019, 8, 6), skin, 0, .1, .127 + fz * 1.6, hd); if (who && who !== 'rookie') { const m = add(new THREE.TorusGeometry(.032, .006, 5, 12, 2.2), lam(0x8a3b34), 0, .078, .115 + (W ? .016 : 0), hd); m.rotation.z = Math.PI + .47; m.rotation.x = .12; }
   U.legs = [-1, 1].map(() => { const f = new THREE.Group(); g.add(f); add(new THREE.BoxGeometry(.1, .07, .25), shoe, 0, 0, .05, f); add(new THREE.BoxGeometry(.105, .022, .26), sole, 0, -.042, .05, f); if (Y) { const s = add(new THREE.CylinderGeometry(.055, .052, .12, 10), lam(0xe9e2cf), 0, .09, -.01, f); s.castShadow = false; } return { a: limb(.088, .066, LEG, pants), b: limb(.066, .048, LEG, Y ? skin : pants, pants), f: f }; });
   U.arms = [-1, 1].map(s => { const h = add(new THREE.SphereGeometry(.05, 10, 8), skin, 0, 0, 0); h.scale.set(1, 1.15, .8); return { a: W ? limb(.06, .05, ARM, knit) : limb(.06, .05, ARM, shirt, dark), b: W ? limb(.044, .034, ARM, knit) : limb(.044, .034, ARM, skin), h: h }; });
@@ -3126,7 +3176,8 @@ function renderBag() { const p = player(); if (!p) return; const d = DISCS[p.dis
   $('dDot').style.background = d.css; setTxt('dName', d.n); setTxt('dNums', d.t + ' · ' + d.nums);
   setTxt('bStyle', STYLES[style].n); setTxt('bAngle', style === 2 ? ANGLES[angleI].t : ANGLES[angleI].n); p.person.userData.hm.color.setHex(d.col); }
 function setDisc(i) { const p = player(); if (state !== 'aim' || !p || DISCS[i].lv > p.level) return; p.disc = i; p.pref[rangeCat(distToBasket(p))] = i; renderBag(); predKey = ''; }
-function toggleStyle() { if (state !== 'aim') return; const was = STYLES[style], keep = loft - was.def; style = (style + 1) % STYLES.length; const S = STYLES[style]; hand = S.hand; loft = style === 1 ? clamp(S.def + keep, S.lo, S.hi) : S.def; angleI = 1; renderBag(); updMeter(true);
+const fhOnly = p => !!(p && charOf(p.ch).fh); // Troy only ever throws forehand (Dayton, Dec 21)
+function toggleStyle() { if (state !== 'aim') return; const was = STYLES[style], keep = loft - was.def; style = fhOnly(player()) ? (style === 1 ? 2 : 1) : (style + 1) % STYLES.length; // Troy: forehand or a forehand-grip tomahawk, never backhand const S = STYLES[style]; hand = S.hand; loft = style === 1 ? clamp(S.def + keep, S.lo, S.hi) : S.def; angleI = 1; renderBag(); updMeter(true);
   if (style === 2) setInfo('Up and over, finishes left', 2.2); if (style === 3) setInfo('Rolls along the ground: Hyzer curves left, Anhyzer right', 2.8); }
 function setAngle(i) { if (state !== 'aim') return; angleI = clamp(i, 0, 2); renderBag(); }
 function toggleMap() { if (state === 'aim') mapView = !mapView; }
@@ -3268,11 +3319,11 @@ function netTurn(d) { // whose throw is next; finishes the hole (and the round) 
     d.P.forEach(p => { p.sc[d.hole] = p.h ? p.s : holes[d.hole].par + 3; }); d.hole++;
     d.P.forEach((p, k) => { Object.assign(p, blank()); if (p.out && d['B' + k] > p.out) p.out = 0; });
     if (d.hole >= holes.length || d.P.every(p => p.out)) { d.status = 'over'; return; } }
-  const B = pathPt(holes[d.hole], 1), far = p => Math.hypot(B.x - p.x, B.z - p.z), left = d.P.map((p, k) => k).filter(k => !done(d.P[k])), ord = netOrder(d), tee = left.filter(k => !d.P[k].s).sort((a, b) => ord.indexOf(a) - ord.indexOf(b));
+  setPin(holes, d.hole, d.created | 0); const B = pathPt(holes[d.hole], 1), far = p => Math.hypot(B.x - p.x, B.z - p.z), left = d.P.map((p, k) => k).filter(k => !done(d.P[k])), ord = netOrder(d), tee = left.filter(k => !d.P[k].s).sort((a, b) => ord.indexOf(a) - ord.indexOf(b));
   d.t = tee.length ? tee[0] : left.sort((a, b) => far(d.P[b]) - far(d.P[a]))[0];
 }
 function netStart() { // round begins on this phone, or this phone comes back to it
-  const d = NET.doc; clearPlayers(); audioInit(); show(null); paused = false; CI = d.ci; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th];
+  const d = NET.doc; PINSEED = d.created | 0; clearPlayers(); audioInit(); show(null); paused = false; CI = d.ci; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th];
   makePlayers(d.players.map((p, i) => ({ n: p.n, ch: p.ch, xp: i === NET.seat ? prof(p.n).xp : p.xp || 0 }))); NET.showHole = d.hole - 1; NET.seen = {}; if (d.th) NET.seen[d.th.id] = 1; hole = -1; if (d.status === 'over') { NET.showHole = HOLES.length - 1; hole = HOLES.length - 1; buildHole(hole); } netApply(); netBack();
 }
 function netApply() { // put this phone exactly where the saved game is
@@ -3360,7 +3411,7 @@ function stepCourse(d) { const L = tierList(), k = L.indexOf(CO.base != null ? C
 for (const bt of document.querySelectorAll('#cTier button')) bt.onclick = () => { ST.tier = bt.dataset.tier; save(); const L = tierList(); if (L.indexOf(CO.base != null ? CO.base : CI) < 0) setCourse(L[0]); else renderCourse(); };
 function setCourse(i) { CI = (i + COURSES.length) % COURSES.length; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; ST.course = CI; save(); buildHole(0); renderCourse(); }
 $('cPrev').onclick = () => stepCourse(-1); $('cNext').onclick = () => stepCourse(1);
-function toTitle() { if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
+function toTitle() { PINSEED = null; if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
 function menuNav(p) {
   const scr = curScr; if (!scr) return; const items = Array.prototype.filter.call(scr.querySelectorAll('[data-nav]'), e => e.offsetParent !== null); if (!items.length) return;
   const ay = p.ax[1] || 0, axx = p.ax[0] || 0; let sv = ay < -.6 ? 1 : ay > .6 ? 2 : 0; const se = sv !== stickNav ? sv : 0; stickNav = sv;
