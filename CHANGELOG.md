@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.43 (in progress)
+Dry Creek hole 2 from Dayton's tee photo and the tee sign:
+- More room behind the basket: 1350 North and everything past it now sit about 23 feet farther back, so there are about 58 feet of park between the basket and the road (it was about 35).
+- A boulder wall like the one on hole 5 now runs along the road behind the basket, off to its left: three rows of big granite boulders on the park side of the curb with a river-rock slope in front. Discs bounce off it.
+- The basket moved about 11 feet left, out from under the trees on the right and into the middle of the fairway. It is still 291 feet, par 3, the B position on the sign.
+
 ## 1.42 (released 2026-12-21)
 Dry Creek feels more like the real park, from Dayton's pick of all five ideas:
 - Hole lengths and pars: all 12 holes already match the posted numbers for the 2026 layout (UDisc's Main 12, par 37). The hole card at the top left now shows the posted length on holes 4, 7, 8 and 12, where it used to read a few feet short because the basket sits off to one side.
