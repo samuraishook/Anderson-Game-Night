@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.43 (in progress)
+## 1.43 (released 2026-12-21)
 Dry Creek hole 2 from Dayton's tee photo and the tee sign:
 - More room behind the basket: 1350 North and everything past it now sit about 23 feet farther back, so there are about 58 feet of park between the basket and the road (it was about 35).
 - A boulder wall like the one on hole 5 now runs along the road behind the basket, off to its left: three rows of big granite boulders on the park side of the curb with a river-rock slope in front. Discs bounce off it.
