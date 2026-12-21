@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.48 (released December 21, 2026)
+A gag for Devan, at Dayton's request:
+- Pick the Devan character and, on Dry Creek hole 1, two cartoon police officers walk up before his first throw and ask: "Hey, are you Devan? We have some questions about a kid that got hit by a disc earlier." Tap the speech bubble (or press a button on a controller) and play goes on as usual. It happens once per round.
+
 ## 1.47 (released 2026-12-19)
 A big Dry Creek update from Dayton's notes:
 - Hole 7: the big willows on the left now stand in one straight row leading down to the basket, with the clutter between them cleared. The basket stays where it was.

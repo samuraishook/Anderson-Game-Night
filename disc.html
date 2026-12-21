@@ -887,6 +887,7 @@ function buildLife(h) {
 }
 function scare(x, z) { if (H && H.pets) for (const a of H.pets) { const d = Math.hypot(a.x - x, a.z - z); if (d < 13 && a.st !== 'flee' && !a.k.owl) { a.st = 'flee'; a.t = 2.6 + Math.random() * 1.6; a.yaw = Math.atan2(a.x - x, a.z - z) + (Math.random() - .5) * .7; } } }
 function updLife(dt) {
+  copsUpd(dt);
   if (!H) return; const cp = camera.position, T = performance.now() / 1000; if (H.amb) { const f = Math.floor(T * 3.2) % 2; H.amb[0].color.setHex(f ? 0xff2a2a : 0x4a0c0c); H.amb[1].color.setHex(f ? 0x1a2a55 : 0x2a5cff); } // the ambulance lights on hole 1 watTex.offset.y = (watTex.offset.y - dt * (TH.lava ? .05 : .22)) % 1; fallTex.offset.y = (fallTex.offset.y - dt * 1.5) % 1; clouds.position.set(cp.x, 0, cp.z); if (H.mtn) { H.mtn.position.x = cp.x; H.mtn.position.z = cp.z; } clouds.rotation.y += dt * .0016; if (stars.visible) stars.position.copy(cp);
   if (motes.visible) { const M = TH.mote, p = motes.geometry.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) { a[i] += (Math.sin(T * .7 + i) * .5 + H.wx * .25) * dt; a[i + 1] += (M[2] + Math.sin(T * .9 + i * 1.7) * .35) * dt; a[i + 2] += (Math.cos(T * .6 + i) * .5 + H.wz * .25) * dt; for (let j = 0; j < 3; j++) { const c = j === 0 ? cp.x : j === 1 ? cp.y : cp.z, e = j === 1 ? 7 : 18; if (a[i + j] < c - e) a[i + j] += 2 * e; else if (a[i + j] > c + e) a[i + j] -= 2 * e; } } p.needsUpdate = true; if (TH.stars) motes.material.opacity = .6 + .4 * Math.sin(T * 2.2); }
   for (const a of H.pets || []) { a.t -= dt; const k = a.k, g = a.g; if (Math.abs(a.x - cp.x) + Math.abs(a.z - cp.z) > 190) { g.visible = false; continue; } g.visible = true;
@@ -2824,6 +2825,18 @@ function loadHole(i) {
   toast(HOLES[i].name || 'Hole ' + (i + 1), (HOLES[i].name ? 'Hole ' + (i + 1) + ' · ' : '') + 'Par ' + H.par + ' · ' + Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (HOLES[i].gap ? ' · carry the canyon' : drop > 60 ? ' · ' + drop + ' ft drop' : (H.ponds.length || H.rivers.length || (H.ck && H.ck.some(p => nearPath(p.x, p.z).d < 12))) ? (TH.lava ? ' · lava in play' : ' · water in play') : ''), true);
   camPos.set(H.bx + 6, H.by + 26, H.bz + 22); camLook.set(H.bx, H.by, H.bz);
 }
+// Dayton's gag (Dec 21): pick Devan and two police officers walk up to him on Dry Creek hole 1 before his first throw, with a question about that kid
+let COPS = null;
+function copsGo(p) { const a = aimYaw, fx = Math.sin(a), fz = Math.cos(a), lx = Math.cos(a), lz = -Math.sin(a), L = [];
+  for (const [f, l] of [[3.1, 1.05], [3.7, -.55]]) { const m = makePerson(0x2b4a7a, 'cop'); standPose(m); scene.add(m); const tx = p.x + fx * f + lx * l, tz = p.z + fz * f + lz * l; L.push({ m: m, sx: tx + fx * 9 + lx * 6, sz: tz + fz * 9 + lz * 6, tx: tx, tz: tz }); }
+  COPS = { p: p, L: L, t: 0, talk: 0 }; paused = true; charging = false; }
+function copsUpd(dt) { if (!COPS) return; const C = COPS; C.t += dt; const k = ease(clamp(C.t / 2.4, 0, 1));
+  for (const c of C.L) { const x = lerp(c.sx, c.tx, k), z = lerp(c.sz, c.tz, k); c.m.position.set(x, groundH(x, z) + (k < 1 ? Math.abs(Math.sin(C.t * 8)) * .04 : 0), z); c.m.rotation.y = k < 1 ? Math.atan2(c.tx - c.sx, c.tz - c.sz) : Math.atan2(C.p.x - x, C.p.z - z); }
+  if (C.t > 2.5 && !C.talk) { C.talk = 1; const o = document.createElement('div'); o.id = 'copTalk'; o.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding-top:16vh;cursor:pointer';
+    const b = document.createElement('div'); b.style.cssText = 'position:relative;max-width:min(86vw,420px);background:#fff;color:#14202e;border-radius:18px;padding:14px 18px 12px;font:700 19px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);text-align:center';
+    b.innerHTML = '<div style="font-size:13px;color:#2b4a7a;letter-spacing:.04em;margin-bottom:4px">LEHI POLICE</div>“Hey, are you Devan? We have some questions about a kid that got hit by a disc earlier.”<div style="font-size:13px;font-weight:600;color:#6a7480;margin-top:8px">Tap to keep playing</div><div style="position:absolute;left:50%;bottom:-12px;margin-left:-12px;border:12px solid transparent;border-bottom:0;border-top-color:#fff"></div>';
+    o.appendChild(b); o.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); copsDone(); }); document.body.appendChild(o); } }
+function copsDone(now) { if (!COPS) return; const o = document.getElementById('copTalk'); if (o) o.remove(); for (const c of COPS.L) { scene.remove(c.m); disposeTree(c.m); } COPS = null; if (now) paused = false; else setTimeout(() => { if (!COPS) paused = false; }, 250); }
 function nextTurn() {
   if (NET.on) netPut(); else {
   const left = PL.map((p, k) => k).filter(k => !PL[k].holed);
@@ -2837,7 +2850,7 @@ function nextTurn() {
   const off = (d <= PUTT_R ? .035 + Math.random() * .05 : d <= PUTT_FAR ? .02 + Math.random() * .03 : .06 + Math.random() * .1) * (Math.random() < .5 ? -1 : 1);
   aimYaw = base + off;
   turfAt(p.x, p.z);
-  power = 0; charging = false; state = netMine() ? 'aim' : 'watch'; NET.look = null; NET.aimK = ''; NET.idle = 0; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
+  if (COPS) copsDone(true); power = 0; charging = false; state = netMine() ? 'aim' : 'watch'; if (state === 'aim' && charOf(p.ch).id === 'devan' && CO.th === 'drycreek' && HOLES[hole] && HOLES[hole].dc && HOLES[hole].dc.i === 0 && p.strokes === 0 && !p.copped) { p.copped = 1; copsGo(p); } NET.look = null; NET.aimK = ''; NET.idle = 0; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
   p.marker.visible = false; for (const o of PL) o.person.visible = o === p;
   p.person.position.set(p.x, groundH(p.x, p.z), p.z); p.throwT = 0; p.kind = 0;
   setTxt('turnT', (NET.on && netMine() ? 'Your turn' : p.name) + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft');
@@ -3008,7 +3021,7 @@ const _t = new V3(), _v = new V3(), _s = new V3();
    Local space: +z is down the throwing line, +x is the thrower's left side of it, y is up. Right-handed. */
 const LEG = .445, ARM = .29, SEGDN = new V3(0, -1, 0);
 function makePerson(col, who) {
-  const W = who === 'wyatt', D = who === 'dayton', Y = who === 'taylor', g = new THREE.Group(), tint = k => lam(new THREE.Color(col).multiplyScalar(k).getHex()), shirt = D ? lam(0x1f3158) : tint(1), dark = D ? lam(0x182645) : W ? lam(0x8a6a48) : tint(.72), skin = lam(W ? 0xe3b08c : 0xd9a47c), pants = lam(W ? 0x5a5348 : D ? 0xb59f78 : Y ? 0x6b7048 : 0x3b4250), shoe = lam(Y ? 0x7a4f2c : W ? 0x5b3a24 : 0xf1efe8), sole = lam(0x2a2a2a), cap = D ? tint(1) : lam(Y ? 0xd8bd84 : 0x2f5d3a), hair = lam(W ? 0x4a2f1e : Y ? 0xb98a4a : HAIRC[who] || 0x3a2a1e), knit = lam(0x9a7650), U = g.userData, HR = !!HAIRC[who], blk = lam(0x141414);
+  const W = who === 'wyatt', D = who === 'dayton', Y = who === 'taylor', g = new THREE.Group(), tint = k => lam(new THREE.Color(col).multiplyScalar(k).getHex()), shirt = D ? lam(0x1f3158) : tint(1), dark = D ? lam(0x182645) : W ? lam(0x8a6a48) : tint(.72), skin = lam(W ? 0xe3b08c : 0xd9a47c), pants = lam(W ? 0x5a5348 : D ? 0xb59f78 : Y ? 0x6b7048 : who === 'cop' ? 0x172034 : 0x3b4250), shoe = lam(Y ? 0x7a4f2c : W ? 0x5b3a24 : 0xf1efe8), sole = lam(0x2a2a2a), cap = D ? tint(1) : lam(Y ? 0xd8bd84 : who === 'cop' ? 0x172034 : 0x2f5d3a), hair = lam(W ? 0x4a2f1e : Y ? 0xb98a4a : HAIRC[who] || 0x3a2a1e), knit = lam(0x9a7650), U = g.userData, HR = !!HAIRC[who], blk = lam(0x141414);
   const add = (geo, m, x, y, z, p) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (p || g).add(o); return o; }, ball = (m, x, y, z, sx, sy, sz, p) => { const o = add(new THREE.SphereGeometry(1, 18, 14), m, x, y, z, p); o.scale.set(sx, sy, sz); return o; };
   const limb = (r0, r1, len, m, jm) => { const o = new THREE.Group(); g.add(o); add(new THREE.CylinderGeometry(r0, r1, len, 10), m, 0, -len / 2, 0, o); add(new THREE.SphereGeometry(r0 * 1.02, 10, 8), jm || m, 0, 0, 0, o); return o; };
   U.sw = .205; U.hw = .085; U.note = W; U.torso = new THREE.Group(); g.add(U.torso); U.pelvis = new THREE.Group(); g.add(U.pelvis); const T = U.torso;
@@ -3028,6 +3041,7 @@ function makePerson(col, who) {
     add(new THREE.BoxGeometry(.2, .03, .014), web, 0, .31, .126, T0); // chest strap
     const rt = new THREE.Group(); rt.position.set(.175, .2, -.2); rt.rotation.z = -.08; T0.add(rt); add(new THREE.CylinderGeometry(.013, .013, .68, 10), lam(0xbfc4c9), 0, .3, 0, rt); add(new THREE.CylinderGeometry(.019, .019, .14, 10), web, 0, -.02, 0, rt);
     for (const yy of [.16, .38]) add(new THREE.CylinderGeometry(.016, .016, .018, 10), lam(0x8a9096), 0, yy, 0, rt); const hdR = add(new THREE.CylinderGeometry(.04, .04, .024, 16), lam(0xff6b1a), 0, .655, 0, rt); hdR.rotation.x = Math.PI / 2; add(new THREE.SphereGeometry(.03, 12, 8), lam(0xffa45c), 0, .655, .014, rt).scale.set(1, 1, .4); } // the orange sticky head on top
+  if (who === 'cop') { add(new THREE.BoxGeometry(.055, .065, .015), lam(0xe8c547, { emissive: 0x3a2c00 }), .075, .47, .128, T); add(new THREE.BoxGeometry(.33, .05, .26), sole, 0, .08, 0, T); } // a gold badge and a duty belt
   const hd = U.head = new THREE.Group(); g.add(hd); ball(skin, 0, .12, 0, .115, .135, .125, hd);
   if (W) { const bd = add(new THREE.SphereGeometry(1, 18, 10, 0, 6.3, 1.75, 1.2), hair, 0, .112, .008, hd); bd.scale.set(.12, .136, .13); const hr = add(new THREE.SphereGeometry(1, 18, 10, 0, 6.3, 0, 1.3), hair, 0, .13, -.012, hd); hr.scale.set(.121, .142, .132); hr.rotation.x = -.22; }
   else if (Y) { const hr = add(new THREE.SphereGeometry(.13, 14, 8, 0, 6.3, 0, 1.75), hair, 0, .125, -.014, hd); hr.rotation.x = -.15; add(new THREE.CylinderGeometry(.235, .245, .014, 22), cap, 0, .185, 0, hd); add(new THREE.CylinderGeometry(.105, .132, .1, 16), cap, 0, .235, 0, hd); add(new THREE.CylinderGeometry(.134, .136, .028, 16), tint(1), 0, .203, 0, hd); }
@@ -3219,6 +3233,7 @@ function gameInput(dt) {
   if (p) { const ry = p.ax[3] || 0; if (Math.abs(ry) > .25) ay -= Math.sign(ry) * (Math.abs(ry) - .25) / .75; }
   ay += nudgeV * .7; if (state === 'aim' && ay) aimUp(ay * 20 * dt);
   ax += nudge * .32; if (state === 'aim') aimYaw -= ax * aimRate * dt;
+  if (COPS && COPS.talk && (KE.Space || KE.Enter || (p && (p.edge(0) || p.edge(1))))) copsDone();
   const holdDown = !!K.Space || (p && (p.cur[0] || (p.gp.buttons[7] && p.gp.buttons[7].value > .4)));
   if (holdDown && state === 'aim' && !charging) startCharge(); else if (!holdDown && charging && !thr.classList.contains('act')) releaseCharge();
   if (state === 'aim') {
@@ -3482,7 +3497,7 @@ function stepCourse(d) { const L = tierList(), k = L.indexOf(CO.base != null ? C
 for (const bt of document.querySelectorAll('#cTier button')) bt.onclick = () => { ST.tier = bt.dataset.tier; save(); const L = tierList(); if (L.indexOf(CO.base != null ? CO.base : CI) < 0) setCourse(L[0]); else renderCourse(); };
 function setCourse(i) { CI = (i + COURSES.length) % COURSES.length; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; ST.course = CI; save(); buildHole(0); renderCourse(); }
 $('cPrev').onclick = () => stepCourse(-1); $('cNext').onclick = () => stepCourse(1);
-function toTitle() { PINSEED = null; if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
+function toTitle() { PINSEED = null; if (COPS) copsDone(true); if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
 function menuNav(p) {
   const scr = curScr; if (!scr) return; const items = Array.prototype.filter.call(scr.querySelectorAll('[data-nav]'), e => e.offsetParent !== null); if (!items.length) return;
   const ay = p.ax[1] || 0, axx = p.ax[0] || 0; let sv = ay < -.6 ? 1 : ay > .6 ? 2 : 0; const se = sv !== stickNav ? sv : 0; stickNav = sv;
