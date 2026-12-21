@@ -142,6 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #windArrow{width:18px;height:18px}
 #turn{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);padding:7px 16px;border-radius:999px;font-size:15px;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:50vw;overflow:hidden}
 #turn.mapHide{opacity:0;pointer-events:none}
+#chat{position:fixed;left:50%;bottom:calc(190px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,420px);padding:14px 16px 12px;border-radius:18px;z-index:45;pointer-events:auto}#chat .who{font-size:13px;opacity:.75;margin-bottom:4px}#chat p{margin:0 0 10px;font-size:17px;line-height:1.3}#chat .ans{display:flex;flex-direction:column;gap:8px}#chat .ans button{width:100%;margin:0}
 #aceFx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 #aceFx i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:aceFall linear forwards}
 @keyframes aceFall{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
@@ -273,6 +274,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 
 <div id="hud">
   <div id="holeCard" class="sign"><div class="h lil" id="hcH">Hole 1</div><div class="p" id="hcP">Par 3 · 262 ft</div><div id="wind"><svg id="windArrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 L15 10 H11.5 V18 H8.5 V10 H5 Z" fill="#cfe9ff"/></svg><span id="windT">Calm</span></div></div>
+  <div id="chat" class="glass" style="display:none"></div>
   <div id="turn" class="glass"><i id="turnDot"></i><span id="turnT">Player 1</span></div>
   <div id="tr"><button class="sign ib" id="bMap" data-nav>Map</button><button class="sign ib" id="bCard" data-nav>Card</button><button class="sign ib" id="bPause" data-nav aria-label="Pause">II</button></div>
   <div id="toast" class="lil"></div>
@@ -301,6 +303,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="cPick" class="sign"><button id="cPrev" data-nav aria-label="Previous course">◀</button><div class="ci"><div class="lil" id="cName"></div><div id="cSub"></div><div id="cMeta"></div><div id="cDots"></div></div><button id="cNext" data-nav aria-label="Next course">▶</button></div>
   <div id="cLay" aria-label="Dry Creek layout"></div>
   <button class="btn sec" id="bNight" data-nav>Night mode: off</button>
+  <button class="btn sec" id="bSpk" data-nav>Speaker: off</button>
   <div id="players"></div>
   <button class="btn sec" id="bAdd" data-nav>+ Add player</button>
   <button class="btn go lil" id="bPlay" data-nav>Tee off on this phone</button>
@@ -319,7 +322,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <p style="margin:0 0 8px"><b>Discs have four flight numbers</b> — <b>Speed | Glide | Turn | Fade</b>. Speed = how far it can go. Glide = how long it floats. Turn (negative) = drifts right early on a backhand. Fade = hooks left at the end. Tap the disc to open your bag.</p>
   <p style="margin:0 0 8px"><b>Three throws.</b> Tap <b>Backhand</b> to switch to <b>Forehand</b> (bends the other way) or <b>Tomahawk</b> (overhand: it goes up and over, flips upside down and finishes left). Tomahawks are great for getting over trees. Discs with more fade go farther.</p>
   <p style="margin:0 0 8px"><b>Play online.</b> Tap <b>Play online with a code</b>, start a game, and share the 4-letter code. Up to 6 people each play on their own phone and see every throw. If someone walks away for a minute, you can skip them; they get par + 3 for that hole and can come back on the next one.</p>
-  <p style="margin:0 0 8px"><b>Level up</b> by playing: par +20 XP, birdie +40, eagle +80, ace +200, finishing a round +50, winning +40. New levels unlock new discs — 47 in all — and new <b>characters</b>: Taylor at level 3, Dayton at level 5 and Mr. Therapist Wyatt at level 8. Pick yours under Characters on the main screen. Levels save to each player's name.</p>
+  <p style="margin:0 0 8px"><b>Level up</b> by playing: par +20 XP, birdie +40, eagle +80, ace +200, finishing a round +50, winning +40. New levels unlock new discs — 67 in all — and new <b>characters</b>: Taylor at level 3, Dayton at level 5 and Mr. Therapist Wyatt at level 8. Pick yours under Characters on the main screen. Levels save to each player's name.</p>
   <p style="margin:0 0 8px"><b>Cliffs, canyons and boulders.</b> Off a cliff, discs fly much farther than usual, so a big drop can carry you 500 feet or more. Land in a canyon and you rethrow with a penalty. Discs bounce off boulders and tumble down steep rock. Tap <b>New</b> on the main screen to see the 15 new courses.</p>
   <p style="margin:0 0 8px"><b>Water and lava are out of bounds</b>: one penalty throw. Hyzer bends the disc more, anhyzer bends it the other way. Wind pushes it too.</p>
   <p style="margin:0"><b>Controller:</b> left stick aims (right stick fine aim, and up/down for height) · hold A or RT to throw · LB/RB change disc · X throw style · D-pad up/down angle · D-pad left/right step out · Y map · View card · Menu pause. <b>Keyboard:</b> arrows aim, up/down for height (Shift = fine), hold Space, Q/E disc, B bag, F throw style, R angle, Z/C step out, M map, Tab card, Esc pause.</p>
@@ -432,7 +435,9 @@ const DISCS = [
   // more discs (Dayton, Dec 21): overstable ones that fight back to the left, stable ones that fly straight, and understable ones that turn right
   ['Granite', 'Putter', 3, 3, 0, 3, 3, '#8c8f94'], ['Slickrock', 'Approach', 4, 3, 0, 4, 6, '#c2593a'], ['Wolverine', 'Midrange', 5, 4, 0, 3, 9, '#5b3a29'], ['Ironside', 'Fairway', 9, 4, 0, 4, 13, '#3c4a5c'], ['Tempest', 'Distance', 12, 5, 0, 4, 19, '#7a1f3d'],
   ['Bluebird', 'Putter', 2, 4, 0, 1, 1, '#6cb4ee'], ['Spanish Fork', 'Midrange', 5, 5, 0, 1, 4, '#d1b05c'], ['Kokanee', 'Fairway', 7, 5, -1, 1, 7, '#f06b5b'], ['Uinta', 'Distance', 11, 5, -1, 2, 15, '#2e7d5b'],
-  ['Paper Plane', 'Fairway', 6, 6, -4, 0, 1, '#f5f5f0'], ['Firefly', 'Putter', 2, 5, -2, 0, 2, '#d9f25c'], ['Hummingbird', 'Midrange', 5, 6, -3, 0, 5, '#3fd6c8'], ['Driftwood', 'Fairway', 8, 6, -4, 1, 10, '#c9b79c'], ['Moonglow', 'Distance', 11, 6, -4, 1, 17, '#9fa8ff']
+  ['Paper Plane', 'Fairway', 6, 6, -4, 0, 1, '#f5f5f0'], ['Firefly', 'Putter', 2, 5, -2, 0, 2, '#d9f25c'], ['Hummingbird', 'Midrange', 5, 6, -3, 0, 5, '#3fd6c8'], ['Driftwood', 'Fairway', 8, 6, -4, 1, 10, '#c9b79c'], ['Moonglow', 'Distance', 11, 6, -4, 1, 17, '#9fa8ff'],
+  // Dayton's picks (Dec 21), flying to the makers' own flight numbers; plain discs in our own colours
+  ['Buzzz', 'Midrange', 5, 4, -1, 1, 1, '#f2c14e'], ['Reign', 'Midrange', 5, 4, 0, 4, 1, '#5b6c8f'], ['Judge', 'Putter', 2, 4, 0, 1, 1, '#f7f7f2'], ['DD3', 'Distance', 12, 5, -1, 3, 1, '#e4572e'], ['7/5/0/2', 'Fairway', 7, 5, 0, 2, 1, '#4cc9a0'], ['Stag', 'Fairway', 8, 6, -1, 2, 1, '#a66cff']
 ].map((a, i) => { const d = { n: a[0], t: a[1], s: a[2], g: a[3], u: a[4], f: a[5], lv: a[6], css: a[7], nw: i >= 47 };
   d.vmax = 19 + d.s * .8; d.k = .23 - d.s * .0045 - d.g * .008; d.vl = 12.6 + d.s * .4 - (d.g - 4) * .45; d.lift = Math.min(.997, .965 + d.g * .005);
   d.col = parseInt(d.css.slice(1), 16); d.putter = d.t === 'Putter'; d.nums = d.s + ' | ' + d.g + ' | ' + d.u + ' | ' + d.f; return d; });
@@ -1053,7 +1058,11 @@ function dcBig(h, r, ten) {
   if (w7) { H.trees = H.trees.filter(t => t.pine || !in7(t)); dcWillow7(K); }
   const two = DC.dry && h.dc.j === 1; if (two) for (const t of H.trees) if (!t.pine && Math.hypot(t.x + 7.5, t.z - 4.1) < 1.2) { t.cr = 4.6; t.photo = 1; t.st = 4; t.tall = 1.25; }
   for (const t of H.trees.slice().sort((a, b) => (b.photo || 0) - (a.photo || 0) || Math.hypot(a.x, a.z) * .25 + nearPath(a.x, a.z).d - Math.hypot(b.x, b.z) * .25 - nearPath(b.x, b.z).d)) { if (pick.length >= (ten ? 8 : two ? 1 : DC.dry && h.dc.j === 3 ? 4 : DC.dry && h.dc.j === 11 ? 9 : 17)) break; if (DC.dry && h.dc.j === 11 && pick.length === 0 && !t.photo) continue; if (two && !t.photo) continue; if (DC.dry && h.dc.j >= 2 && h.dc.j <= 7 && h.dc.j !== 6 && !t.photo) continue; if (w7 && in7(t)) continue; if (t.pine || t.nt || t.sap || t.z < -14 || t.z > h.len + 16 || (!t.photo && nearPath(t.x, t.z).d > 30) || pick.some(q => Math.hypot(q.x - t.x, q.z - t.z) < 3.4)) continue; pick.push(t); }
-  const gone = new Set(pick.concat(pick.map(t => t.kid))); H.trees = H.trees.filter(t => !gone.has(t)); for (const t of pick) dcHero(K, t, r, h); H.hero = pick; if (ten) dcTen(K, r); K.done();
+  const gone = new Set(pick.concat(pick.map(t => t.kid)));
+  if (w7) { const row = pick.filter(t => !t.pine && !t.photo && t.x > 2 && t.z > 8 && t.z < 72).sort((a, b) => a.z - b.z), n = row.length; // hole 7: one straight row of willows on the left, leading down to the basket (Dayton, Dec 21)
+    row.forEach((t, k) => { const f = n > 1 ? k / (n - 1) : 0; t.x = lerp(10.5, 9.2, f); t.z = lerp(28, 66, f); t.la = (k % 2 ? .25 : -.25); t.kid = null; });
+    for (const t of H.trees) if (!pick.includes(t) && !t.pine && !t.photo && !t.blue && !t.post && t.x > 2 && t.x < 18 && t.z > 26 && t.z < 72 && !(t.nt && t.x < 9.5 && t.z < 26)) { gone.add(t); if (t.kid) gone.add(t.kid); } }
+  H.trees = H.trees.filter(t => !gone.has(t)); for (const t of pick) dcHero(K, t, r, h); H.hero = pick; if (ten) dcTen(K, r); K.done();
 }
 function dcTen(K, r) {
   const L = K.L, solidL = K.solidL, roots = K.roots10, B = K.B;
@@ -1560,14 +1569,17 @@ function dcHole3(h, add) {
     // wooden power poles between the road and the wall, every 48 m, with three wires
     const wood = lam(0x8f7a5e), pts = []; for (let k = 0; k < P.length; k += 48) { const p = P[k], x = p.x + p.nx * 6.5, z = p.z + p.nz * 6.5; if (Math.hypot(x, z) > 330) continue; const g = G(x, z, Math.atan2(p.ux, p.uz) + Math.PI / 2); add(new THREE.CylinderGeometry(.12, .17, 11.5, 8), wood, 0, 5.75, 0, 0, g); add(new THREE.BoxGeometry(2.2, .12, .12), wood, 0, 10.8, 0, 0, g); pts.push({ x: x, z: z, y: groundH(x, z), ux: p.nx, uz: p.nz, px: -p.nz, pz: p.nx }); }
     const lm = new THREE.LineBasicMaterial({ color: 0x2a2a2c }); for (const o of [-.95, 0, .95]) for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = []; for (let k = 0; k <= 8; k++) { const f = k / 8; L.push(new V3(lerp(a.x, b.x, f) + a.px * o * 0 + (a.uz * o), lerp(a.y, b.y, f) + 10.9 - Math.sin(f * Math.PI) * .9, lerp(a.z, b.z, f) - (a.ux * o))); } world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(L), lm)); }
-    // the tan concrete sound wall along I-15, seen from about eight degrees right of the line round to the right
-    { const tan = [.78, .73, .64], dk = [.66, .61, .53], W = line(17, 8, 175); for (let i = 0; i < W.length - 1; i += 3) { const a = W[i], b = W[Math.min(i + 3, W.length - 1)], ya = groundH(a.x, a.z), yb = groundH(b.x, b.z); dcQuad(K, [a.x, ya - .3, a.z], [b.x, yb - .3, b.z], [b.x, yb + 4.6, b.z], [a.x, ya + 4.6, a.z], (i / 3) % 2 ? tan : [.75, .7, .61]); if (i % 6 === 0) { const nx = (b.z - a.z) * .2, nz = -(b.x - a.x) * .2; dcQuad(K, [a.x - nx, ya - .3, a.z - nz], [a.x + nx * .2, ya - .3, a.z + nz * .2], [a.x + nx * .2, ya + 4.9, a.z + nz * .2], [a.x - nx, ya + 4.9, a.z - nz], dk); } } }
+    // the tan concrete sound wall along I-15, the whole way along the road (Dayton, Dec 21)
+    { const tan = [.78, .73, .64], dk = [.66, .61, .53], W = line(17, -85, 175); for (let i = 0; i < W.length - 1; i += 3) { const a = W[i], b = W[Math.min(i + 3, W.length - 1)], ya = groundH(a.x, a.z), yb = groundH(b.x, b.z); dcQuad(K, [a.x, ya - .3, a.z], [b.x, yb - .3, b.z], [b.x, yb + 4.6, b.z], [a.x, ya + 4.6, a.z], (i / 3) % 2 ? tan : [.75, .7, .61]); if (i % 6 === 0) { const nx = (b.z - a.z) * .2, nz = -(b.x - a.x) * .2; dcQuad(K, [a.x - nx, ya - .3, a.z - nz], [a.x + nx * .2, ya - .3, a.z + nz * .2], [a.x + nx * .2, ya + 4.9, a.z + nz * .2], [a.x - nx, ya + 4.9, a.z - nz], dk); } } }
     // the tall highway light, the big sign on its pole seen side-on over the wall, and the cell tower beyond the far end
     { const p = at(29, 12), g = G(p.x, p.z, p.ry), gm = lam(0x9a9ea3); add(new THREE.CylinderGeometry(.13, .22, 15, 10), gm, 0, 7.5, 0, 0, g); add(new THREE.BoxGeometry(.5, .22, .9), gm, 0, 15, .3, 0, g); }
     { const p = at(39, 24), g = G(p.x, p.z, p.ry), st = lam(0x5e6266); add(new THREE.CylinderGeometry(.35, .4, 13, 12), st, 0, 6.5, 0, 0, g); add(new THREE.BoxGeometry(.7, 3.2, 1.2), st, 0, 13.6, 0, 0, g); add(new THREE.BoxGeometry(.5, 1.2, 2.2), st, 0, 12.4, 1.2, 0, g); }
     { const p = at(0, 55), g = G(p.x, p.z, 0), st = lam(0xb4b8bc); add(new THREE.CylinderGeometry(.35, .6, 26, 8), st, 0, 13, 0, 0, g); for (let k = 0; k < 3; k++) { const a = k * 2.094; for (const y of [22.5, 25]) add(new THREE.BoxGeometry(.3, 1.6, .12), lam(0xdcdfe2), Math.sin(a) * 1.1, y, Math.cos(a) * 1.1, a, g); add(new THREE.BoxGeometry(2.4, .12, .12), st, Math.sin(a) * .6, 24, Math.cos(a) * .6, a + Math.PI / 2, g); } }
     // cars on Frontage Road: a red one and a grey one
     { const p = at(-1, 2), q = at(4, -2); car(p.x, p.z, p.ry + Math.PI, 0x9e1d1d, 'car'); car(q.x, q.z, q.ry, 0x6d7278, 'suv'); } }
+  { const rk = lam(0xb9b1a3), R3 = rng(3313), a0 = Math.atan2(H.bx, H.bz); if (!H.bould) H.bould = []; // a low curve of rocks about 30 feet behind the basket (Dayton, Dec 21)
+    for (let a = -.85; a <= .85; a += .085) { const rr = 9.1 + Math.sin(a * 3.1) * .5, x = H.bx + Math.sin(a0 + a) * rr, z = H.bz + Math.cos(a0 + a) * rr, rad = .26 + R3() * .26, m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), rk), y = groundH(x, z);
+      m.position.set(x + (R3() - .5) * .3, y + rad * .3, z + (R3() - .5) * .3); m.scale.set(rad * 1.25, rad * .75, rad); m.rotation.set(R3(), R3() * 6, R3()); m.castShadow = m.receiveShadow = true; world.add(m); H.bould.push({ x: m.position.x, y: y + rad * .3, z: m.position.z, r: rad }); } }
   const mat = lam(0xffffff); mat.vertexColors = true; dcBMesh(K, mat);
 }
 // shared winter touches for the photo holes: the mando sign on a tree with its drop zone, light blue or white guards round the young trees with
@@ -1910,7 +1922,7 @@ function dcTownPlace(h) {
   T.homes.forEach((o, k) => { const p = dcXf(d, o.x, o.y); if (Math.hypot(p.x - cx, p.z - cz) > 720) return; const np = nearPath(p.x, p.z).d; if (np < 24) return;
     const wx = o.ux * d.fy - o.uy * d.fx, wz = o.ux * d.fx + o.uy * d.fy, q = { x: p.x, z: p.z, rot: Math.atan2(wx, wz), t: o.t, k: k, np: np };
     (inG(p, 14) && np < 240 ? det : far).push(q); });
-  det.sort((a, b) => a.np - b.np); while (det.length > 60) far.push(det.pop());
+  det.sort((a, b) => a.np - b.np); while (det.length > 60) far.push(det.pop()); if (DC.dry && d.j === 2) { det.length = 0; far.length = 0; } // hole 3 shows no houses, only the freeway wall (Dayton, Dec 21)
   const runs = (Ls, m, w) => { const out = []; for (const L0 of Ls) { let L = []; for (const q of L0) { const p = dcXf(d, q[0], q[1]); if (inG(p, m) && nearPath(p.x, p.z).d > w) L.push(p); else { if (L.length > 1) out.push(L); L = []; } } if (L.length > 1) out.push(L); } return out; };
   H.town = { det: det, far: far, streets: runs(T.streets, 4, 14), fences: runs(T.fences, 3, 10), cx: cx, cz: cz, S: S, front: [] };
   if (d.j <= 1) { // holes 1 and 2, from the photos: the houses across Nuttall Drive on the right face the park, with their own front yards and side fences
@@ -2272,7 +2284,7 @@ function buildHole(i) {
   for (let k = 0; k < Math.round(h.dens * 6); k++) { const t = .22 + R() * .6, p = pathPt(h, t); place(p.x + (R() - .5) * tfw * 1.6, p.z + (R() - .5) * 6, true); }
   for (let k = 0; k < N; k++) { const t = -.15 + R() * 1.35, p = pathPt(h, clamp(t, 0, 1.15)), q = pathPt(h, clamp(t, 0, 1.15) + .01), dl = Math.hypot(q.x - p.x, q.z - p.z) || 1, side = R() < .5 ? -1 : 1, off = tfw + 1 + Math.pow(R(), 1.4) * 58;
     let x = p.x + (q.z - p.z) / dl * off * side, z = p.z - (q.x - p.x) / dl * off * side; if (t < 0) { z = t * 60; x = (R() - .5) * 90; } place(x, z, false); } }
-  buildTrees(); buildDetail(tfw); turfInit(); if (h.dc) { if (DC.dry) { dcSuburb(); dryMtn(h, H.bx / 2, h.len / 2); } else dcHills(); } else buildMountains(); if (h.nw) buildFeatures(h); buildLife(h); H.walk = null; if (h.dc && DC.dry) dcWalkers(h); nightLamps(h);
+  buildTrees(); buildDetail(tfw); turfInit(); if (h.dc) { if (DC.dry) { dcSuburb(); dryMtn(h, H.bx / 2, h.len / 2); } else dcHills(); } else buildMountains(); if (h.nw) buildFeatures(h); buildLife(h); H.walk = null; if (h.dc && DC.dry) dcWalkers(h); nightLamps(h); spkProp();
   H.wind = { s: R() * 4.4, a: R() * 6.283 }; if (NET.on && NET.doc && NET.doc.created) { const w = rng((NET.doc.created % 1e9) + i * 97); H.wind = { s: w() * 4.4, a: w() * 6.283 }; } H.wx = Math.sin(H.wind.a) * H.wind.s; H.wz = Math.cos(H.wind.a) * H.wind.s;
   // freeze static objects so the renderer skips their matrix maths every frame
   world.traverse(o => { if (o === world || o.userData.dyn) return; o.updateMatrix(); o.matrixAutoUpdate = false; });
@@ -2539,22 +2551,63 @@ function turfAt(px, pz) { const T = H.turf; if (!T) return; const R = rng(((px *
 /* ---- people out walking the park paths, some with a dog on a leash (Dayton, Dec 21). They walk to the end of a path and turn back.
    They never stop a disc and are only animated when the camera is near. ---- */
 function dcWalkers(h) { H.walk = []; const hi = ST.gfx === 'high', r = rng(6600 + H.si * 17 + H.sc * 3), L0 = (H.pave || []).filter(q => !q.road && !q.lot && q.L.length > 1).map(q => { let len = 0; for (let i = 0; i < q.L.length - 1; i++) len += Math.hypot(q.L[i + 1].x - q.L[i].x, q.L[i + 1].z - q.L[i].z); let lo = -1, hi = -1; for (let d = 0; d <= len; d += 2) { const a = walkAt(q.L, d); if (nearPath(a.x, a.z).d < 55 && a.z > -30 && a.z < h.len + 30) { if (lo < 0) lo = d; hi = d; } } return { q: q, len: len, lo: Math.max(1, lo), hi: Math.min(len - 1, hi) }; }).filter(o => o.hi - o.lo > 20); // only the stretch of each path you can see from this hole
-  if (!L0.length) return; const N = hi ? 4 : 2, COATS = [0x2f5f9a, 0x8a2f2f, 0x3f6a3a, 0x5a4a6a, 0x2a2c30, 0xc28a2a, 0x6b6e72], DOGS = [[0xb07a3a, 0xf0e2c8], [0x2a2624, 0x2a2624], [0xe8d8b8, 0xf4ecdc], [0x6a4a32, 0xc89a62]];
+  if (!L0.length) return; const N = hi ? 4 : 2;
+  for (let n = 0; n < N; n++) { const o = L0[(r() * L0.length) | 0], w = dcFigure(r, r() < .6, 0); Object.assign(w, { L: o.q.L, len: o.len, lo: o.lo, hi: o.hi, d: lerp(o.lo, o.hi, r()), dir: r() < .5 ? 1 : -1, v: 1.1 + r() * .35, side: (r() < .5 ? -1 : 1) * Math.min(.6, o.q.w * .5) }); H.walk.push(w); updWalker(w, 0, true); }
+  for (let n = 0; n < (hi ? 4 : 2); n++) { const o = L0[(r() * L0.length) | 0], w = dcFigure(r, false, 1); Object.assign(w, { L: o.q.L, len: o.len, lo: o.lo, hi: o.hi, d: lerp(o.lo, o.hi, r()), dir: r() < .5 ? 1 : -1, v: 3.4 + r() * 1.8, side: (r() < .5 ? -1 : 1) * Math.min(.45, o.q.w * .35) }); H.walk.push(w); updWalker(w, 0, true); } } // kids biking the paths
+// one park visitor: a walker (with a dog if asked) or a kid on a bike (Dec 21)
+const DC_COATS_DOGS = (() => { const COATS = [0x2f5f9a, 0x8a2f2f, 0x3f6a3a, 0x5a4a6a, 0x2a2c30, 0xc28a2a, 0x6b6e72], DOGS = [[0xb07a3a, 0xf0e2c8], [0x2a2624, 0x2a2624], [0xe8d8b8, 0xf4ecdc], [0x6a4a32, 0xc89a62]]; return { COATS, DOGS }; })();
+function dcFigure(r, dog, bike) { const { COATS, DOGS } = DC_COATS_DOGS;
   const box = (g, w, hh, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), lam(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; }, piv = (g, x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); return p; };
-  for (let n = 0; n < N; n++) { const o = L0[(r() * L0.length) | 0], s = .7 + r() * .45, g = new THREE.Group(), coat = COATS[(r() * COATS.length) | 0], pants = r() < .5 ? 0x2b3442 : 0x3a3d42, legs = [], arms = [];
+  const s = bike ? .56 + r() * .14 : .7 + r() * .45, g = new THREE.Group(), coat = COATS[(r() * COATS.length) | 0], pants = r() < .5 ? 0x2b3442 : 0x3a3d42, legs = [], arms = [];
     for (const sx of [-.1, .1]) { const p = piv(g, sx, .9 * s, 0); box(p, .14, .86 * s, .16, pants, 0, -.43 * s, 0); box(p, .15, .1, .27, 0x2a2522, 0, -.86 * s + .05, .05); legs.push(p); }
     box(g, .42, .62 * s, .25, coat, 0, 1.2 * s, 0); for (const sx of [-.27, .27]) { const p = piv(g, sx, 1.46 * s, 0); box(p, .1, .58 * s, .12, coat, 0, -.29 * s, 0); box(p, .09, .09, .09, 0xd8ad8a, 0, -.6 * s, 0); arms.push(p); }
     const hd = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), lam(0xd8ad8a)); hd.position.y = 1.62 * s; g.add(hd); const hat = new THREE.Mesh(new THREE.SphereGeometry(.127, 10, 6, 0, 6.3, 0, 1.4), lam(r() < .5 ? 0x2a2a2c : 0x6a4a32)); hat.position.y = 1.65 * s; g.add(hat);
-    g.traverse(q => q.userData.dyn = 1); world.add(g); const w = { g: g, L: o.q.L, len: o.len, lo: o.lo, hi: o.hi, d: lerp(o.lo, o.hi, r()), dir: r() < .5 ? 1 : -1, v: 1.1 + r() * .35, ph: r() * 6.28, legs: legs, arms: arms, s: s, side: (r() < .5 ? -1 : 1) * Math.min(.6, o.q.w * .5) };
-    if (r() < .6) { const dg = new THREE.Group(), k = .7 + r() * .6, C = DOGS[(r() * DOGS.length) | 0], dl = []; box(dg, .2 * k, .2 * k, .52 * k, C[0], 0, .36 * k, 0); box(dg, .17 * k, .16 * k, .2 * k, C[0], 0, .5 * k, .3 * k); box(dg, .1 * k, .08 * k, .1 * k, C[1], 0, .46 * k, .43 * k); for (const sx of [-.06, .06]) box(dg, .04 * k, .08 * k, .04 * k, C[0], sx * k, .6 * k, .27 * k);
+    g.traverse(q => q.userData.dyn = 1); world.add(g); const w = { g: g, ph: r() * 6.28, legs: legs, arms: arms, s: s, side: 0, dir: 1 };
+    if (dog) { const dg = new THREE.Group(), k = .7 + r() * .6, C = DOGS[(r() * DOGS.length) | 0], dl = []; box(dg, .2 * k, .2 * k, .52 * k, C[0], 0, .36 * k, 0); box(dg, .17 * k, .16 * k, .2 * k, C[0], 0, .5 * k, .3 * k); box(dg, .1 * k, .08 * k, .1 * k, C[1], 0, .46 * k, .43 * k); for (const sx of [-.06, .06]) box(dg, .04 * k, .08 * k, .04 * k, C[0], sx * k, .6 * k, .27 * k);
       const tl = piv(dg, 0, .42 * k, -.26 * k); box(tl, .04 * k, .04 * k, .2 * k, C[0], 0, .05 * k, -.08 * k); tl.rotation.x = .7; for (const [sx, sz] of [[-.07, .18], [.07, .18], [-.07, -.18], [.07, -.18]]) { const p = piv(dg, sx * k, .28 * k, sz * k); box(p, .06 * k, .28 * k, .06 * k, C[0], 0, -.14 * k, 0); dl.push(p); }
       dg.traverse(q => q.userData.dyn = 1); world.add(dg); const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)); const ln = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xb8242a })); ln.frustumCulled = false; ln.userData.dyn = 1; world.add(ln); w.dog = { g: dg, legs: dl, tail: tl, k: k, ln: ln, ph: r() * 6.28 }; }
-    H.walk.push(w); updWalker(w, 0, true); } }
+    if (bike) { const bc = [0xe63946, 0x1d8fe0, 0x2bb673, 0xf4a300, 0x9b5de5][(r() * 5) | 0], fr = lam(bc), wl = [], seat = .62, lift = seat - .9 * s; g.children.slice().forEach(c => { c.position.y += lift; });
+      for (const wz of [-.42, .42]) { const p = new THREE.Group(); p.position.set(0, .24, wz); g.add(p); const t = new THREE.Mesh(new THREE.TorusGeometry(.22, .028, 6, 18), lam(0x1b1d20)); t.rotation.y = Math.PI / 2; p.add(t); for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.012, .42, .012), lam(0xbfc4c9)); sp.rotation.x = k * 1.05; p.add(sp); } wl.push(p); }
+      const bar = (x0, y0, z0, x1, y1, z1, rr) => { const a = new V3(x0, y0, z0), b = new V3(x1, y1, z1), m = new THREE.Mesh(new THREE.CylinderGeometry(rr || .025, rr || .025, a.distanceTo(b), 6), fr); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); g.add(m); };
+      bar(0, .24, -.42, 0, .3, 0); bar(0, .3, 0, 0, seat - .04, -.12); bar(0, seat - .04, -.12, 0, .24, -.42); bar(0, seat - .04, -.12, 0, .62, .34); bar(0, .3, 0, 0, .62, .34); bar(0, .62, .34, 0, .24, .42); bar(-.22, .74, .36, .22, .74, .36, .02); bar(0, .62, .34, 0, .74, .36);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(.12, .04, .24), lam(0x1b1d20)); st.position.set(0, seat, -.12); g.add(st); const hm = new THREE.Mesh(new THREE.SphereGeometry(.135 * s / .63, 10, 6, 0, 6.3, 0, 1.4), lam(bc)); hm.position.y = 1.67 * s + lift; g.add(hm);
+      w.bike = { wl: wl }; for (const a of w.arms) a.rotation.x = -1.15; g.traverse(q => q.userData.dyn = 1); }
+    return w; }
+/* ---- Dry Creek visitors (Dayton, Dec 21): about one turn in ten a neighbour walking a dog comes over for a chat, with answers to tap,
+   and now and then someone walks across the fairway, so you wait for them to pass before throwing. Only on your own turn, and only on this phone. ---- */
+const CHATS = [
+  ['Nice day for a round! How are you throwing today?', [['Pretty good so far!', 'Love to hear it. Go get that birdie!'], ['Rough start, honestly', 'Shake it off. The next hole is always kinder.'], ['Just out here for fun', 'That is the best way to play!']]],
+  ['Mind if {dog} says hi? {dog} loves disc golfers.', [['Of course! Hi buddy', '{dog} says hi back. Have a great round!'], ['What kind of dog is that?', 'The best kind, a rescue mutt. Good luck out there!'], ['Sorry, I am mid-round', 'No worries, we will let you focus!']]],
+  ['Watch that creek. I fished a disc out of it last week!', [['Was it a blue one?', 'Ha! It was pink. Somebody is still looking for it.'], ['I have lost a few in there', 'Haven’t we all. Throw it smooth!'], ['It won’t get mine today', 'That’s the spirit!']]],
+  ['You play here a lot? I keep meaning to try it.', [['All the time, you should!', 'Okay, you talked me into it. Enjoy your round!'], ['A couple times a week', 'Lucky. Have fun out there!'], ['Grab a putter and join in', 'Next time for sure. Good luck!']]],
+  ['Did you see the ducks down by the bridge?', [['Yeah, they are everywhere!', 'They run this park. Have a good one!'], ['Not yet, I’ll look', 'Keep an eye out. Good luck!'], ['As long as they stay off the fairway', 'Ha! I’ll tell them. Enjoy!']]],
+  ['Is it hard? It looks like golf, but with frisbees.', [['Easy to learn, hard to master', 'Sounds just like golf. Have fun!'], ['Way harder than it looks', 'Then I’ll stick to walking. Good luck!'], ['Want to watch this throw?', 'Sure! Okay, no pressure.']]],
+  ['Cold one today! Do the discs fly different in winter?', [['They get stiffer in the cold', 'Huh, I never knew that. Stay warm!'], ['Not that I can tell', 'Fair enough. Have a good round!'], ['My arm does, that’s for sure', 'Ha! Good luck out there.']]]];
+const DOGN = ['Biscuit', 'Luna', 'Moose', 'Penny', 'Scout', 'Bear', 'Daisy', 'Otis'];
+function visitTurn(p, d) { H.chat = null; chatHide(); if (!H.dc || !DC.dry || state !== 'aim' || (NET.on && !netMine())) return; const q = Math.random();
+  if (q < .1 && d > 9) visitChat(p); else if (q < .26 && d > 30) visitCross(p, d); }
+function visitChat(p) { const a = aimYaw + (Math.random() < .5 ? -1 : 1) * (.65 + Math.random() * .4), w = dcFigure(Math.random, true, 0), S = { x: p.x + Math.sin(a) * 16, z: p.z + Math.cos(a) * 16 }, E = { x: p.x + Math.sin(a) * 2.4, z: p.z + Math.cos(a) * 2.4 };
+  Object.assign(w, { L: [S, E], len: 13.6, lo: 0, hi: 13.6, d: 0, v: 1.35, once: 'chat' }); H.walk.push(w); updWalker(w, 0, true); H.chat = { w: w, open: false }; }
+function visitCross(p, d) { const k = Math.min(d * .45, 45), fx = Math.sin(aimYaw), fz = Math.cos(aimYaw), sd = Math.random() < .5 ? 1 : -1, px = fz * sd, pz = -fx * sd, cx = p.x + fx * k, cz = p.z + fz * k, n = Math.random() < .35 ? 2 : 1;
+  for (let i = 0; i < n; i++) { const w = dcFigure(Math.random, Math.random() < .5, 0), o = 6.5 + i * 1.6, S = { x: cx + px * o + fx * i * .9, z: cz + pz * o + fz * i * .9 }, E = { x: cx - px * 26 + fx * i * .9, z: cz - pz * 26 + fz * i * .9 }, L = Math.hypot(E.x - S.x, E.z - S.z);
+    Object.assign(w, { L: [S, E], len: L, lo: 0, hi: L, d: 0, v: 1.6 + Math.random() * .2, once: 'cross' }); H.walk.push(w); updWalker(w, 0, true); }
+  setInfo(n > 1 ? 'People walking through: let them pass before you throw' : 'Someone’s walking through: let them pass before you throw', 3); }
+function crossBlock() { const p = player(); if (!p || !H || !H.walk) return false; const fx = Math.sin(aimYaw), fz = Math.cos(aimYaw), far = distToBasket(p) + 12;
+  return H.walk.some(w => { if (w.once !== 'cross' || w.gone) return false; const dx = w.g.position.x - p.x, dz = w.g.position.z - p.z, al = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return al > 1.5 && al < far && lat < 6; }); }
+function chatHide() { const c = $('chat'); if (c) c.style.display = 'none'; }
+function chatOpen(w) { if (!H.chat || H.chat.w !== w) return; if (state !== 'aim') { chatLeave(w); return; } H.chat.open = true; const C = CHATS[(Math.random() * CHATS.length) | 0], dog = DOGN[(Math.random() * DOGN.length) | 0], f = t => t.split('{dog}').join(dog), el = $('chat');
+  el.innerHTML = ''; const h = document.createElement('div'); h.className = 'who'; h.textContent = 'A neighbour walking ' + dog; const t = document.createElement('p'); t.textContent = f(C[0]); const b = document.createElement('div'); b.className = 'ans'; el.append(h, t, b);
+  for (const [ans, rep] of C[1]) { const bt = document.createElement('button'); bt.className = 'btn sec'; bt.textContent = ans; bt.onclick = e => { e.stopPropagation(); t.textContent = f(rep); b.innerHTML = ''; setTimeout(() => chatLeave(w), 2400); }; b.appendChild(bt); }
+  el.style.display = 'block'; }
+function chatLeave(w) { chatHide(); if (H.chat && H.chat.w === w) H.chat = null; if (w.gone) return; const x = w.g.position.x, z = w.g.position.z, a = Math.random() * 6.283, E = { x: x + Math.sin(a) * 30, z: z + Math.cos(a) * 30 }; Object.assign(w, { L: [{ x: x, z: z }, E], len: 30, lo: 0, hi: 30, d: 0, v: 1.35, once: 'leave', v0: 0 }); }
 function walkAt(L, d) { for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); if (d <= l || i === L.length - 2) { const f = clamp(d / (l || 1), 0, 1); return { x: lerp(a.x, b.x, f), z: lerp(a.z, b.z, f), ux: (b.x - a.x) / (l || 1), uz: (b.z - a.z) / (l || 1) }; } d -= l; } return { x: L[0].x, z: L[0].z, ux: 0, uz: 1 }; }
-function updWalker(w, dt, force) { const cp = camera.position; w.d += w.v * w.dir * dt; if (w.d > w.hi) { w.d = w.hi; w.dir = -1; } else if (w.d < w.lo) { w.d = w.lo; w.dir = 1; }
+function updWalker(w, dt, force) { if (w.gone) return; const cp = camera.position; w.d += w.v * w.dir * dt;
+  if (w.once && w.d >= w.hi) { w.d = w.hi; if (w.once === 'chat') { if (!w.v0) { w.v0 = 1; w.v = 0; chatOpen(w); } } else { w.gone = true; w.g.visible = false; if (w.dog) w.dog.g.visible = w.dog.ln.visible = false; return; } }
+  else if (w.d > w.hi) { w.d = w.hi; w.dir = -1; } else if (w.d < w.lo) { w.d = w.lo; w.dir = 1; }
   const a = walkAt(w.L, w.d), fx = a.ux * w.dir, fz = a.uz * w.dir, x = a.x - fz * w.side, z = a.z + fx * w.side; w.g.position.set(x, groundH(x, z), z); let dy = Math.atan2(fx, fz) - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += force ? dy : dy * (1 - Math.exp(-6 * dt));
   const far = Math.abs(x - cp.x) + Math.abs(z - cp.z) > 220; w.g.visible = !far; if (w.dog) { w.dog.g.visible = w.dog.ln.visible = !far; } if (far && !force) return;
-  w.ph += dt * w.v * 4.6; const sw = Math.sin(w.ph) * .5; w.legs[0].rotation.x = sw; w.legs[1].rotation.x = -sw; w.arms[0].rotation.x = -sw * .7; w.arms[1].rotation.x = sw * .7;
+  if (w.bike) { w.ph += dt * w.v * 1.9; const c = Math.sin(w.ph) * .55; w.legs[0].rotation.x = -.75 + c; w.legs[1].rotation.x = -.75 - c; for (const wl of w.bike.wl) wl.rotation.x += w.v * dt / .22; } // pedalling
+  else { w.ph += dt * w.v * 4.6; const sw = w.v ? Math.sin(w.ph) * .5 : 0; w.legs[0].rotation.x = sw; w.legs[1].rotation.x = -sw; w.arms[0].rotation.x = -sw * .7; w.arms[1].rotation.x = sw * .7; }
   if (w.dog) { const D = w.dog, o = 1.1 + Math.sin(w.ph * .23) * .3, dx = x - fz * -o * Math.sign(w.side || 1) + fx * (1 + Math.sin(w.ph * .17) * .4), dz = z + fx * -o * Math.sign(w.side || 1) + fz * (1 + Math.sin(w.ph * .17) * .4); D.g.position.set(dx, groundH(dx, dz), dz); D.g.rotation.y = w.g.rotation.y + Math.sin(w.ph * .3) * .25; D.ph += dt * w.v * 9;
     const s2 = Math.sin(D.ph) * .55; D.legs[0].rotation.x = s2; D.legs[3].rotation.x = s2; D.legs[1].rotation.x = -s2; D.legs[2].rotation.x = -s2; D.tail.rotation.y = Math.sin(D.ph * 1.6) * .6;
     const P = D.ln.geometry.attributes.position, hd = w.arms[w.side > 0 ? 0 : 1], hp = _dp.set(0, -.6 * w.s, 0); hd.localToWorld(hp); P.setXYZ(0, hp.x, hp.y, hp.z); P.setXYZ(1, dx + fx * .26 * D.k, groundH(dx, dz) + .5 * D.k, dz + fz * .26 * D.k); P.needsUpdate = true; } }
@@ -2562,19 +2615,27 @@ function updWalker(w, dt, force) { const cp = camera.position; w.d += w.v * w.di
 const NIGHT = { fog: 0x0b1322, lo: [.07, .1, .19], hi: [.01, .015, .05], hs: 0x5a70a0, hg: 0x161d29, li: [.46, .34], sunc: 0xa9bfff, stars: 1, mote: null };
 const nightTh = () => ST.night ? Object.assign({}, TH, NIGHT) : TH;
 const lampTex = ctex(128, (g, s) => { const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, 'rgba(255,222,160,1)'); gr.addColorStop(.35, 'rgba(255,205,130,.55)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); }); KEEP.add(lampTex);
+// the speaker (Dayton, Dec 21): a little Bluetooth speaker on the tee. The page can't sign in to Spotify itself, so the button opens Spotify
+// and asks the phone to let the game's sounds play over your music instead of stopping it.
+function spkProp() { H.spk = null; if (!ST.spk) return; const g = new THREE.Group(), x = -1.9, z = -.6; g.position.set(x, groundH(x, z), z); g.rotation.y = .5; world.add(g);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .32, 20), lam(0x2a2d33)); body.rotation.z = Math.PI / 2; body.position.y = .12; g.add(body);
+  const ring = new THREE.MeshBasicMaterial({ color: 0x1ed760 }); for (const sx of [-.165, .165]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.095, .014, 8, 24), ring); r.rotation.y = Math.PI / 2; r.position.set(sx, .12, 0); g.add(r); const c = new THREE.Mesh(new THREE.CircleGeometry(.08, 20), lam(0x15171b)); c.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2; c.position.set(sx * 1.01, .12, 0); g.add(c); }
+  const st = new THREE.Mesh(new THREE.BoxGeometry(.26, .02, .08), lam(0x15171b)); st.position.y = .01; g.add(st); H.spk = { g: g, ring: ring }; }
+function spkAudio() { try { if (navigator.audioSession) navigator.audioSession.type = ST.spk ? 'ambient' : 'auto'; } catch (e) {} }
 function nightLamps(h) { H.lamps = []; H.nl = null; if (!ST.night) return; const hi = ST.gfx === 'high', post = lam(0x2b2e33), bulb = new THREE.MeshBasicMaterial({ color: 0xfff2cc }), halo = new THREE.SpriteMaterial({ map: lampTex, color: 0xffe2b0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), pool = new THREE.MeshBasicMaterial({ map: lampTex, color: 0xffcf8a, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
-  const ok = (x, z) => !nearPond(x, z, 1) && !H.trees.some(t => !t.nt && Math.hypot(t.x - x, t.z - z) < t.tr + 1.2) && Math.hypot(x, z) > 3 && Math.hypot(x - H.bx, z - H.bz) > 3.5;
-  const put = (x, z, face) => { for (let k = 0; k < 6 && !ok(x, z); k++) { x += Math.cos(k * 2.1) * 1.6; z += Math.sin(k * 2.1) * 1.6; } if (!ok(x, z)) return; const y = groundH(x, z), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = face; world.add(g);
+  const ok = (x, z) => !nearPond(x, z, 1) && !(H.ck && ckD(x, z).d < 3.5) && !(H.rivers.length && riverIn(x, z)) && nearPath(x, z).d > 12 && !H.trees.some(t => !t.nt && Math.hypot(t.x - x, t.z - z) < t.tr + 1.2) && Math.hypot(x, z) > 9 && Math.hypot(x - H.bx, z - H.bz) > 9; // well clear of every shot (Dayton, Dec 21)
+  const put = (x, z, face) => { for (let k = 0; k < 6 && !ok(x, z); k++) { x += Math.cos(k * 2.1) * 1.6; z += Math.sin(k * 2.1) * 1.6; } if (!ok(x, z)) return false; const y = groundH(x, z), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = face; world.add(g);
     const p0 = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, 5.6, 8), post); p0.position.y = 2.8; p0.castShadow = true; g.add(p0); const arm = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, 1.3), post); arm.position.set(0, 5.5, .6); g.add(arm);
     const hd = new THREE.Mesh(new THREE.BoxGeometry(.34, .14, .5), post); hd.position.set(0, 5.45, 1.25); g.add(hd); const bl = new THREE.Mesh(new THREE.BoxGeometry(.26, .04, .4), bulb); bl.position.set(0, 5.37, 1.25); g.add(bl);
     const sp = new THREE.Sprite(halo); sp.scale.setScalar(2.6); sp.position.set(0, 5.3, 1.25); g.add(sp); g.updateMatrixWorld(true); const L = bl.getWorldPosition(new V3());
     const cg = new THREE.CircleGeometry(7.5, 28); cg.rotateX(-Math.PI / 2); const P = cg.attributes.position; for (let i = 0; i < P.count; i++) { const px = P.getX(i) + L.x, pz = P.getZ(i) + L.z; P.setXYZ(i, px, groundH(px, pz) + .05, pz); } const pm = new THREE.Mesh(cg, pool); pm.renderOrder = 3; world.add(pm);
-    H.trees.push({ nt: 1, post: 1, pine: 0, x: x, z: z, y: y, tr: .1, cr: .1, cb: 5.6, cy: 5.6, ch: 0, top: y + 5.6 }); H.lamps.push(L); };
-  const hh = HOLES[H.i], len = Math.hypot(H.bx, H.bz) + (hh.flen ? 0 : 0), n = Math.max(3, Math.round(len / 22)), fw = 8.5;
-  for (let k = 0; k <= n; k++) { const t = -.03 + k / n * 1.04, a = pathPt(hh, clamp(t, 0, 1.06)), b = pathPt(hh, clamp(t + .01, 0, 1.07)), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, sd = k % 2 ? 1 : -1, nx = (b.z - a.z) / l * sd, nz = -(b.x - a.x) / l * sd; put(a.x + nx * fw, a.z + nz * fw, Math.atan2(-nx, -nz)); }
-  { const a = Math.atan2(H.bx, H.bz) + Math.PI / 2; put(H.bx + Math.sin(a) * 5, H.bz + Math.cos(a) * 5, a + Math.PI); }
+    H.lamps.push(L); return true; }; // the lamps are scenery only: a disc never hits one
+  const hh = HOLES[H.i], len = Math.hypot(H.bx, H.bz) + (hh.flen ? 0 : 0), n = Math.max(3, Math.round(len / 22)), fw = 15;
+  for (let k = 0; k <= n; k++) { const t = -.03 + k / n * 1.04, a = pathPt(hh, clamp(t, 0, 1.06)), b = pathPt(hh, clamp(t + .01, 0, 1.07)), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, sd = k % 2 ? 1 : -1, nx = (b.z - a.z) / l * sd, nz = -(b.x - a.x) / l * sd; let done = false; for (const w of [fw, fw + 4, fw + 8]) for (const sg of [1, -1]) if (!done) done = put(a.x + nx * w * sg, a.z + nz * w * sg, Math.atan2(-nx * sg, -nz * sg)); }
+  { const a = Math.atan2(H.bx, H.bz) + Math.PI / 2, f = Math.atan2(H.bx, H.bz); put(H.bx + Math.sin(a) * 12 + Math.sin(f) * 6, H.bz + Math.cos(a) * 12 + Math.cos(f) * 6, a + Math.PI); }
   // real lights for the few lamps nearest you (a fixed number, so the phone never has to rebuild its shaders mid-round), and one over the basket
   H.nl = []; for (let k = 0; k < (hi ? 4 : 2); k++) { const pl = new THREE.PointLight(0xffd59a, 1.5, 24, 1.6); pl.userData.dyn = 1; world.add(pl); H.nl.push(pl); } H.nl[0].position.set(H.bx, H.by + 5, H.bz); }
+function spkUpd(now) { if (H && H.spk) { const b = .55 + .45 * Math.abs(Math.sin(now / 240)); H.spk.ring.color.setRGB(.12 * b, .84 * b, .38 * b); H.spk.g.scale.y = 1 + .04 * Math.max(0, Math.sin(now / 120)); } }
 function nightUpd() { if (!H || !H.nl || !H.lamps.length) return; const c = camera.position, pp = player() || { x: c.x, z: c.z }, L = H.lamps.slice().sort((a, b) => Math.hypot(a.x - pp.x, a.z - pp.z) + Math.hypot(a.x - c.x, a.z - c.z) * .5 - Math.hypot(b.x - pp.x, b.z - pp.z) - Math.hypot(b.x - c.x, b.z - c.z) * .5);
   for (let k = 1; k < H.nl.length; k++) { const q = L[k - 1]; if (q) H.nl[k].position.set(q.x, q.y - .3, q.z); } }
 function buildMountains() {
@@ -2780,7 +2841,7 @@ function nextTurn() {
   p.marker.visible = false; for (const o of PL) o.person.visible = o === p;
   p.person.position.set(p.x, groundH(p.x, p.z), p.z); p.throwT = 0; p.kind = 0;
   setTxt('turnT', (NET.on && netMine() ? 'Your turn' : p.name) + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft');
-  $('turnDot').style.background = p.color; renderBag(); updMeter(true);
+  $('turnDot').style.background = p.color; renderBag(); updMeter(true); visitTurn(p, d);
 }
 function makeThrow(pw) {
   const p = player(), d = DISCS[p.disc], putt = puttMode();
@@ -2960,6 +3021,13 @@ function makePerson(col, who) {
     const pv = add(new THREE.SphereGeometry(.15, 12, 8), pants, 0, 0, 0, U.pelvis); pv.scale.set(1.08, .72, .78); const bt = add(new THREE.CylinderGeometry(.14, .145, .045, 12), sole, 0, .07, 0, U.pelvis); bt.scale.z = .72;
     if (D) { const st = add(new THREE.CylinderGeometry(.181, .174, .07, 14), tint(1), 0, .4, 0, T); st.scale.z = .69; const co = add(new THREE.TorusGeometry(.066, .02, 6, 14), lam(0xffffff), 0, .592, .004, T); co.rotation.x = Math.PI / 2; for (const s of [-1, 1]) { const l = add(new THREE.CylinderGeometry(.005, .005, .25, 5), lam(0xffd23f), s * .03, .49, .122, T); l.rotation.z = -s * .22; l.rotation.x = -.06; } add(new THREE.BoxGeometry(.06, .08, .008), lam(0xffffff), 0, .345, .134, T); add(new THREE.BoxGeometry(.044, .026, .01), lam(0x2c6fd6), 0, .357, .136, T); }
     if (Y) { const bp = add(new THREE.BoxGeometry(.25, .34, .13), lam(0x3f6b52), 0, .34, -.19, T); bp.rotation.x = .04; add(new THREE.BoxGeometry(.18, .13, .05), lam(0x335843), 0, .27, -.275, T); const ro = add(new THREE.CylinderGeometry(.045, .045, .29, 10), lam(0xd9822b), 0, .55, -.19, T); ro.rotation.z = Math.PI / 2; for (const s of [-1, 1]) { const b = add(new THREE.BoxGeometry(.035, .36, .012), lam(0x335843), s * .095, .4, .118, T); b.rotation.x = .1; } } }
+  if (D) { const gr = lam(0x2f8f3a), gd = lam(0x236b2c), web = lam(0x1d2321), T0 = U.torso; // Dayton's green disc golf backpack, with his sticky disc retriever clipped to the side (Dec 21)
+    const bd = add(new THREE.BoxGeometry(.3, .4, .16), gr, 0, .31, -.215, T0); bd.rotation.x = .04; const tp = add(new THREE.CylinderGeometry(.15, .15, .16, 22, 1, false, -Math.PI / 2, Math.PI), gr, 0, .51, -.215, T0); tp.rotation.set(Math.PI / 2, 0, 0);
+    add(new THREE.BoxGeometry(.24, .15, .05), gd, 0, .2, -.31, T0); add(new THREE.BoxGeometry(.25, .008, .006), lam(0xd8d8d2), 0, .28, -.336, T0); add(new THREE.BoxGeometry(.035, .1, .05), gd, -.165, .28, -.215, T0);
+    for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.042, .34, .016), web, sx * .088, .37, .122, T0); add(new THREE.BoxGeometry(.042, .016, .3), web, sx * .088, .595, -.03, T0); }
+    add(new THREE.BoxGeometry(.2, .03, .014), web, 0, .31, .126, T0); // chest strap
+    const rt = new THREE.Group(); rt.position.set(.175, .2, -.2); rt.rotation.z = -.08; T0.add(rt); add(new THREE.CylinderGeometry(.013, .013, .68, 10), lam(0xbfc4c9), 0, .3, 0, rt); add(new THREE.CylinderGeometry(.019, .019, .14, 10), web, 0, -.02, 0, rt);
+    for (const yy of [.16, .38]) add(new THREE.CylinderGeometry(.016, .016, .018, 10), lam(0x8a9096), 0, yy, 0, rt); const hdR = add(new THREE.CylinderGeometry(.04, .04, .024, 16), lam(0xff6b1a), 0, .655, 0, rt); hdR.rotation.x = Math.PI / 2; add(new THREE.SphereGeometry(.03, 12, 8), lam(0xffa45c), 0, .655, .014, rt).scale.set(1, 1, .4); } // the orange sticky head on top
   const hd = U.head = new THREE.Group(); g.add(hd); ball(skin, 0, .12, 0, .115, .135, .125, hd);
   if (W) { const bd = add(new THREE.SphereGeometry(1, 18, 10, 0, 6.3, 1.75, 1.2), hair, 0, .112, .008, hd); bd.scale.set(.12, .136, .13); const hr = add(new THREE.SphereGeometry(1, 18, 10, 0, 6.3, 0, 1.3), hair, 0, .13, -.012, hd); hr.scale.set(.121, .142, .132); hr.rotation.x = -.22; }
   else if (Y) { const hr = add(new THREE.SphereGeometry(.13, 14, 8, 0, 6.3, 0, 1.75), hair, 0, .125, -.014, hd); hr.rotation.x = -.15; add(new THREE.CylinderGeometry(.235, .245, .014, 22), cap, 0, .185, 0, hd); add(new THREE.CylinderGeometry(.105, .132, .1, 16), cap, 0, .235, 0, hd); add(new THREE.CylinderGeometry(.134, .136, .028, 16), tint(1), 0, .203, 0, hd); }
@@ -3132,7 +3200,7 @@ let nudge = 0, nudgeV = 0;
 for (const [id, v] of [['nU', 1], ['nD', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudgeV = v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudgeV = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['nL', 1], ['nR', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudge = -v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudge = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['sL', -1], ['sR', 1]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); stepTo(stepN + v); });
-function startCharge() { if (state !== 'aim' || paused || curScr) return; state = 'charge'; charging = true; power = 0; mapView = false; }
+function startCharge() { if (state !== 'aim' || paused || curScr) return; if (H && H.chat) { if (H.chat.open) return; chatLeave(H.chat.w); } if (crossBlock()) { setInfo('Hold up: someone’s walking through. Wait for them to pass.', 1.6); return; } state = 'charge'; charging = true; power = 0; mapView = false; }
 function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } const th = makeThrow(power); if (NET.on) { NET.seen[th.id] = 1; netEmit('th', th); } startWindup(th); } }
 function pollPad() {
   let pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) {}
@@ -3379,6 +3447,9 @@ const qLbl = () => 'Graphics: ' + (ST.gfx === 'high' ? 'High' : 'Fast (smoother 
 $('bQuality').onclick = () => { ST.gfx = ST.gfx === 'high' ? 'low' : 'high'; save(); prCur = maxPR(); perfDrops = 0; perfHold = 3; resize(); applyShadows(); $('bQuality').textContent = qLbl(); };
 $('bQuality').textContent = qLbl();
 const nLbl = () => ST.night ? 'Night mode: on · street lamps' : 'Night mode: off'; $('bNight').textContent = nLbl();
+const sLbl = () => ST.spk ? 'Speaker: on · open Spotify' : 'Speaker: off'; $('bSpk').textContent = sLbl(); spkAudio();
+$('bSpk').onclick = () => { if (!ST.spk) { ST.spk = true; save(); spkAudio(); $('bSpk').textContent = sLbl(); if (state === 'title') buildHole(0); toast('Speaker on', 'Spotify opens next: start your music there, then come back. Game sounds play over it.', true); setTimeout(() => { try { window.open('https://open.spotify.com/', '_blank', 'noopener'); } catch (e) {} }, 900); }
+  else { ST.spk = false; save(); spkAudio(); $('bSpk').textContent = sLbl(); if (state === 'title') buildHole(0); } };
 $('bNight').onclick = () => { ST.night = !ST.night; save(); $('bNight').textContent = nLbl(); if (state === 'title') { buildHole(0); renderCourse(); } };
 $('bQuit').onclick = () => { paused = false; toTitle(); };
 $('bMenu').onclick = toTitle;
@@ -3450,7 +3521,7 @@ function frame(now) {
   }
   if (state === 'aim' || state === 'charge') drawAim(now); else if (rib.visible || landShown) hidePreview();
   updLife(dt); if (H && H.farm) updPets(dt); if (H && H.drift) updDrift(dt);
-  if (H && H.beam) H.beam.material.opacity = .2 + .1 * Math.sin(now / 400);
+  spkUpd(now); if (H && H.beam) H.beam.material.opacity = .2 + .1 * Math.sin(now / 400);
   if (!paused) updWind(dt); updLeaves(dt); updSway(dt); updFx(dt); hud(dt); pumpToast(dt);
   renderer.render(scene, camera);
   // adaptive resolution keeps the frame rate smooth. It used to step the sharpness down and back up every second or so, which showed as a

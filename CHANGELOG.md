@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.47 (released 2026-12-19)
+A big Dry Creek update from Dayton's notes:
+- Hole 7: the big willows on the left now stand in one straight row leading down to the basket, with the clutter between them cleared. The basket stays where it was.
+- Hole 3: a low curve of rocks about 30 feet behind the basket, the tan freeway sound wall now runs the whole way along the road, and there are no houses on this hole.
+- Night mode: the street lamps stand at least 35 feet off the line of play on every hole, never in the creek, and a disc passes straight through them.
+- Six new discs in the bag at level 1, flying to the makers' flight numbers in plain colours: Buzzz (midrange 5/4/-1/1), Reign (overstable midrange 5/4/0/4), Judge (putter 2/4/0/1), DD3 (distance driver 12/5/-1/3), a 7/5/0/2 fairway driver and Stag (fairway driver 8/6/-1/2).
+- The Dayton character now wears a green disc golf backpack with straps and a sticky disc retriever clipped to the side.
+- Speaker: a new Speaker button on the start screen puts a little Bluetooth speaker on every tee, opens Spotify so you can start your own music, and asks the phone to let the game's sounds play over your music instead of stopping it.
+- Dry Creek visitors: about one turn in ten a neighbour walking a dog comes over to chat, with three answers to tap; kids now ride bikes around the paths; and now and then someone walks across the fairway, so you wait about eight seconds for them to pass before you can throw.
+
 ## 1.46 (released December 21, 2026)
 Random Dry Creek baskets, five friends to play as, and a joke on hole 1, at Dayton's request:
 - Dry Creek baskets move every round. Each Dry Creek tee sign lists two or three basket spots (A, B and C) with their lengths, and every round now picks one at random for each hole, so no two rounds play the same. The hole card shows which basket you're on. On the 18-hole routes a hole you play twice gets a different basket the second time. Online, every phone in the game gets the same baskets. Only hole 2's sign map was read for where its spots sit; the others are on open ground at the sign's length, close to the line of the spot built from the photos. The scenery round each basket stays where the photos put it.
