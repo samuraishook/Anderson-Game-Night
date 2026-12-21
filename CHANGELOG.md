@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.44 (in progress)
+## 1.44 (released December 21, 2026)
 Discs that stop in the grass, 14 new discs, landed discs in their own colour, and night mode, at Dayton's request:
 - Landings: grass now grabs a disc the way real turf does. Most throws stop within a few feet of where they land (9 in 10 within about 6 feet), a flat landing can skip a short way, and a disc that comes in on its edge can stand up and roll briefly before it flops. On paths and roads discs still skid farther. A Roller throw still rolls a long way, as it should.
 - 14 new discs, 61 in all, with a spread of flights: overstable ones that fight back left (Granite, Slickrock, Wolverine, Ironside, Tempest), stable ones that fly straight (Bluebird, Spanish Fork, Kokanee, Uinta) and understable ones that turn right (Paper Plane, Firefly, Hummingbird, Driftwood, Moonglow). Bluebird and Paper Plane are in everyone's bag now; the rest unlock between levels 2 and 19.
