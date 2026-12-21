@@ -222,6 +222,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cName{font-size:25px;line-height:1.05}
 #cSub{font-size:14px;color:var(--dim);margin-top:2px}
 #cMeta{font-size:13px;color:#ffe9a8;margin-top:4px}
+.dnew{display:inline-block;font:700 11px system-ui,sans-serif;color:#fff;background:#d6336c;border-radius:5px;padding:2px 6px 1px;margin-left:6px;vertical-align:2px}#cLay{display:none;gap:5px;margin:6px 0 0}#cLay.on{display:flex}#cLay button{flex:1;border:0;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:13px;line-height:1.15;padding:6px 2px;min-height:44px;cursor:pointer}#cLay button small{display:block;font-size:11px;opacity:.85}#cLay button.on{background:#fff;color:#1b2a17;font-weight:700}
 #cNew{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#d6336c;border-radius:6px;padding:2px 7px 1px;margin-right:6px;vertical-align:2px}#cDots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}
 #cDots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}#cDots i.on{background:#fff}
 .pl{display:flex;gap:8px;align-items:center;margin-top:8px}
@@ -298,6 +299,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div class="tag">39 courses · 426 holes · 61 discs and 3 characters to unlock</div>
   <div id="cTier"><button data-tier="" data-nav>All</button><button data-tier="N" data-nav>New</button><button data-tier="B" data-nav>Beginner</button><button data-tier="M" data-nav>Medium</button><button data-tier="A" data-nav>Advanced</button></div>
   <div id="cPick" class="sign"><button id="cPrev" data-nav aria-label="Previous course">◀</button><div class="ci"><div class="lil" id="cName"></div><div id="cSub"></div><div id="cMeta"></div><div id="cDots"></div></div><button id="cNext" data-nav aria-label="Next course">▶</button></div>
+  <div id="cLay" aria-label="Dry Creek layout"></div>
   <button class="btn sec" id="bNight" data-nav>Night mode: off</button>
   <div id="players"></div>
   <button class="btn sec" id="bAdd" data-nav>+ Add player</button>
@@ -431,7 +433,7 @@ const DISCS = [
   ['Granite', 'Putter', 3, 3, 0, 3, 3, '#8c8f94'], ['Slickrock', 'Approach', 4, 3, 0, 4, 6, '#c2593a'], ['Wolverine', 'Midrange', 5, 4, 0, 3, 9, '#5b3a29'], ['Ironside', 'Fairway', 9, 4, 0, 4, 13, '#3c4a5c'], ['Tempest', 'Distance', 12, 5, 0, 4, 19, '#7a1f3d'],
   ['Bluebird', 'Putter', 2, 4, 0, 1, 1, '#6cb4ee'], ['Spanish Fork', 'Midrange', 5, 5, 0, 1, 4, '#d1b05c'], ['Kokanee', 'Fairway', 7, 5, -1, 1, 7, '#f06b5b'], ['Uinta', 'Distance', 11, 5, -1, 2, 15, '#2e7d5b'],
   ['Paper Plane', 'Fairway', 6, 6, -4, 0, 1, '#f5f5f0'], ['Firefly', 'Putter', 2, 5, -2, 0, 2, '#d9f25c'], ['Hummingbird', 'Midrange', 5, 6, -3, 0, 5, '#3fd6c8'], ['Driftwood', 'Fairway', 8, 6, -4, 1, 10, '#c9b79c'], ['Moonglow', 'Distance', 11, 6, -4, 1, 17, '#9fa8ff']
-].map(a => { const d = { n: a[0], t: a[1], s: a[2], g: a[3], u: a[4], f: a[5], lv: a[6], css: a[7] };
+].map((a, i) => { const d = { n: a[0], t: a[1], s: a[2], g: a[3], u: a[4], f: a[5], lv: a[6], css: a[7], nw: i >= 47 };
   d.vmax = 19 + d.s * .8; d.k = .23 - d.s * .0045 - d.g * .008; d.vl = 12.6 + d.s * .4 - (d.g - 4) * .45; d.lift = Math.min(.997, .965 + d.g * .005);
   d.col = parseInt(d.css.slice(1), 16); d.putter = d.t === 'Putter'; d.nums = d.s + ' | ' + d.g + ' | ' + d.u + ' | ' + d.f; return d; });
 const TORDER = { Distance: 0, Fairway: 1, Midrange: 2, Approach: 3, Putter: 4 };
@@ -2728,7 +2730,7 @@ function nextTurn() {
   const tee = left.filter(k => PL[k].strokes === 0).sort((a, b) => PL[a].teeOrder - PL[b].teeOrder);
   cur = tee.length ? tee[0] : left.sort((a, b) => distToBasket(PL[b]) - distToBasket(PL[a]))[0]; }
   const p = player(), d = distToBasket(p);
-  style = 0; loft = STYLES[0].def; p.disc = pickDisc(p, d); angleI = 1; hand = 1; stepN = 0; updStep();
+  style = 0; loft = STYLES[0].def; if (p.strokes === 0 || p.disc == null || !DISCS[p.disc] || DISCS[p.disc].lv > p.level) p.disc = pickDisc(p, d); angleI = 1; // after the tee you keep the disc you just threw, so it never swaps colour on you (Dayton, Dec 21) hand = 1; stepN = 0; updStep();
   // face roughly down the line, but never exactly at the target: the aiming is yours
   let base = Math.atan2(H.bx - p.x, H.bz - p.z); if (p.strokes === 0) { const q = pathPt(HOLES[hole], d > 70 ? .45 : .9); base = Math.atan2(q.x, q.z); }
   const off = (d <= PUTT_R ? .035 + Math.random() * .05 : d <= PUTT_FAR ? .02 + Math.random() * .03 : .06 + Math.random() * .1) * (Math.random() < .5 ? -1 : 1);
@@ -3156,7 +3158,7 @@ function fillCard(tbl) {
   tbl.innerHTML = h;
 }
 function discCard(i, lvl, sel) { const d = DISCS[i], lock = d.lv > lvl;
-  return '<button class="dcard' + (sel ? ' sel' : '') + (lock ? ' lock' : '') + '" data-d="' + i + '" data-nav' + (lock ? ' aria-disabled="true"' : '') + '><b class="dot" style="background:' + d.css + '"></b><span><span class="t lil">' + esc(d.n) + '</span><small>' + d.t + (lock ? ' · 🔒 Level ' + d.lv : '') + '</small><small class="nums">' + d.nums + '</small></span></button>'; }
+  return '<button class="dcard' + (sel ? ' sel' : '') + (lock ? ' lock' : '') + '" data-d="' + i + '" data-nav' + (lock ? ' aria-disabled="true"' : '') + '><b class="dot" style="background:' + d.css + '"></b><span><span class="t lil">' + esc(d.n) + (d.nw ? '<b class="dnew">New</b>' : '') + '</span><small>' + d.t + (lock ? ' · 🔒 Level ' + d.lv : '') + '</small><small class="nums">' + d.nums + '</small></span></button>'; }
 const byLock = lv => DORDER.filter(i => DISCS[i].lv <= lv).concat(DORDER.filter(i => DISCS[i].lv > lv).sort((a, b) => DISCS[a].lv - DISCS[b].lv)); // yours first, then whatever unlocks next
 function openBag() { const p = player(); if (!p || state !== 'aim' || curScr) return; paused = true;
   $('bagTitle').textContent = p.name + '’s bag · Level ' + p.level;
@@ -3344,16 +3346,18 @@ function renderPlayers() {
   for (const inp of $('players').querySelectorAll('input')) inp.addEventListener('input', () => { const b = lvBadge(inp.value.trim() || 'player'), w = inp.parentNode; w.querySelector('.lv').textContent = 'Lv ' + b.L; w.querySelector('.xb b').style.width = b.f + '%'; });
   $('bAdd').style.display = ST.names.length >= 4 ? 'none' : '';
 }
-function tierList() { const t = ST.tier || ''; const L = []; COURSES.forEach((c, i) => { if (!t || (t === 'N' ? c.nw || c.real : c.tier === t)) c.real ? L.unshift(i) : L.push(i); }); return L.length ? L : COURSES.map((c, i) => i); }
+function tierList() { const t = ST.tier || ''; const L = []; COURSES.forEach((c, i) => { if (c.base != null) return; if (!t || (t === 'N' ? c.nw || c.real : c.tier === t)) c.real ? L.unshift(i) : L.push(i); }); return L.length ? L : COURSES.map((c, i) => i); }
 function renderCourse() {
   const T = TIERS[CO.tier] || TIERS.M; $('cName').textContent = CO.n; $('cSub').innerHTML = '<span id="cTag" style="background:' + T.c + '">' + T.n + '</span>' + (CO.real ? '<span id="cNew">Real course</span>' : CO.nw ? '<span id="cNew">New</span>' : '') + esc(CO.sub); const b = ST.bests[CO.id];
   $('cMeta').textContent = HOLES.length + ' holes · par ' + CO.par + ' · ' + (b ? 'record ' + b.s + ' (' + rel(b.s - CO.par) + ') by ' + b.n : 'no record yet');
   if (CO.th === 'drycreek') { const R = [['dc18fbf', 'F-B-F'], ['dc18bfb', 'B-F-B'], ['dc18fbb', 'F-B-B']].map(([id, n]) => { const c = COURSES.find(q => q.id === id), r = ST.bests[id]; return n + ' ' + (r ? r.s + ' (' + rel(r.s - c.par) + ')' : '–'); }); const e = document.createElement('div'); e.style.cssText = 'font-size:.85em;opacity:.85;margin-top:2px'; e.textContent = '18-hole route records: ' + R.join(' · '); $('cMeta').appendChild(e); }
-  $('cDots').innerHTML = tierList().map(i => '<i class="' + (i === CI ? 'on' : '') + '"></i>').join('');
+  $('cDots').innerHTML = tierList().map(i => '<i class="' + (i === (CO.base != null ? CO.base : CI) ? 'on' : '') + '"></i>').join('');
+  { const e = $('cLay'), dc = CO.th === 'drycreek'; e.classList.toggle('on', dc); e.innerHTML = dc ? [['drycreek', '12 holes', 'Main 12'], ['dc18fbf', 'F-B-F', '18 holes'], ['dc18bfb', 'B-F-B', '18 holes'], ['dc18fbb', 'F-B-B', '18 holes']].map(([id, a, b]) => '<button data-lay="' + id + '" data-nav' + (CO.id === id ? ' class="on"' : '') + '>' + a + '<small>' + b + '</small></button>').join('') : '';
+    for (const bt of e.querySelectorAll('[data-lay]')) bt.onclick = () => { const i = COURSES.findIndex(c => c.id === bt.dataset.lay); if (i >= 0 && i !== CI) setCourse(i); }; }
   for (const bt of $('cTier').querySelectorAll('button')) bt.classList.toggle('on', bt.dataset.tier === (ST.tier || ''));
 }
-function stepCourse(d) { const L = tierList(), k = L.indexOf(CI); setCourse(k < 0 ? L[0] : L[(k + d + L.length) % L.length]); }
-for (const bt of document.querySelectorAll('#cTier button')) bt.onclick = () => { ST.tier = bt.dataset.tier; save(); const L = tierList(); if (L.indexOf(CI) < 0) setCourse(L[0]); else renderCourse(); };
+function stepCourse(d) { const L = tierList(), k = L.indexOf(CO.base != null ? CO.base : CI); setCourse(k < 0 ? L[0] : L[(k + d + L.length) % L.length]); }
+for (const bt of document.querySelectorAll('#cTier button')) bt.onclick = () => { ST.tier = bt.dataset.tier; save(); const L = tierList(); if (L.indexOf(CO.base != null ? CO.base : CI) < 0) setCourse(L[0]); else renderCourse(); };
 function setCourse(i) { CI = (i + COURSES.length) % COURSES.length; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; ST.course = CI; save(); buildHole(0); renderCourse(); }
 $('cPrev').onclick = () => stepCourse(-1); $('cNext').onclick = () => stepCourse(1);
 function toTitle() { if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }

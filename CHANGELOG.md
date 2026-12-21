@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.45 (in progress)
+Dry Creek layouts, keeping your disc, and new discs you can spot, after Dayton tried 1.44:
+- Dry Creek now has a layout row right under its course sign: 12 holes, F-B-F, B-F-B and F-B-B. Tap one to play that layout. The three 18-hole routes no longer clutter the arrows; the arrows step over Dry Creek once.
+- After your tee shot you keep the disc you just threw for your next shot, so the disc in your hand is the same colour as the one that landed. Change it any time with the disc button. Each new hole still starts you with a driver.
+- The 14 discs added in 1.44 carry a pink New tag in your bag and the disc locker, so they are easy to find.
+
 ## 1.44 (released December 21, 2026)
 Discs that stop in the grass, 14 new discs, landed discs in their own colour, and night mode, at Dayton's request:
 - Landings: grass now grabs a disc the way real turf does. Most throws stop within a few feet of where they land (9 in 10 within about 6 feet), a flat landing can skip a short way, and a disc that comes in on its edge can stand up and roll briefly before it flops. On paths and roads discs still skid farther. A Roller throw still rolls a long way, as it should.
