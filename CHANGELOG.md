@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.42 (in progress)
+## 1.42 (released 2026-12-21)
 Dry Creek feels more like the real park, from Dayton's pick of all five ideas:
 - Hole lengths and pars: all 12 holes already match the posted numbers for the 2026 layout (UDisc's Main 12, par 37). The hole card at the top left now shows the posted length on holes 4, 7, 8 and 12, where it used to read a few feet short because the basket sits off to one side.
 - The creek: already out of bounds with a one-stroke penalty, with your next throw from the bank the disc came from, and footbridges where paths cross it. Checked it still works on every hole.
