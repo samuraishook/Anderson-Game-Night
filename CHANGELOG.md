@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.50 (in progress)
+Troy and Kyson from Dayton's photos:
+- Troy: his age is gone from his card. He now has darker short sides with a tall blonde quiff swept up and back, a thin chinstrap beard with a goatee, and a charcoal quarter-zip over an orange collar with sunglasses hung on it. He still throws forehand only.
+- Kyson: messy brown hair with a short fringe, a big grin and a black tee with a white print.
+
 ## 1.49 (released 2026-12-19)
 Visitors wait until you're ready (Dayton's note on 1.47 and 1.48):
 - The dog walker who stops to chat, the people who walk across the fairway and the police on hole 1 now wait until the hole has loaded and you've been lined up on your throw for a moment, instead of turning up while the hole is still loading.
