@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.49 (released 2026-12-19)
+Visitors wait until you're ready (Dayton's note on 1.47 and 1.48):
+- The dog walker who stops to chat, the people who walk across the fairway and the police on hole 1 now wait until the hole has loaded and you've been lined up on your throw for a moment, instead of turning up while the hole is still loading.
+- The dog walker now starts about 30 feet away, so they reach you a few seconds after you line up. If you throw before they set off, they skip that turn. If you start your throw just before the police arrive, they walk up then.
+
 ## 1.48 (released December 21, 2026)
 A gag for Devan, at Dayton's request:
 - Pick the Devan character and, on Dry Creek hole 1, two cartoon police officers walk up before his first throw and ask: "Hey, are you Devan? We have some questions about a kid that got hit by a disc earlier." Tap the speech bubble (or press a button on a controller) and play goes on as usual. It happens once per round.

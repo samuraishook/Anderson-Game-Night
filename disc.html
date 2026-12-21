@@ -887,7 +887,7 @@ function buildLife(h) {
 }
 function scare(x, z) { if (H && H.pets) for (const a of H.pets) { const d = Math.hypot(a.x - x, a.z - z); if (d < 13 && a.st !== 'flee' && !a.k.owl) { a.st = 'flee'; a.t = 2.6 + Math.random() * 1.6; a.yaw = Math.atan2(a.x - x, a.z - z) + (Math.random() - .5) * .7; } } }
 function updLife(dt) {
-  copsUpd(dt);
+  copsUpd(Math.min(dt, .05)); visitTick(dt);
   if (!H) return; const cp = camera.position, T = performance.now() / 1000; if (H.amb) { const f = Math.floor(T * 3.2) % 2; H.amb[0].color.setHex(f ? 0xff2a2a : 0x4a0c0c); H.amb[1].color.setHex(f ? 0x1a2a55 : 0x2a5cff); } // the ambulance lights on hole 1 watTex.offset.y = (watTex.offset.y - dt * (TH.lava ? .05 : .22)) % 1; fallTex.offset.y = (fallTex.offset.y - dt * 1.5) % 1; clouds.position.set(cp.x, 0, cp.z); if (H.mtn) { H.mtn.position.x = cp.x; H.mtn.position.z = cp.z; } clouds.rotation.y += dt * .0016; if (stars.visible) stars.position.copy(cp);
   if (motes.visible) { const M = TH.mote, p = motes.geometry.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) { a[i] += (Math.sin(T * .7 + i) * .5 + H.wx * .25) * dt; a[i + 1] += (M[2] + Math.sin(T * .9 + i * 1.7) * .35) * dt; a[i + 2] += (Math.cos(T * .6 + i) * .5 + H.wz * .25) * dt; for (let j = 0; j < 3; j++) { const c = j === 0 ? cp.x : j === 1 ? cp.y : cp.z, e = j === 1 ? 7 : 18; if (a[i + j] < c - e) a[i + j] += 2 * e; else if (a[i + j] > c + e) a[i + j] -= 2 * e; } } p.needsUpdate = true; if (TH.stars) motes.material.opacity = .6 + .4 * Math.sin(T * 2.2); }
   for (const a of H.pets || []) { a.t -= dt; const k = a.k, g = a.g; if (Math.abs(a.x - cp.x) + Math.abs(a.z - cp.z) > 190) { g.visible = false; continue; } g.visible = true;
@@ -2585,10 +2585,10 @@ const CHATS = [
   ['Is it hard? It looks like golf, but with frisbees.', [['Easy to learn, hard to master', 'Sounds just like golf. Have fun!'], ['Way harder than it looks', 'Then I’ll stick to walking. Good luck!'], ['Want to watch this throw?', 'Sure! Okay, no pressure.']]],
   ['Cold one today! Do the discs fly different in winter?', [['They get stiffer in the cold', 'Huh, I never knew that. Stay warm!'], ['Not that I can tell', 'Fair enough. Have a good round!'], ['My arm does, that’s for sure', 'Ha! Good luck out there.']]]];
 const DOGN = ['Biscuit', 'Luna', 'Moose', 'Penny', 'Scout', 'Bear', 'Daisy', 'Otis'];
-function visitTurn(p, d) { H.chat = null; chatHide(); if (!H.dc || !DC.dry || state !== 'aim' || (NET.on && !netMine())) return; const q = Math.random();
-  if (q < .1 && d > 9) visitChat(p); else if (q < .26 && d > 30) visitCross(p, d); }
-function visitChat(p) { const a = aimYaw + (Math.random() < .5 ? -1 : 1) * (.65 + Math.random() * .4), w = dcFigure(Math.random, true, 0), S = { x: p.x + Math.sin(a) * 16, z: p.z + Math.cos(a) * 16 }, E = { x: p.x + Math.sin(a) * 2.4, z: p.z + Math.cos(a) * 2.4 };
-  Object.assign(w, { L: [S, E], len: 13.6, lo: 0, hi: 13.6, d: 0, v: 1.35, once: 'chat' }); H.walk.push(w); updWalker(w, 0, true); H.chat = { w: w, open: false }; }
+function visitTurn(p, d) { H.chat = null; H.visPend = null; aimT = 0; chatHide(); if (!H.dc || !DC.dry || state !== 'aim' || (NET.on && !netMine())) return; const q = Math.random();
+  if (q < .1 && d > 9) H.visPend = { k: 'chat', d: d }; else if (q < .26 && d > 30) H.visPend = { k: 'cross', d: d }; }
+function visitChat(p) { const a = aimYaw + (Math.random() < .5 ? -1 : 1) * (.65 + Math.random() * .4), w = dcFigure(Math.random, true, 0), S = { x: p.x + Math.sin(a) * 10, z: p.z + Math.cos(a) * 10 }, E = { x: p.x + Math.sin(a) * 2.4, z: p.z + Math.cos(a) * 2.4 };
+  Object.assign(w, { L: [S, E], len: 7.6, lo: 0, hi: 7.6, d: 0, v: 1.45, once: 'chat' }); H.walk.push(w); updWalker(w, 0, true); H.chat = { w: w, open: false }; }
 function visitCross(p, d) { const k = Math.min(d * .45, 45), fx = Math.sin(aimYaw), fz = Math.cos(aimYaw), sd = Math.random() < .5 ? 1 : -1, px = fz * sd, pz = -fx * sd, cx = p.x + fx * k, cz = p.z + fz * k, n = Math.random() < .35 ? 2 : 1;
   for (let i = 0; i < n; i++) { const w = dcFigure(Math.random, Math.random() < .5, 0), o = 6.5 + i * 1.6, S = { x: cx + px * o + fx * i * .9, z: cz + pz * o + fz * i * .9 }, E = { x: cx - px * 26 + fx * i * .9, z: cz - pz * 26 + fz * i * .9 }, L = Math.hypot(E.x - S.x, E.z - S.z);
     Object.assign(w, { L: [S, E], len: L, lo: 0, hi: L, d: 0, v: 1.6 + Math.random() * .2, once: 'cross' }); H.walk.push(w); updWalker(w, 0, true); }
@@ -2826,7 +2826,11 @@ function loadHole(i) {
   camPos.set(H.bx + 6, H.by + 26, H.bz + 22); camLook.set(H.bx, H.by, H.bz);
 }
 // Dayton's gag (Dec 21): pick Devan and two police officers walk up to him on Dry Creek hole 1 before his first throw, with a question about that kid
-let COPS = null;
+let COPS = null, aimT = 0;
+// visitors wait until the hole has loaded and you've been lined up on your throw for a moment (Dayton, Dec 21)
+function visitTick(dt) { if (state !== 'aim' || paused || curScr || !H) { if (state !== 'aim') aimT = 0; return; } aimT += Math.min(dt, .1); const p = player(); if (!p) return;
+  if (p.copPend && aimT > 2.2) { p.copPend = 0; copsGo(p); return; }
+  if (H.visPend && aimT > (H.visPend.k === 'chat' ? 1.6 : 1.2)) { const v = H.visPend; H.visPend = null; if (v.k === 'chat') visitChat(p); else visitCross(p, v.d); } }
 function copsGo(p) { const a = aimYaw, fx = Math.sin(a), fz = Math.cos(a), lx = Math.cos(a), lz = -Math.sin(a), L = [];
   for (const [f, l] of [[3.1, 1.05], [3.7, -.55]]) { const m = makePerson(0x2b4a7a, 'cop'); standPose(m); scene.add(m); const tx = p.x + fx * f + lx * l, tz = p.z + fz * f + lz * l; L.push({ m: m, sx: tx + fx * 9 + lx * 6, sz: tz + fz * 9 + lz * 6, tx: tx, tz: tz }); }
   COPS = { p: p, L: L, t: 0, talk: 0 }; paused = true; charging = false; }
@@ -2850,7 +2854,7 @@ function nextTurn() {
   const off = (d <= PUTT_R ? .035 + Math.random() * .05 : d <= PUTT_FAR ? .02 + Math.random() * .03 : .06 + Math.random() * .1) * (Math.random() < .5 ? -1 : 1);
   aimYaw = base + off;
   turfAt(p.x, p.z);
-  if (COPS) copsDone(true); power = 0; charging = false; state = netMine() ? 'aim' : 'watch'; if (state === 'aim' && charOf(p.ch).id === 'devan' && CO.th === 'drycreek' && HOLES[hole] && HOLES[hole].dc && HOLES[hole].dc.i === 0 && p.strokes === 0 && !p.copped) { p.copped = 1; copsGo(p); } NET.look = null; NET.aimK = ''; NET.idle = 0; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
+  if (COPS) copsDone(true); power = 0; charging = false; state = netMine() ? 'aim' : 'watch'; if (state === 'aim' && charOf(p.ch).id === 'devan' && CO.th === 'drycreek' && HOLES[hole] && HOLES[hole].dc && HOLES[hole].dc.i === 0 && p.strokes === 0 && !p.copped) { p.copped = 1; p.copPend = 1; } NET.look = null; NET.aimK = ''; NET.idle = 0; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
   p.marker.visible = false; for (const o of PL) o.person.visible = o === p;
   p.person.position.set(p.x, groundH(p.x, p.z), p.z); p.throwT = 0; p.kind = 0;
   setTxt('turnT', (NET.on && netMine() ? 'Your turn' : p.name) + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft');
@@ -3214,7 +3218,7 @@ let nudge = 0, nudgeV = 0;
 for (const [id, v] of [['nU', 1], ['nD', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudgeV = v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudgeV = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['nL', 1], ['nR', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); nudge = -v; try { b.setPointerCapture(e.pointerId); } catch (er) {} }); const off = () => { nudge = 0; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
 for (const [id, v] of [['sL', -1], ['sR', 1]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); stepTo(stepN + v); });
-function startCharge() { if (state !== 'aim' || paused || curScr) return; if (H && H.chat) { if (H.chat.open) return; chatLeave(H.chat.w); } if (crossBlock()) { setInfo('Hold up: someone’s walking through. Wait for them to pass.', 1.6); return; } state = 'charge'; charging = true; power = 0; mapView = false; }
+function startCharge() { if (state !== 'aim' || paused || curScr) return; { const p = player(); if (p && p.copPend) { p.copPend = 0; copsGo(p); return; } } if (H && H.visPend) H.visPend = null; if (H && H.chat) { if (H.chat.open) return; chatLeave(H.chat.w); } if (crossBlock()) { setInfo('Hold up: someone’s walking through. Wait for them to pass.', 1.6); return; } state = 'charge'; charging = true; power = 0; mapView = false; }
 function releaseCharge() { if (!charging) return; charging = false; if (state === 'charge') { if (power < .04) { state = 'aim'; power = 0; updMeter(true); return; } const th = makeThrow(power); if (NET.on) { NET.seen[th.id] = 1; netEmit('th', th); } startWindup(th); } }
 function pollPad() {
   let pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) {}
