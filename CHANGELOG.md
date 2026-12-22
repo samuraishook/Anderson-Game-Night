@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.52 (in progress)
+Two fixes from Dayton after trying 1.51:
+- Hole 3: the bubble now says "Troy turns around", since Troy is the one asking, whoever is playing him. He offers it to the others by their characters' names, or just says "Hey everyone" when that would name himself.
+- Gideon always wears a red bandana with white dots, knotted at the back.
+
 ## 1.51 (released December 22, 2026)
 More lifelike people, birds, Gideon, and two new scenes, from Dayton's list:
 - Every character has a more human face and body: eyes with whites, coloured irises and a glint, eyebrows, a shaped nose, a jaw and neck, and thumbs on the hands. While you line up a throw they blink, breathe and glance around.

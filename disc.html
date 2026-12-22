@@ -2873,7 +2873,7 @@ function penGo(p) { const a = aimYaw, fx = Math.sin(a), fz = Math.cos(a), lx = M
   p.person.visible = false; PEN = { p: p, L: L, puff: puff, tm: tm, t: 0, talk: 0 }; paused = true; charging = false; }
 function penUpd(dt) { if (!PEN) return; const P = PEN; P.t += dt; P.tm.updateMatrixWorld(true); const tip = new V3(-.17, 1.42, .43).applyMatrix4(P.tm.matrixWorld);
   P.puff.forEach((c, k) => { const u = ((P.t * .45 + k / 5) % 1); c.position.set(tip.x + Math.sin(k * 2.1 + P.t) * .05 * u, tip.y + u * .55, tip.z + Math.cos(k * 1.7) * .05 * u); c.scale.setScalar(.5 + u * 2.2); c.material.opacity = (1 - u) * .55; });
-  if (P.t > .9 && !P.talk) { P.talk = 1; const n = PL.filter(o => o !== P.p).map(o => o.name); P.el = gagBubble(P.p.name + ' turns around', (n.length ? 'Hey ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]) + ', ' : 'Hey, ') + 'anybody want a hit off my weed pen?', () => penDone()); } }
+  if (P.t > .9 && !P.talk) { P.talk = 1; const me = charOf(P.p.ch).n, n = PL.filter(o => o !== P.p).map(o => charOf(o.ch).id !== 'rookie' ? charOf(o.ch).n : o.name).filter((q, i, A) => q && q.toLowerCase() !== me.toLowerCase() && A.indexOf(q) === i); P.el = gagBubble(me + ' turns around', (n.length ? 'Hey ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]) + ', ' : 'Hey everyone, ') + 'anybody want a hit off my weed pen?', () => penDone()); /* the character asks, by the others' character names (Dayton, Dec 22) */ } }
 function penDone(now) { if (!PEN) return; const P = PEN; if (P.el) P.el.remove(); for (const m of P.L) { scene.remove(m); disposeTree(m); } for (const c of P.puff) { scene.remove(c); c.geometry.dispose(); c.material.dispose(); } P.p.person.visible = true; PEN = null; if (now) paused = false; else setTimeout(() => { if (!PEN && !KYR && !COPS) paused = false; }, 250); }
 // Kyson is hurt (Dayton, Dec 22): at Dry Creek he rides a bike from his last throw to his disc before each throw; a tap skips the ride
 let KYR = null;
@@ -3117,7 +3117,9 @@ function makePerson(col, who) {
     else if (who === 'gideon') { // long, golden, flowing hair to the shoulders like Fabio, parted in the middle (Dayton, Dec 22)
       const hr = add(new THREE.SphereGeometry(.137, 16, 10, 0, 6.3, 0, 1.75), hair, 0, .122, -.01, hd); hr.rotation.x = -.1; const R = rng(3131), hl = lam(0xe0b977);
       for (let k = 0; k < 22; k++) { const a = Math.PI * .32 + k / 21 * Math.PI * 1.36, rr = .125 + R() * .02, len = .16 + R() * .09 - Math.abs(Math.cos(a)) * .04; const c = ball(k % 3 ? hair : hl, Math.sin(a) * rr, .1 - len * .5, Math.cos(a) * rr - .01, .032, len * .5 + .03, .03, hd); c.rotation.set(-Math.cos(a) * .22, 0, Math.sin(a) * .18); }
-      }
+      const bn = lam(0xb3202b), bd = lam(0xf3eee6), band = add(new THREE.CylinderGeometry(.141, .136, .045, 22, 1, true), lam(0xb3202b, { side: THREE.DoubleSide }), 0, .2, -.004, hd); band.rotation.x = -.18; band.scale.z = 1.06; // and the bandana he always wears (Dayton, Dec 22)
+      for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, d = add(new THREE.SphereGeometry(.006, 6, 5), bd, Math.sin(a) * .142, .2 + Math.cos(a) * .025, Math.cos(a) * .148 - .004, hd); d.scale.z = .4; }
+      ball(bn, 0, .19, -.15, .03, .025, .02, hd); for (const sd of [-1, 1]) { const t = ball(bn, sd * .03, .13, -.16, .018, .055, .008, hd); t.rotation.z = sd * .35; } }
     else if (who === 'kyson') { // from Dayton's photo of Kyson (Dec 21): messy brown hair with a short fringe over the forehead and light stubble
       const hr = add(new THREE.SphereGeometry(.136, 16, 10, 0, 6.3, 0, 1.6), hair, 0, .12, -.016, hd); hr.rotation.x = -.18; const R = rng(5151);
       for (let k = 0; k < 11; k++) { const a = -.9 + k / 10 * 1.8; const b = ball(hair, Math.sin(a) * .105, .212 + R() * .01, Math.cos(a) * .1, .026, .022, .022, hd); b.rotation.z = a * .5; }
