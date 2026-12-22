@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.50 (in progress)
+## 1.50 (released December 22, 2026)
 Troy and Kyson from Dayton's photos:
 - Troy: his age is gone from his card. He now has darker short sides with a tall blonde quiff swept up and back, a thin chinstrap beard with a goatee, and a charcoal quarter-zip over an orange collar with sunglasses hung on it. He still throws forehand only.
 - Kyson: messy brown hair with a short fringe, a big grin and a black tee with a white print.
