@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.51 (in progress)
+## 1.51 (released December 22, 2026)
 More lifelike people, birds, Gideon, and two new scenes, from Dayton's list:
 - Every character has a more human face and body: eyes with whites, coloured irises and a glint, eyebrows, a shaped nose, a jaw and neck, and thumbs on the hands. While you line up a throw they blink, breathe and glance around.
 - Gideon joins the characters: a lefty with long, flowing golden hair like Fabio. He throws forehand only (Forehand or Tomahawk), and as a lefty his throws curve the other way.
