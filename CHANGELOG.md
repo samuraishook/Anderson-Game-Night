@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.51 (in progress)
+More lifelike people, birds, Gideon, and two new scenes, from Dayton's list:
+- Every character has a more human face and body: eyes with whites, coloured irises and a glint, eyebrows, a shaped nose, a jaw and neck, and thumbs on the hands. While you line up a throw they blink, breathe and glance around.
+- Gideon joins the characters: a lefty with long, flowing golden hair like Fabio. He throws forehand only (Forehand or Tomahawk), and as a lefty his throws curve the other way.
+- Oakley now throws forehand only too, like Troy.
+- Devan is now spelled Deaven, and the police on hole 1 ask for Deaven. His mop no longer covers his face.
+- Kyson is hurt: he wears a knee brace, and at Dry Creek he rides a bike from his last throw up to his disc before each throw. A tap skips the ride.
+- Troy on hole 3: before his first throw he turns round to the group, holds up his weed pen and offers everyone a hit, by name. Tap the bubble and play goes on.
+- Birds: robins hop and peck on the grass, look about, and fly off chirping when a disc lands near them or you walk up. Geese fly over the Utah parks.
+- Fixed three slips from earlier updates: since 1.41 the taller grass in the meadows never grew; since 1.46 the Throw style button didn't update its label or which way the throw curved; and since 1.46 the clouds, distant mountains and flowing water stopped following the camera.
+
 ## 1.50 (released December 22, 2026)
 Troy and Kyson from Dayton's photos:
 - Troy: his age is gone from his card. He now has darker short sides with a tall blonde quiff swept up and back, a thin chinstrap beard with a goatee, and a charcoal quarter-zip over an orange collar with sunglasses hung on it. He still throws forehand only.
