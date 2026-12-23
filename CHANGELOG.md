@@ -1,5 +1,147 @@
 # Changelog
 
+## 1.60 (December 23, 2026)
+Asked for by Dayton:
+- Gimmes count only inside 3 ft instead of 8 ft.
+- On phones, the Replay, Map, Card and Pause buttons stack down the right side, so they no longer cover the hole name, distance or wind. Long messages at the bottom wrap instead of running off the screen.
+
+100 more things:
+New discs:
+1. Sego Lily (putter).
+2. Pineview (putter).
+3. Saltair (putter).
+4. Provo River (midrange).
+5. Zion (midrange).
+6. Sundance (midrange).
+7. Cedar Breaks (midrange).
+8. Antelope (fairway driver).
+9. Bear Lake (fairway driver).
+10. Snowbird (fairway driver).
+11. Deer Valley (fairway driver).
+12. Lone Peak (distance driver).
+13. Kodachrome (distance driver).
+14. Mirror Lake (distance driver).
+15. Flaming Gorge (distance driver).
+
+New characters:
+16. Cowboy, with a big hat, denim shirt, vest and boots.
+17. Chef, with a white jacket and a tall chef hat.
+18. Lumberjack, with red flannel, a beanie and a big beard.
+19. Hiker, with a bucket hat and trail clothes.
+20. Ninja, dressed in black with a red headband.
+
+New accessories:
+21. Neck bandana.
+22. Scarf.
+23. Headband.
+24. Gold chain.
+25. Tournament lanyard.
+26. Bag flag.
+27. Bag light.
+28. Carabiner and mini disc.
+29. Strap pins.
+30. Bag patches.
+
+New badges:
+31. Putting Machine: 10 circle 1 putts in a round.
+32. Fairway Hunter: 75% of fairways.
+33. Scrambler: 5 saves in a round.
+34. Tree Whisperer: no trees hit.
+35. Ace Collector: 3 aces.
+36. Thousand Throws.
+37. Mile Thrower: a mile of throws.
+38. Night Owl: a round at night.
+39. Snow Day: a round in the snow.
+40. Rule Bender: a round with round rules.
+41. Daily Grinder: a course of the day.
+42. Double Digits: 10 birdies in a round.
+43. Three-Peat: course of the day 3 days running.
+44. Weekly Champ: a weekly challenge.
+45. Tour Champion: win a 3-course tour.
+46. Best Friend: a round with your dog.
+
+Round rules:
+47. Drivers only.
+48. Midranges only.
+49. Lefty challenge: every throw curves the other way.
+50. One mulligan each: your first out-of-bounds or water throw doesn't count.
+
+Practice:
+51. Circle 2 putting from 33 to 66 ft.
+52. Approach drives from 200 to 300 ft.
+
+Driving range:
+53. Three targets at 150, 250 and 350 ft, each with a 10 ft bullseye.
+54. On-target and bullseye calls, with a count of your hits.
+55. Pick calm, breezy or windy.
+56. Everyone on the main screen can take turns.
+
+Weather:
+57. A Weather button on the main screen.
+58. Rain.
+59. Fog.
+60. Snow on any course.
+61. Sunset.
+62. Sunrise.
+63. The sound of rain.
+
+3-course tour:
+64. A 3-course tour button on the main screen.
+65. Tour standings after each course.
+66. A tour champion at the end.
+
+Lifetime stats in each profile:
+67. Circle 1 putting %.
+68. Circle 2 putting %.
+69. Fairways hit %.
+70. Birdies per round.
+71. Out-of-bounds throws per round.
+
+Rivalries:
+72. Head-to-head records between every pair of players.
+73. The head-to-head record shows on the end screen.
+
+Your discs:
+74. Your ace disc gets a star in your bag.
+75. A count of discs fished out of the water.
+76. How many times you've thrown each disc.
+
+Your dog:
+77. Pick Your dog as an accessory and it follows you around the course.
+78. Your dog barks when you birdie or ace.
+
+Celebrations:
+79. Fireworks over the basket for aces and eagles at night.
+80. A sparkle burst at the basket when you make a long putt.
+81. Confetti for a new course record.
+
+Music:
+82. A tune on the main screen, with a Music setting to turn it off.
+83. Deck the Halls on the main screen in December.
+
+Main screen:
+84. Surprise me picks a random course.
+85. Tap the star to make a course a favorite.
+86. A ★ filter that shows only your favorite courses.
+
+End-of-round awards:
+87. Clutch putter for the longest putt made.
+88. Cleanest card for the fewest out-of-bounds throws.
+
+More:
+89. 10 more disc golf facts on the main screen.
+90. Watch the hole flyover again from the pause menu.
+91. Tap your name at the top to hear your character's sayings.
+92. Friends cheer you up after an out-of-bounds or water throw.
+93. Pick a home course in your profile.
+94. Sort your bag by speed.
+95. A course of the day streak counter.
+96. A weekly challenge on the main screen.
+97. Finishing the weekly challenge is celebrated and saved.
+98. An ace wall in Round history.
+99. A list of every course record in Round history.
+100. On fire: a call when you get 3 clean releases in a row.
+
 ## 1.59 (December 23, 2026)
 Asked for by Dayton:
 - Wyatt looks like his photo: dark brown hair swept back on top, a full trimmed beard, brown eyes and a cream button-up shirt.
