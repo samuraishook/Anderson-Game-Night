@@ -1,5 +1,127 @@
 # Changelog
 
+## 1.59 (December 23, 2026)
+Asked for by Dayton:
+- Wyatt looks like his photo: dark brown hair swept back on top, a full trimmed beard, brown eyes and a cream button-up shirt.
+- Oakley looks like his photo: short spiky light blond hair, light stubble, blue eyes and a lavender polo with a white-striped collar. He still throws forehand only and keeps his Meta glasses.
+
+100 quality improvements:
+Throwing and aiming:
+1. Double-tap the course to aim straight at the basket.
+2. Press T, or click the left stick on a controller, to aim at the basket.
+3. The THROW button says PUTT when a putt is lined up.
+4. The THROW button turns green while your power is in the green zone.
+5. After a throw it tells you if you let go early, late or in the red.
+6. Clean putt! when a putt is let go in the green.
+7. A mark on the power meter shows where you let go last time on the hole.
+8. The ◀ ▶ aim buttons start slow for fine aim, then speed up the longer you hold.
+9. The ▲ ▼ height buttons work the same way.
+10. Android phones buzz when you throw.
+11. Android phones buzz when the disc lands in the chains, and on aces.
+12. The aim line uses your trail color.
+13. The landing preview says right at the pin when it is.
+14. The turn line says how far away the basket is.
+15. Forehand-only characters say so when you tap the throw style.
+
+On the course:
+16. Practice shows the drill's name on the hole card.
+17. The driving range and practice skip the Hole 1 message.
+18. The driving range and practice skip the flyover.
+19. The driving range shows your best with the disc in your hand.
+20. Practice shows how the session is going in the turn line.
+21. No animals wander onto the driving range.
+22. The hole card says Last hole on the final hole.
+23. A Tap to skip hint during the flyover.
+24. The Map button reads Back while the map is open.
+25. The wind turns orange at 15 mph and up.
+26. Long messages stay up longer so you can read them.
+27. The same message never shows twice in a row.
+28. Tips fade out instead of vanishing.
+29. Out-of-bounds and pick-up messages name the player.
+30. Throw-ins from far away get their own call.
+31. Putts made from past 75 ft get a downtown call.
+32. After a long birdie it reminds you that you can watch the replay.
+33. The pass-the-phone banner shows the player's score so far.
+34. A short chime with the pass-the-phone banner.
+35. The caddie names the disc it would throw.
+36. The caddie warns when water is in play.
+
+Bag and discs:
+37. The bag is grouped into putters, midranges, fairway drivers and distance drivers.
+38. The bag marks the caddie's pick for the throw.
+39. The bag shows how far you are from the basket.
+40. The disc locker is grouped by type, then what unlocks next.
+41. Unlock messages say what kind of disc you got.
+
+Scorecard:
+42. The current hole is highlighted.
+43. Your throws so far on the current hole show on the card.
+44. The card title says which hole of how many.
+45. The card scrolls to the current hole.
+46. The winner's row is highlighted on the final card.
+
+Menus and screens:
+47. Quit round needs a second tap, so a slip doesn't end the round.
+48. Restart round in the pause menu, also with a second tap.
+49. The pause menu shows the score so far.
+50. The pause menu shows how practice or the driving range is going.
+51. The game pauses itself when you leave the app mid-round.
+52. Esc closes menus on a keyboard.
+53. Esc or the controller's B button ends a replay.
+54. Swipe the course card to change course.
+55. The left and right arrow keys change course on the main screen.
+56. Enter tees off from the main screen on a keyboard.
+57. The tee-off button says how many are playing.
+58. Adding a player jumps to the new name box.
+59. Two players with the same name get numbered, so their profiles don't mix.
+60. The course card shows your own best on that course.
+61. The main screen shows the real number of courses, holes, discs and characters.
+62. How to play explains practice and the driving range.
+63. How to play explains round rules, skins and match play.
+64. How to play explains replays and double-tap aiming.
+65. How to play and the disc locker show the right number of discs.
+66. How to play lists the new keyboard keys.
+67. The ready check names the course, its holes and par.
+68. The ready check shows each player's level.
+69. Round rules show what each picked rule does.
+70. The ready check warns when a bag has no putter.
+71. Course of the day shows today's date.
+72. The characters screen marks forehand-only and left-handed characters.
+73. The characters screen shows how many are unlocked.
+74. Each player's profile starts with a career summary.
+
+End of round and history:
+75. Round time on the end screen.
+76. Personal bests for each player on each course.
+77. 2nd, 3rd and 4th places for 3 or more players.
+78. Each player's best hole.
+79. A short fanfare when the round ends.
+80. Play again names the course.
+81. Round history says Today and Yesterday.
+82. Round history shows the round rules you played with.
+83. Round history marks the winner with a trophy.
+84. Round history shows how long each round took.
+
+Replays and online:
+85. The replay shows which disc was thrown.
+86. Tap the game code to share or copy it.
+87. The game code box types capital letters.
+
+Settings and sound:
+88. Volume: high, medium, low or off.
+89. Graphics choice in Settings.
+90. Large text.
+91. THROW button on the left for left-handed players.
+92. Calm effects without confetti.
+93. Battery saver.
+94. Reset settings button.
+95. Settings and the pause menu show the game version.
+96. The vibration setting explains what buzzes.
+97. Sound pauses when you leave the app.
+98. A soft click on buttons.
+99. The THROW button tells screen readers when it's a putt.
+100. A warning if the phone can't save your progress.
+
 ## 1.58 (released December 23, 2026)
 Asked for by Dayton: 100 more things, with accessories, a driving range and custom options.
 
