@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.55 (in progress)
+## 1.55 (released December 23, 2026)
 Twenty things a real disc golfer will notice, picked for Dayton before he shares the game:
 1. Circle 1 (33 ft) and circle 2 (66 ft) are painted round the basket as dashed rings while you aim.
 2. Every disc in the bag has its own flight chart, drawn from its numbers.
