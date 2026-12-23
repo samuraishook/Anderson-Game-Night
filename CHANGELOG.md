@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.56 (in progress)
+## 1.56 (released December 23, 2026)
 - Dry Creek hole 10 always has its basket straight ahead from the tee, at 140 ft. It no longer moves to the spot behind the fence (Dayton). The other holes still change basket spots each round.
 
 ## 1.55 (released December 23, 2026)
