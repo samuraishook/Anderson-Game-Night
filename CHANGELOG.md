@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.52 (in progress)
+## 1.52 (released December 23, 2026)
 Two fixes from Dayton after trying 1.51:
 - Hole 3: the bubble now says "Troy turns around", since Troy is the one asking, whoever is playing him. He offers it to the others by their characters' names, or just says "Hey everyone" when that would name himself.
 - Gideon always wears a red bandana with white dots, knotted at the back.
