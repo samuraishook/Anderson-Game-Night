@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.53 (in progress)
+Instant replay and clips in disc golf, asked for by Dayton:
+- After any throw, a Replay button at the top plays it again from behind the thrower, following the disc to where it lands. A throw that goes in slows down at the chains.
+- An ace plays its replay by itself once the celebration is over.
+- In the replay, Save clip plays it once more and records it as a video with the player, course and hole on it. Then Save to Photos opens the phone's save menu, or Download keeps the file.
+- The hub lets the game open the phone's save menu.
+
 ## 1.52 (released December 23, 2026)
 Two fixes from Dayton after trying 1.51:
 - Hole 3: the bubble now says "Troy turns around", since Troy is the one asking, whoever is playing him. He offers it to the others by their characters' names, or just says "Hey everyone" when that would name himself.

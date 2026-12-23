@@ -163,6 +163,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* controls */
 #ctl{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}
+body.rep #hud,body.rep #ctl,body.rep #aceFx,body.rep #gagTalk{display:none!important}
+#repUI{position:fixed;inset:0;z-index:58;display:none;font-family:Nunito,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+#repUI.on{display:block}
+#repTop{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);padding:7px 16px;border-radius:12px;background:rgba(10,16,24,.55);font:800 15px/1.25 Nunito,system-ui,sans-serif;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#repTop small{display:block;font-weight:700;font-size:12px;opacity:.85}
+#repRec{display:none;color:#ff6b6b}#repUI.rec #repRec{display:block}
+#repBot{position:absolute;left:0;right:0;bottom:calc(16px + var(--sb));display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 10px}
+#repBot button{padding:11px 16px;font:800 16px/1 Nunito,system-ui,sans-serif;color:#fff;cursor:pointer}
+#repBot #repSaveB{background:linear-gradient(180deg,#e2463f,#b52a24);border-color:#6e1612}
+#repUI.rec #repSaveB,#repUI.rec #repAgain{display:none}
+#repSave{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(6,10,16,.78);font-family:Nunito,system-ui,sans-serif;color:#fff}
+#repSave.on{display:flex}
+#repSave .box{width:min(92vw,520px);max-height:92vh;overflow:auto;padding:14px;border-radius:16px;background:#1b2a38;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:center}
+#repSave video{width:100%;max-height:46vh;border-radius:10px;background:#000;display:block;margin:8px 0}
+#repSave b{font-size:18px}#repSave p{margin:6px 0;font-size:14px;line-height:1.35;color:#d6e2ee}
+#repSave .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#repSave button,#repSave a{padding:11px 15px;font:800 15px/1 Nunito,system-ui,sans-serif;color:#fff;text-decoration:none;cursor:pointer;display:inline-block}
 #ctl.on{display:block}
 #bag{position:absolute;left:calc(10px + var(--sl));bottom:calc(10px + var(--sb));display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 .row{display:flex;gap:6px}
@@ -272,11 +289,15 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 <div id="view"></div>
 <div id="boot" class="lil" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;background:#8fc3e6;color:#1f4d2b;z-index:30">Walking to the first tee…</div>
 
+<div id="repUI"><div id="repTop"><span id="repT">Instant replay</span><small id="repS"></small><small id="repRec">● Recording your clip…</small></div>
+  <div id="repBot"><button class="sign" id="repSaveB" data-nav>Save clip</button><button class="sign" id="repAgain" data-nav>Again</button><button class="sign" id="repDoneB" data-nav>Done</button></div></div>
+<div id="repSave" role="dialog" aria-label="Save your clip"><div class="box"><b id="rsT">Your clip is ready</b><video id="rsV" playsinline muted loop autoplay controls></video><p id="rsP"></p>
+  <div class="row"><button class="sign" id="rsShare">Save to Photos</button><a class="sign" id="rsDl" href="#" download="clip.mp4">Download</a><button class="sign" id="rsClose">Close</button></div></div></div>
 <div id="hud">
   <div id="holeCard" class="sign"><div class="h lil" id="hcH">Hole 1</div><div class="p" id="hcP">Par 3 · 262 ft</div><div id="wind"><svg id="windArrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 L15 10 H11.5 V18 H8.5 V10 H5 Z" fill="#cfe9ff"/></svg><span id="windT">Calm</span></div></div>
   <div id="chat" class="glass" style="display:none"></div>
   <div id="turn" class="glass"><i id="turnDot"></i><span id="turnT">Player 1</span></div>
-  <div id="tr"><button class="sign ib" id="bMap" data-nav>Map</button><button class="sign ib" id="bCard" data-nav>Card</button><button class="sign ib" id="bPause" data-nav aria-label="Pause">II</button></div>
+  <div id="tr"><button class="sign ib" id="bRep" data-nav style="display:none">Replay</button><button class="sign ib" id="bMap" data-nav>Map</button><button class="sign ib" id="bCard" data-nav>Card</button><button class="sign ib" id="bPause" data-nav aria-label="Pause">II</button></div>
   <div id="toast" class="lil"></div>
   <div id="info"></div>
   <div id="land" class="glass"></div>
@@ -2825,12 +2846,12 @@ function makePlayers(list) {
     return { name: nm, ch: charOf(q.ch).id, color: COLORS[i], scores: [], x: 0, z: 0, strokes: 0, holed: false, disc: 2, pref: {}, person: null, marker: null, xp0: xp, lv0: lvlOf(xp), level: lvlOf(xp), gain: 0 }; });
   for (const p of PL) { p.person = makePerson(new THREE.Color(p.color).getHex(), p.ch); scene.add(p.person); p.marker = makeDisc(lam(new THREE.Color(p.color).getHex())); p.marker.scale.setScalar(1.6); scene.add(p.marker); }
 }
-function newRound() {
+function newRound() { if (REP) repEnd(); LASTR = null;
   makePlayers(ST.names.map((n, i) => { const nm = n || 'Player ' + (i + 1); return { n: nm, ch: myChar(nm.slice(0, 14)), xp: prof(nm.slice(0, 14)).xp }; }));
   PINSEED = (Math.random() * 1e9) | 0; hole = 0; loadHole(0);
 }
 function clearPlayers() { for (const p of PL) { scene.remove(p.person); scene.remove(p.marker); disposeTree(p.person); disposeTree(p.marker); } PL = []; }
-function loadHole(i) {
+function loadHole(i) { if (REP) repEnd(); LASTR = null;
   hole = i; buildHole(i);
   const order = PL.map((p, k) => k).sort((a, b) => { const la = PL[a].scores[i - 1], lb = PL[b].scores[i - 1]; return (la == null || lb == null) ? a - b : la - lb || a - b; });
   PL.forEach((p, k) => { p.x = 0; p.z = 0; p.strokes = 0; p.holed = false; p.teeOrder = order.indexOf(k); p.lastX = 0; p.lastZ = 0; p.marker.visible = false; });
@@ -2891,6 +2912,72 @@ function kyGo(p) { const dx = p.x - p.lastX, dz = p.z - p.lastZ, d = Math.hypot(
 function kyUpd(dt) { if (!KYR) return; const K = KYR; K.t += dt; const k = 1 - Math.pow(1 - clamp(K.t / K.dur, 0, 1), 2), x = lerp(K.sx, K.ex, k), z = lerp(K.sz, K.ez, k), st = Math.hypot(x - K.px, z - K.pz); K.px = x; K.pz = z; K.dist += st;
   K.g.position.set(x, groundH(x, z), z); K.g.rotation.y = K.yaw; for (const w of K.wl) w.rotation.x = K.dist / .31; bikePose(K.rider, K.dist / .9); if (K.t > K.dur + .35) kyDone(); }
 function kyDone(now) { if (!KYR) return; const K = KYR; scene.remove(K.g); disposeTree(K.g); K.p.person.visible = true; KYR = null; if (now) paused = false; else setTimeout(() => { if (!PEN && !KYR && !COPS) paused = false; }, 150); }
+// Instant replay and clips (Dayton, Dec 23): every throw is recorded as it flies. Replay plays the last throw again from behind the
+// thrower, and Save clip plays it once more while recording it as a video the phone can keep. An ace plays its replay on its own.
+let REC = null, LASTR = null, REP = null;
+function recStart(p, th) { REC = { p: p, name: p.name, col: p.color, dcol: DISCS[th.disc].col, kind: p.kind || 0, tight: !!p.tight, ox: p.ox != null ? p.ox : p.x, oz: p.oz != null ? p.oz : p.z, x: p.lastX, z: p.lastZ, yaw: aimYaw, rel: THROWS[p.kind || 0].rel, hole: hole, ci: CI, n: p.strokes, putt: !!(F && F.putt), night: !!ST.night, fr: [], t: 0 }; }
+function recFrame(dt) { if (!REC || state !== 'flight' || REP) return; REC.t += dt; if (REC.fr.length < 5000) REC.fr.push([REC.t, F.x, F.y, F.z, disc.rotation.x, disc.rotation.y, disc.rotation.z, disc.userData.st.rotation.y, F.mode === 'air' ? 1 : 0]); }
+function recEnd(p, Fl, msg) { const R = REC; REC = null; if (!R || R.p !== p || R.fr.length < 4) return; R.holed = Fl.mode === 'in'; R.ace = R.holed && p.strokes === 1; R.msg = msg || ''; R.ft = Math.round(Math.hypot((Fl.landX != null ? Fl.landX : Fl.x) - Fl.sx, (Fl.landZ != null ? Fl.landZ : Fl.z) - Fl.sz) * FT); LASTR = R; }
+function canReplay() { return !!(LASTR && LASTR.hole === hole && LASTR.ci === CI && !REP && !COPS && !PEN && !KYR && !curScr && (!paused || NET.on) && PL.indexOf(LASTR.p) >= 0 && (state === 'aim' || state === 'watch' || state === 'rest' || state === 'holeDone')); }
+function repWho(R) { return R.name + ' · ' + CO.n + ' · Hole ' + (R.hole + 1) + ' · Throw ' + R.n + (R.ft ? ' · ' + R.ft + ' ft' : ''); }
+function repGo(auto) { if (!canReplay()) return; const R = LASTR, p = R.p, st = disc.userData.st;
+  REP = { R: R, auto: !!auto, sv: { dv: disc.visible, shv: shadow.visible, dp: disc.position.clone(), dr: disc.rotation.clone(), sr: st.rotation.y, col: discMat.color.getHex(), em: discMat.emissive.getHex(), ei: discMat.emissiveIntensity,
+    tc: trailCount, tp: trailPos.slice(0, trailCount * 3), tcol: trail.material.color.getHex(), vis: PL.map(o => o.person.visible), pp: p.person.position.clone(), pr: p.person.rotation.y, hd: p.person.userData.hd.visible, paused: paused, cam: camera.position.clone(), q: camera.quaternion.clone(), mv: mapView, mk: p.marker.visible }, rec: null };
+  paused = true; charging = false; mapView = false; hidePreview(); for (const o of PL) o.person.visible = o === p; p.marker.visible = false;
+  discMat.color.setHex(R.dcol); discMat.emissive.setHex(R.night ? R.dcol : 0); discMat.emissiveIntensity = .6; trail.material.color.set(R.col);
+  repRestart(false); document.body.classList.add('rep'); $('repUI').classList.add('on'); $('repT').textContent = R.ace ? 'ACE! Instant replay' : 'Instant replay'; $('repS').textContent = repWho(R); }
+function repRestart(rec) { const Q = REP; if (!Q) return; Q.t = 0; Q.i = 0; Q.ti = 0; Q.over = false; Q.cp = null; trailCount = 0; trail.geometry.setDrawRange(0, 0);
+  if (rec) { Q.rec = recVid(Q); if (!Q.rec) { repMsg('This phone can’t make a video here', 'Try the game in Safari or Chrome. You can still watch the replay.'); } }
+  $('repUI').classList.toggle('rec', !!Q.rec); }
+function repMsg(t, s) { $('rsT').textContent = t; $('rsP').textContent = s; $('rsV').style.display = 'none'; $('rsShare').style.display = 'none'; $('rsDl').style.display = 'none'; $('repSave').classList.add('on'); }
+function repUpd(dt) { const Q = REP, R = Q.R, p = R.p, fr = R.fr, last = fr[fr.length - 1][0], st = disc.userData.st;
+  let tf = Q.t - R.rel; const slow = R.holed && tf > last - 1.1 && tf < last + .15; Q.t += dt * (slow ? .45 : 1); tf = Q.t - R.rel; // the last moment of a holed throw plays slower
+  const sv = [p.ox, p.oz, p.x, p.z, p.plant, aimYaw]; p.ox = R.ox; p.oz = R.oz; p.x = R.x; p.z = R.z; p.plant = 0; aimYaw = R.yaw; // the thrower throws again from the same spot
+  posePerson(p, R.kind, Math.min(Q.t, R.rel + 2.4), 0, R.tight); p.ox = sv[0]; p.oz = sv[1]; p.x = sv[2]; p.z = sv[3]; p.plant = sv[4]; aimYaw = sv[5];
+  const fx = Math.sin(R.yaw), fz = Math.cos(R.yaw), gp = new V3(), gl = new V3(); let x, y, z;
+  if (tf < 0) { disc.visible = shadow.visible = false; p.person.userData.hd.visible = true; const b = R.putt ? 3.4 : 5.6, gx = R.ox - fx * b + fz * .9, gz = R.oz - fz * b - fx * .9; gp.set(gx, groundH(R.ox, R.oz) + (R.putt ? 1.7 : 2.3), gz); gl.set(R.ox + fx * 12, groundH(R.ox, R.oz) + 1.1, R.oz + fz * 12); }
+  else { p.person.userData.hd.visible = false; const t = Math.min(tf, last); while (Q.i < fr.length - 1 && fr[Q.i + 1][0] <= t) Q.i++;
+    const a = fr[Q.i], b = fr[Math.min(Q.i + 1, fr.length - 1)], u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; x = lerp(a[1], b[1], u); y = lerp(a[2], b[2], u); z = lerp(a[3], b[3], u);
+    disc.position.set(x, y, z); disc.rotation.set(a[4], a[5], a[6]); st.rotation.y = a[7]; disc.visible = shadow.visible = true;
+    const gy = groundH(x, z), ht = y - gy; shadow.position.set(x, gy + .03, z); shadow.scale.setScalar(.5 * (1 + ht * .08)); shadow.material.opacity = clamp(1 - ht / 30, .15, 1);
+    let ch = false; while (Q.ti <= Q.i) { const f = fr[Q.ti++]; if (f[8] && trailCount < trailN) { trailPos[trailCount * 3] = f[1]; trailPos[trailCount * 3 + 1] = f[2]; trailPos[trailCount * 3 + 2] = f[3]; trailCount++; ch = true; } } if (ch) { trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, trailCount); }
+    const j = Math.max(0, Q.i - 8), dx0 = x - fr[j][1], dz0 = z - fr[j][3], hv = Math.hypot(dx0, dz0); let dx = hv > .05 ? dx0 / hv : fx, dz = hv > .05 ? dz0 / hv : fz; if (Q.dx != null && hv <= .05) { dx = Q.dx; dz = Q.dz; } Q.dx = dx; Q.dz = dz;
+    const pt = R.putt, bk = pt ? 3 : 7; gp.set(x - dx * bk + 1, Math.max(y + (pt ? 1.2 : 2.6), groundH(x - dx * bk, z - dz * bk) + 1.2), z - dz * bk); gl.set(x + dx * 3, y, z + dz * 3);
+    if (tf > last) { const w = Math.min(1, (tf - last) / 1.6) * .9; gp.set(x - dx * 3.2 + dz * 3.4 * w, Math.max(y + 1.4, groundH(x, z) + 1.4), z - dz * 3.2 - dx * 3.4 * w); gl.set(x, y, z); } } // after it lands the camera eases round to watch it
+  if (!Q.cp) { Q.cp = gp.clone(); Q.cl = gl.clone(); } else { const k = 1 - Math.exp(-(tf < .15 ? 6 : 4) * dt); Q.cp.lerp(gp, k); Q.cl.lerp(gl, k * 1.4 > 1 ? 1 : k * 1.4); }
+  camera.position.copy(Q.cp); camera.lookAt(Q.cl); sky.position.copy(camera.position);
+  if (!Q.over && tf > last + (R.holed ? 2.2 : 1.6)) { Q.over = true; if (Q.rec) recStop(Q); else if (Q.auto && !Q.looped) { Q.looped = 1; } } }
+function repEnd() { const Q = REP; if (!Q) return; const S = Q.sv, R = Q.R, p = R.p, st = disc.userData.st; REP = null; if (Q.rec) { try { Q.rec.mr.onstop = null; Q.rec.mr.stop(); } catch (e) {} Q.rec = null; }
+  disc.visible = S.dv; shadow.visible = S.shv; disc.position.copy(S.dp); disc.rotation.copy(S.dr); st.rotation.y = S.sr; discMat.color.setHex(S.col); discMat.emissive.setHex(S.em); discMat.emissiveIntensity = S.ei;
+  trailPos.set(S.tp); trailCount = S.tc; trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, trailCount); trail.material.color.setHex(S.tcol);
+  PL.forEach((o, k) => { o.person.visible = S.vis[k]; }); p.person.position.copy(S.pp); p.person.rotation.y = S.pr; p.person.userData.hd.visible = S.hd; p.marker.visible = S.mk; camera.position.copy(S.cam); camera.quaternion.copy(S.q); sky.position.copy(camera.position); mapView = S.mv;
+  paused = S.paused; document.body.classList.remove('rep'); $('repUI').classList.remove('on', 'rec'); }
+// the video: each frame of the replay is copied to a small canvas with the player's name on it, and the phone's own recorder turns that into a video file
+function recVid(Q) { try { if (typeof MediaRecorder === 'undefined') return null; const c = document.createElement('canvas'), sc = Math.min(1, 1080 / Math.max(cv.width, cv.height)); c.width = Math.max(2, Math.round(cv.width * sc / 2) * 2); c.height = Math.max(2, Math.round(cv.height * sc / 2) * 2);
+    const ctx = c.getContext('2d'); if (!ctx || !c.captureStream) return null; const s = c.captureStream(30), mt = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+    const mr = new MediaRecorder(s, mt ? { mimeType: mt, videoBitsPerSecond: 6e6 } : undefined), ch = []; mr.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+    const V = { c: c, ctx: ctx, s: s, mr: mr, ch: ch, mt: mr.mimeType || mt || 'video/mp4' }; mr.onstop = () => recSaved(Q, V); mr.start(250); return V; } catch (e) { return null; } }
+function recDraw(Q) { const V = Q.rec, c = V.c, x = V.ctx, R = Q.R; try { x.drawImage(cv, 0, 0, c.width, c.height); } catch (e) { return; }
+  const u = c.height / 720, pad = 18 * u; x.save(); x.textBaseline = 'bottom'; x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 6 * u; x.fillStyle = '#fff';
+  x.font = '800 ' + Math.round(30 * u) + 'px Nunito, system-ui, sans-serif'; x.fillText(R.name + (R.ace ? ' · ACE!' : R.holed ? ' · in the chains' : ''), pad, c.height - pad - 30 * u);
+  x.font = '700 ' + Math.round(20 * u) + 'px Nunito, system-ui, sans-serif'; x.fillText(CO.n + ' · Hole ' + (R.hole + 1) + ' · Throw ' + R.n + (R.ft ? ' · ' + R.ft + ' ft' : ''), pad, c.height - pad);
+  x.textAlign = 'right'; x.font = '700 ' + Math.round(16 * u) + 'px Nunito, system-ui, sans-serif'; x.globalAlpha = .85; x.fillText('Aspen Ridge Disc Golf', c.width - pad, c.height - pad); x.restore();
+  if (R.ace && Q.t - R.rel > R.fr[R.fr.length - 1][0]) { x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 ' + Math.round(120 * u) + 'px Nunito, system-ui, sans-serif'; x.lineWidth = 8 * u; x.strokeStyle = '#7a3b00'; x.strokeText('ACE!', c.width / 2, c.height * .32); x.fillStyle = '#ffd23f'; x.fillText('ACE!', c.width / 2, c.height * .32); x.restore(); } }
+function recStop(Q) { const V = Q.rec; if (!V) return; Q.rec = null; $('repUI').classList.remove('rec'); try { V.mr.stop(); V.s.getTracks().forEach(t => t.stop()); } catch (e) { recSaved(Q, V); } }
+let repURL = null, repFile = null;
+function recSaved(Q, V) { if (!V.ch.length) { repMsg('The clip didn’t record', 'Your phone didn’t give back any video. You can still watch the replay.'); return; }
+  const mp4 = /mp4/.test(V.mt), R = Q.R, type = mp4 ? 'video/mp4' : 'video/webm', blob = new Blob(V.ch, { type: type }), nm = ('disc-golf-' + R.name + '-' + CO.n + '-hole-' + (R.hole + 1) + (R.ace ? '-ace' : '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '') + (mp4 ? '.mp4' : '.webm');
+  if (repURL) URL.revokeObjectURL(repURL); repURL = URL.createObjectURL(blob); try { repFile = new File([blob], nm, { type: type }); } catch (e) { repFile = null; }
+  const v = $('rsV'); v.style.display = 'block'; v.src = repURL; try { v.play(); } catch (e) {} const dl = $('rsDl'); dl.href = repURL; dl.download = nm; dl.style.display = '';
+  const can = !!(repFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [repFile] }))); $('rsShare').style.display = can ? '' : 'none';
+  $('rsT').textContent = R.ace ? 'Your ace is ready to keep' : 'Your clip is ready';
+  $('rsP').textContent = can ? 'Tap Save to Photos, then choose Save Video. Download keeps it in your Files instead.' : 'Tap Download to keep it. On an iPhone it goes to your Files, and from there you can save it to Photos.';
+  $('repSave').classList.add('on'); }
+$('bRep').onclick = () => repGo(false);
+$('repDoneB').onclick = () => repEnd(); $('repAgain').onclick = () => repRestart(false); $('repSaveB').onclick = () => repRestart(true);
+$('repUI').addEventListener('pointerdown', e => { if (e.target === $('repUI') || e.target.closest('#repTop')) { e.preventDefault(); e.stopPropagation(); } });
+$('rsShare').onclick = async () => { if (!repFile) return; try { await navigator.share({ files: [repFile], title: repFile.name }); } catch (e) { if (e && e.name === 'AbortError') return; $('rsP').textContent = 'Your phone wouldn’t open the save menu here. Tap Download instead.'; $('rsShare').style.display = 'none'; } };
+$('rsClose').onclick = () => { $('repSave').classList.remove('on'); const v = $('rsV'); try { v.pause(); } catch (e) {} };
 function nextTurn() {
   if (NET.on) netPut(); else {
   const left = PL.map((p, k) => k).filter(k => !PL[k].holed);
@@ -2922,7 +3009,7 @@ function startWindup(th) { const p = player(); state = 'windup'; stT = 0; p.kind
 function fire(th) {
   const p = player(), d = DISCS[th.disc], pw = th.pw; F = Object.assign({}, th.fl, { d: d, acc: 0, rnd: rng(th.seed), th: th });
   p.strokes++; p.lastX = p.x; p.lastZ = p.z; state = 'flight'; stT = 0; disc.visible = true; shadow.visible = true; discMat.color.setHex(d.col); discMat.emissive.setHex(ST.night ? d.col : 0); discMat.emissiveIntensity = .6; trailCount = 0;
-  trail.material.color.set(p.color); sndThrow(pw); rumble(120, .5);
+  trail.material.color.set(p.color); sndThrow(pw); rumble(120, .5); recStart(p, th);
   p.person.userData.hd.visible = false;
 }
 function step(Fl, dt, wrld) {
@@ -3008,7 +3095,7 @@ function flightDone() {
   if (msg) toast(msg, sub, true); else setInfo(sub, 2.2);
   { const c = charOf(p.ch), hurt = Fl.mode === 'water' || (p.holed ? p.strokes > H.par : /canyon|bounds/i.test(msg || '')), nice = !hurt && (p.holed || msg), L = hurt ? c.bad : nice ? c.good : []; if (L.length) setInfo('“' + L[(p.strokes * 7 + hole * 3 + turnN) % L.length] + '”', 2.4); }
   if (!p.holed) { markCol(p, Fl.th ? Fl.th.disc : p.disc); p.marker.visible = true; p.marker.position.set(p.x, groundH(p.x, p.z) + .03, p.z); }
-  state = 'rest'; stT = 0; if (NET.on && netMine()) netResult(p, Fl.th);
+  recEnd(p, Fl, msg); state = 'rest'; stT = 0; if (NET.on && netMine()) netResult(p, Fl.th);
 }
 function giveXP(p, n) {
   const pr = prof(p.name), L0 = lvlOf(pr.xp); pr.xp += n; p.gain += n; const L1 = lvlOf(pr.xp); p.level = L1; save(); cloudPush(pkey(p.name));
@@ -3363,7 +3450,7 @@ function hud(dt) {
   if (state === 'aim' || state === 'charge') updMeter();
   setSty('aimHint', 'display', state === 'aim' && power === 0 && turnN < 4 && !padOn ? 'block' : 'none');
   if (H && IN_GAME[state]) { const ang = Math.atan2(H.wx, H.wz) - aimYaw; setSty('windArrow', 'transform', 'rotate(' + Math.round(-ang * 180 / Math.PI) + 'deg)'); setSty('windArrow', 'opacity', H.wind.s < .45 ? '.2' : '1'); }
-  setCls('bMap', 'sel', mapView); setCls('turn', 'mapHide', mapView && state === 'aim');
+  setSty('bRep', 'display', canReplay() ? '' : 'none'); setCls('bMap', 'sel', mapView); setCls('turn', 'mapHide', mapView && state === 'aim');
   if (infoT > 0) { infoT -= dt; if (infoT <= 0) setTxt('info', ''); }
 }
 function fillCard(tbl) {
@@ -3579,7 +3666,7 @@ function stepCourse(d) { const L = tierList(), k = L.indexOf(CO.base != null ? C
 for (const bt of document.querySelectorAll('#cTier button')) bt.onclick = () => { ST.tier = bt.dataset.tier; save(); const L = tierList(); if (L.indexOf(CO.base != null ? CO.base : CI) < 0) setCourse(L[0]); else renderCourse(); };
 function setCourse(i) { CI = (i + COURSES.length) % COURSES.length; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; ST.course = CI; save(); buildHole(0); renderCourse(); }
 $('cPrev').onclick = () => stepCourse(-1); $('cNext').onclick = () => stepCourse(1);
-function toTitle() { PINSEED = null; if (COPS) copsDone(true); if (PEN) penDone(true); if (KYR) kyDone(true); if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
+function toTitle() { PINSEED = null; if (REP) repEnd(); LASTR = null; if (COPS) copsDone(true); if (PEN) penDone(true); if (KYR) kyDone(true); if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
 function menuNav(p) {
   const scr = curScr; if (!scr) return; const items = Array.prototype.filter.call(scr.querySelectorAll('[data-nav]'), e => e.offsetParent !== null); if (!items.length) return;
   const ay = p.ax[1] || 0, axx = p.ax[0] || 0; let sv = ay < -.6 ? 1 : ay > .6 ? 2 : 0; const se = sv !== stickNav ? sv : 0; stickNav = sv;
@@ -3597,7 +3684,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   padState = pollPad(); if (curScr && padState) menuNav(padState);
-  if (!curScr && PL.length) gameInput(dt);
+  if (!curScr && PL.length && !REP) gameInput(dt); if (REP) repUpd(dt);
   for (const k in KE) KE[k] = false;
   if (state === 'title') { titleT += dt * .06; const cx = H.bx / 2, cz = H.len / 2; camera.position.set(cx + Math.sin(titleT) * 70, groundH(cx, cz) + 26, cz + Math.cos(titleT) * 70); camera.lookAt(cx, groundH(cx, cz) + 2, cz); sky.position.copy(camera.position); }
   else if (!paused || NET.on) {
@@ -3612,15 +3699,15 @@ function frame(now) {
       if (state === 'flight' || state === 'rest') drawDisc(dt);
       stT += dt;
     }
-    if (state === 'rest' || state === 'holeDone') { stT += dt; if (state === 'rest' && stT > Math.max(1.7, aceHold)) { aceHold = 0; if (NET.on) netNext(); else nextTurn(); } else if (state === 'holeDone' && stT > 3.4 && NET.on) netNext(); else if (state === 'holeDone' && stT > 3.4) { if (hole < HOLES.length - 1) loadHole(hole + 1); else roundDone(); } }
-    if (IN_GAME[state]) updateCamera(dt);
-    animPerson(dt);
+    if (state === 'rest' || state === 'holeDone') { stT += dt; if (state === 'rest' && stT > Math.max(1.7, aceHold)) { aceHold = 0; if (!NET.on && LASTR && LASTR.ace && !LASTR.shown && LASTR.p === player()) { LASTR.shown = 1; repGo(true); } else if (NET.on) netNext(); else nextTurn(); } else if (state === 'holeDone' && stT > 3.4 && NET.on) netNext(); else if (state === 'holeDone' && stT > 3.4) { if (hole < HOLES.length - 1) loadHole(hole + 1); else roundDone(); } }
+    if (IN_GAME[state] && !REP) updateCamera(dt);
+    if (!REP) animPerson(dt); else if (state === 'flight') repEnd(); /* someone else threw in an online game */
   }
-  if (state === 'aim' || state === 'charge') drawAim(now); else if (rib.visible || landShown) hidePreview();
+  if ((state === 'aim' || state === 'charge') && !REP) drawAim(now); else if (rib.visible || landShown) hidePreview();
   updLife(dt); if (H && H.farm) updPets(dt); if (H && H.drift) updDrift(dt);
   spkUpd(now); if (H && H.beam) H.beam.material.opacity = .2 + .1 * Math.sin(now / 400);
   if (!paused) updWind(dt); updLeaves(dt); updSway(dt); updFx(dt); hud(dt); pumpToast(dt);
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); if (REP && REP.rec) recDraw(REP);
   // adaptive resolution keeps the frame rate smooth. It used to step the sharpness down and back up every second or so, which showed as a
   // little glitch every few seconds (Dayton, Dec 20); now it only drops after slow frames that last, and only steps back up after half a minute of smooth play
   if (perfHold > 0) perfHold -= dt; else { perfS += Math.min(dt, .1); perfN++; perfT += dt; }
@@ -3633,7 +3720,7 @@ function drawDisc(dt) {
   disc.rotation.order = 'YXZ'; disc.rotation.set(F.mode === 'air' ? -.08 : 0, yaw, F.mode === 'roll' ? Math.PI / 2 - F.lean : F.mode === 'air' ? -F.bank * F.hand : F.tm && F.roll > .8 ? Math.PI : 0);
   F.spin += dt * (F.mode === 'air' ? 28 : F.mode === 'roll' ? hv * 9.5 : hv * 4); disc.userData.st.rotation.y = F.spin;
   const gy = groundH(F.x, F.z), ht = F.y - gy; shadow.position.set(F.x, gy + .03, F.z); shadow.scale.setScalar(.5 * (1 + ht * .08)); shadow.material.opacity = clamp(1 - ht / 30, .15, 1);
-  if (F.mode === 'air' && trailCount < trailN) { trailPos[trailCount * 3] = F.x; trailPos[trailCount * 3 + 1] = F.y; trailPos[trailCount * 3 + 2] = F.z; trailCount++; trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, trailCount); }
+  recFrame(dt); if (F.mode === 'air' && trailCount < trailN) { trailPos[trailCount * 3] = F.x; trailPos[trailCount * 3 + 1] = F.y; trailPos[trailCount * 3 + 2] = F.z; trailCount++; trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, trailCount); }
 }
 function standAt(p) { // where the body goes: at the lie, or a step back from it when the lie is right under the basket
   const m = 1.15; let dx = p.x - H.bx, dz = p.z - H.bz, d = Math.hypot(dx, dz); p.ox = p.x; p.oz = p.z; if (d >= m) return; if (d < .05) { dx = -Math.sin(aimYaw); dz = -Math.cos(aimYaw); d = 1; } p.ox = H.bx + dx / d * m; p.oz = H.bz + dz / d * m; }
