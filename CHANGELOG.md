@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.56 (in progress)
+- Dry Creek hole 10 always has its basket straight ahead from the tee, at 140 ft. It no longer moves to the spot behind the fence (Dayton). The other holes still change basket spots each round.
+
 ## 1.55 (released December 23, 2026)
 Twenty things a real disc golfer will notice, picked for Dayton before he shares the game:
 1. Circle 1 (33 ft) and circle 2 (66 ft) are painted round the basket as dashed rings while you aim.
