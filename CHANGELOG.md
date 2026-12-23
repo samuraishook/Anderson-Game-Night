@@ -1,5 +1,136 @@
 # Changelog
 
+## 1.58 (released December 23, 2026)
+Asked for by Dayton: 100 more things, with accessories, a driving range and custom options.
+
+New accessories (in each player's profile):
+1. Headphones.
+2. Neck gaiter.
+3. Winter gloves.
+4. Knee brace.
+5. Disc retriever, clipped to the bag.
+6. Umbrella, packed in the bag.
+7. Visor.
+8. Beanie.
+9. Santa hat.
+10. Reindeer antlers.
+11. Bag tag on the bag.
+12. Sport watch.
+13. Fanny pack.
+14. Grip bag.
+15. Bluetooth speaker on the bag.
+16. Mini marker disc.
+
+New characters:
+17. Elf.
+18. Snowman, with a scarf, top hat and carrot nose.
+19. Tour Pro, in a polo with patches and a visor.
+
+Holiday discs (ready from level 1):
+20. Candy Cane.
+21. Snowball.
+22. Jingle.
+23. Gingerbread.
+24. Mistletoe.
+25. Sleigh Ride.
+26. Reindeer.
+27. Yule Log.
+28. Comet.
+29. North Pole.
+
+Make it yours (in each player's profile):
+30. Shirt color.
+31. Disc trail color.
+32. Left-handed throwing.
+33. Forehand-first players start each tee shot on forehand.
+34. Nickname, shown on the ready check and the end screen.
+35. Your own birdie call, shown when you birdie.
+36. Your own ace call, shown in the ace celebration.
+
+Settings (new Settings button on the main screen and the pause menu):
+37. Camera distance: close, normal or far.
+38. Sound on or off.
+39. Controller vibration on or off.
+40. Skip the hole flyovers.
+41. Pro mode hides the landing spot and distance.
+42. Manual disc choice keeps the disc you last threw.
+
+Driving range (new button on the main screen):
+43. An open driving range field with calm air.
+44. A flag with a distance sign every 100 ft.
+45. Lines on the ground every 50 ft.
+46. Your longest throw with every disc is saved.
+47. Average of your last 10 throws.
+48. It tells you when you land right by a flag.
+49. Driving range bests on the Round history screen.
+
+Practice:
+50. Putting ladder: step back 5 ft every make.
+51. Around the world: 16 spots at 20 and 30 ft.
+52. Upshot practice from 100 to 200 ft.
+53. Practice records on the Round history screen.
+
+Round rules (picked on the ready check):
+54. One-disc round with your favorite disc.
+55. Putter only.
+56. Windy day.
+57. Gimmes inside 8 ft.
+
+Games within the game:
+58. Skins, with carry-overs, for 2 or more players.
+59. Match play for 2 players.
+
+End-of-round awards:
+60. Long drive.
+61. Best putter.
+62. Birdie machine.
+63. Fairway finder.
+64. Tree magnet.
+
+New round stats:
+65. Putts.
+66. Average drive.
+67. Trees hit.
+
+Career stats:
+68. Total throws.
+69. Feet and miles thrown.
+70. Favorite course.
+71. Courses played.
+
+New badges:
+72. Sharpshooter: 3 circle 2 putts in a round.
+73. Iron Man: an 18-hole round.
+74. Weekend Warrior: 5 rounds.
+75. Range Rat: 100 driving range throws.
+76. Practice Makes Perfect: 100 practice putts.
+77. Ace Pot Winner.
+78. Skins King: 3 skins in a round.
+79. Globetrotter: 10 courses.
+80. Eagle Eye: an eagle.
+81. Long Driver: a 500 ft throw.
+
+Little touches:
+82. Snow falls on the snowy courses, and at Dry Creek in December.
+83. Fireflies at night.
+84. Shooting stars at night.
+85. Holiday garland and bows on the baskets in December.
+86. Baskets glow at night.
+87. Pass-the-phone banner when friends share one phone.
+88. Par streak call at 5 and 10 holes in a row at par or better.
+89. Clutch par-save putt call.
+90. Long drive on each par 4 and par 5, shown after the hole.
+91. Out and In columns on 18-hole scorecards.
+92. The hole winner is outlined on the scorecard.
+93. A disc golf fact on the main screen.
+94. Basket cam in the instant replay.
+95. Drone cam in the instant replay.
+96. Slow-mo button in the instant replay.
+97. Press V on a keyboard to replay the last throw.
+98. Caddie tip about the distance and wind at the start of each hole.
+99. Eagle celebration.
+100. Santa, the Elf and the Snowman play Jingle Bells when they birdie.
+
 ## 1.57 (released December 23, 2026)
 Asked for by Dayton:
 - Putts are more forgiving near trees: low branches no longer catch a putt, and a putt brushing leaves keeps its line.
