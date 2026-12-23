@@ -257,7 +257,10 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 .sc th{background:#efe4cc;font-size:13px}
 .sc td:first-child,.sc th:first-child{text-align:left;padding-left:10px;position:sticky;left:0;background:inherit;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .sc tr.par td{color:#7a6a50;font-size:13px}
-.sc .bd{color:#c0392b}.sc .br{color:#1b7f3b}.sc .ace{background:#ffd23f}
+.sc .bd{color:#c0392b}.sc .br{color:#1b7f3b}.sc .ace{background:#ffd23f}.sc .eg{color:#0d6b8f}.sc .db{color:#8e2318}
+.sc td>i.sh{font-style:normal;display:inline-block;min-width:21px;height:21px;line-height:17px;box-sizing:border-box;padding:0 2px}.sc .br>i.sh{border:2px solid #1b7f3b;border-radius:50%}.sc .eg>i.sh{border:2px solid #0d6b8f;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px #0d6b8f}.sc .ace>i.sh{border:2px solid #b8860b;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px #b8860b}.sc .bd>i.sh{border:2px solid #c0392b;border-radius:3px}.sc .db>i.sh{border:2px solid #8e2318;border-radius:3px;box-shadow:0 0 0 2px #fff,0 0 0 4px #8e2318}
+.dcard .fc{flex:none;width:24px;height:52px;margin-left:-4px}
+#endStats{margin-top:10px;text-align:left;font-size:13.5px;line-height:1.45}#endStats .est{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.22)}#endStats .est b{color:var(--gold)}#endStats .ex{margin-top:6px;color:var(--dim);font-weight:700}
 .sc td.tot{font-weight:800;background:#f6eedb}
 .scroll{overflow-x:auto;border-radius:8px}
 #endT{font-size:clamp(40px,10vmin,64px);margin:0;color:var(--gold);text-shadow:0 3px 0 #6b3d10}
@@ -413,6 +416,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <h2 class="lil" id="endT">Round complete</h2>
   <div id="endSub" style="font-size:17px;margin:4px 0 12px"></div>
   <div class="scroll"><table class="sc" id="endTbl"></table></div>
+  <div id="endStats"></div>
   <div id="endXP" style="margin-top:6px"></div>
   <p class="onp" id="endNote"></p>
   <button class="btn go lil" id="bAgain" data-nav>Play again</button>
@@ -2873,9 +2877,10 @@ function clearPlayers() { for (const p of PL) { scene.remove(p.person); scene.re
 function loadHole(i) { if (REP) repEnd(); LASTR = null;
   hole = i; buildHole(i);
   const order = PL.map((p, k) => k).sort((a, b) => { const la = PL[a].scores[i - 1], lb = PL[b].scores[i - 1]; return (la == null || lb == null) ? a - b : la - lb || a - b; });
-  PL.forEach((p, k) => { p.x = 0; p.z = 0; p.strokes = 0; p.holed = false; p.teeOrder = order.indexOf(k); p.lastX = 0; p.lastZ = 0; p.marker.visible = false; });
-  cur = -1; state = 'intro'; introT = 0; disc.visible = false; shadow.visible = false; trailCount = 0; trail.geometry.setDrawRange(0, 0);
-  setTxt('hcH', 'Hole ' + (i + 1) + ' · Par ' + H.par + (HOLES[i].pinL && PINSEED != null ? ' · Basket ' + HOLES[i].pinL : '')); const drop = Math.round((groundH(0, 0) - H.by) * FT), dtx = drop > 24 ? ' · ↓' + drop + ' ft' : drop < -24 ? ' · ↑' + -drop + ' ft' : ''; setTxt('hcP', Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (dtx || ' · ' + CO.n));
+  PL.forEach((p, k) => { p.c1rH = 0; p.x = 0; p.z = 0; p.strokes = 0; p.holed = false; p.teeOrder = order.indexOf(k); p.lastX = 0; p.lastZ = 0; p.marker.visible = false; });
+  cur = -1; state = 'intro'; introT = 0; disc.visible = false; shadow.visible = false; trailCount = 0; trail.geometry.setDrawRange(0, 0); H.ctp = null; circRings();
+  if (i > 0 && PL.length > 1) { const tl = PL.map(p => { let t = 0, pp = 0; p.scores.forEach((v, j) => { if (v != null && HOLES[j]) { t += v; pp += HOLES[j].par; } }); return { n: p.name, r: t - pp }; }).sort((a, b) => a.r - b.r); toast(PL[order[0]].name + ' has honors', 'Thru ' + i + ': ' + tl.map(q => q.n + ' ' + rel(q.r)).join(' · ')); } // best score on the last hole tees first, and the standings so far
+  setTxt('hcH', 'Hole ' + (i + 1) + ' · Par ' + H.par + (HOLES[i].pinL && PINSEED != null ? ' · Basket ' + HOLES[i].pinL : '')); const drop = Math.round((groundH(0, 0) - H.by) * FT), dtx = drop > 24 ? ' · ↓' + drop + ' ft' : drop < -24 ? ' · ↑' + -drop + ' ft' : ''; setTxt('hcP', Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (dtx || ' · ' + CO.n)); { const b = ST.hb[holeKey(i)], v = b ? PL.map(p => b[pkey(p.name)]).filter(x => x) : []; if (v.length) setTxt('hcP', Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (dtx || ' · ' + CO.n) + ' · Best ' + Math.min(...v)); }
   const mph = Math.round(H.wind.s * 2.237); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph wind');
   toast(HOLES[i].name || 'Hole ' + (i + 1), (HOLES[i].name ? 'Hole ' + (i + 1) + ' · ' : '') + 'Par ' + H.par + ' · ' + Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (HOLES[i].gap ? ' · carry the canyon' : drop > 60 ? ' · ' + drop + ' ft drop' : (H.ponds.length || H.rivers.length || (H.ck && H.ck.some(p => nearPath(p.x, p.z).d < 12))) ? (TH.lava ? ' · lava in play' : ' · water in play') : ''), true);
   camPos.set(H.bx + 6, H.by + 26, H.bz + 22); camLook.set(H.bx, H.by, H.bz);
@@ -3013,7 +3018,7 @@ function nextTurn() {
   if (COPS) copsDone(true); power = 0; charging = false; state = netMine() ? 'aim' : 'watch'; if (state === 'aim' && charOf(p.ch).id === 'devan' && CO.th === 'drycreek' && HOLES[hole] && HOLES[hole].dc && HOLES[hole].dc.i === 0 && p.strokes === 0 && !p.copped) { p.copped = 1; p.copPend = 1; } if (PEN) penDone(true); if (KYR) kyDone(true); if (charOf(p.ch).id === 'kyson' && CO.th === 'drycreek' && p.strokes > 0 && p.lastX != null) kyGo(p); else if (state === 'aim' && charOf(p.ch).id === 'troy' && hole === 2 && p.strokes === 0 && !p.penned) { p.penned = 1; p.penPend = 1; } NET.look = null; NET.aimK = ''; NET.idle = 0; predKey = ''; PV.key = ''; mapView = false; turnN++; disc.visible = false; shadow.visible = false;
   p.marker.visible = false; for (const o of PL) o.person.visible = o === p;
   p.person.position.set(p.x, groundH(p.x, p.z), p.z); p.throwT = 0; p.kind = 0;
-  setTxt('turnT', (NET.on && netMine() ? 'Your turn' : p.name) + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft');
+  setTxt('turnT', (NET.on && netMine() ? 'Your turn' : p.name) + ' · Lv ' + p.level + ' · throw ' + (p.strokes + 1) + ' · ' + Math.round(d * FT) + ' ft' + (d * FT <= 120 && p.strokes > 0 ? ' · for ' + forWhat(p.strokes + 1 - H.par) : ''));
   $('turnDot').style.background = p.color; renderBag(); updMeter(true); visitTurn(p, d);
 }
 function makeThrow(pw) {
@@ -3022,13 +3027,43 @@ function makeThrow(pw) {
   if (sweet && !putt) setInfo('Clean release!', 1.2);
   pw *= 1 + gauss() * (sweet ? .012 : .025);
   const Fl = Object.assign(makeFl(p, pw, aimYaw + err, ANGLES[angleI].b - over * 1.1 * Math.random()), { spin: 0, sx: p.x, sz: p.z, noCatch: 0, knock: 0, tree: null, pond: null }); delete Fl.d;
-  return { id: nid(), v: NET.applied + 1, seat: cur, disc: p.disc, style: style, ang: angleI, yaw: aimYaw, loft: loft, pw: pw, kind: throwKind(), tight: tightSpot(p) || !!stepUse(p), step: stepN, seed: Math.random() * 1e9 | 0, w: [H.wx, H.wz], fl: Fl };
+  return { id: nid(), v: NET.applied + 1, seat: cur, disc: p.disc, style: style, ang: angleI, yaw: aimYaw, loft: loft, pw: pw, kind: throwKind(), tight: tightSpot(p) || !!stepUse(p), step: stepN, cl: sweet && !putt ? 1 : 0, seed: Math.random() * 1e9 | 0, w: [H.wx, H.wz], fl: Fl };
 }
 function startWindup(th) { const p = player(); state = 'windup'; stT = 0; p.kind = th.kind; p.throwT = 0; p.tight = th.tight; windTh = th; }
+// ---- 20 things a real disc golfer looks for (Dayton, Dec 23) ----
+const pst = p => p.st || (p.st = { c1a: 0, c1m: 0, c2a: 0, c2m: 0, park: 0, lg: 0, lp: 0, ob: 0, c1r: 0, holes: 0, bs: 0, bf: 1, birdies: 0 });
+if (!ST.hb || typeof ST.hb !== 'object') ST.hb = {}; if (!ST.tags || typeof ST.tags !== 'object') ST.tags = {}; if (typeof ST.acepot !== 'number') ST.acepot = 0;
+const holeKey = i => CO.id + '|' + (HOLES[i] && HOLES[i].dc ? 'd' + HOLES[i].dc.i : i);
+const forWhat = r => r <= -3 ? 'albatross' : r === -2 ? 'eagle' : r === -1 ? 'birdie' : r === 0 ? 'par' : r === 1 ? 'bogey' : r === 2 ? 'double' : 'a ' + (r + 0) + '-over';
+// circle 1 (33 ft) and circle 2 (66 ft) painted round the basket as dashed rings, shown while aiming
+function circRings() { H.circ = []; const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: ST.night ? .3 : .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  for (const R of [33 / FT, 66 / FT]) { const n = R < 12 ? 72 : 120, w = .07, P = [], I = []; for (let k = 0; k < n; k += 2) { const a0 = k / n * 6.2832, a1 = (k + 1) / n * 6.2832, b = P.length / 3;
+      for (const [a, r] of [[a0, R - w], [a0, R + w], [a1, R - w], [a1, R + w]]) { const x = H.bx + Math.sin(a) * r, z = H.bz + Math.cos(a) * r; P.push(x, groundH(x, z) + .05, z); } I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const m = new THREE.Mesh(g, mat); m.renderOrder = 3; m.visible = false; world.add(m); H.circ.push(m); } }
+// what UDisc calls a round rating: about 10 points a throw over 18 holes, measured against what a 1000-rated player would shoot here
+function roundRating(tot, par, n) { const f = { B: .45, M: .3, A: .15 }[CO.tier] || .3; return clamp(Math.round(1000 - (tot - (par - n * f)) * 10 * 18 / n), 300, 1100); }
+function roundExtras(tot, par, inn) { const n = HOLES.length, el = $('endStats'), done = PL.every(p => p.st && p.st.fin), full = PL.map((p, k) => inn(k) && p.scores.length === n && p.scores.every(v => v != null)); let h = '';
+  PL.forEach((p, k) => { const S = pst(p), rt = full[k] ? roundRating(tot[k], par, n) : null, pc = (a, b) => b ? a + '/' + b + ' (' + Math.round(a / b * 100) + '%)' : '–';
+    if (!done && full[k]) { const pr = prof(p.name); pr.rounds = (pr.rounds || 0) + 1; if (rt != null && (!pr.br || rt > pr.br)) pr.br = rt; pr.birdies = (pr.birdies || 0) + S.birdies; }
+    const pr = prof(p.name); h += '<div class="est"><b>' + esc(p.name) + '</b>' + (rt != null ? ' · Round rating ' + rt : '') + '<br>C1X putting ' + pc(S.c1m, S.c1a) + ' · C2 putting ' + pc(S.c2m, S.c2a) + '<br>C1 in regulation ' + S.c1r + '/' + S.holes + ' · Parked ' + S.park + ' · Birdies ' + S.birdies + ' · OB ' + S.ob
+      + '<br>Longest throw ' + (S.lg ? S.lg + ' ft' : '–') + ' · Longest putt made ' + (S.lp ? S.lp + ' ft' : '–') + (S.bf && S.holes === n ? ' · Bogey-free round!' : '')
+      + '<br><span style="color:var(--dim)">Career: ' + (pr.rounds || 0) + ' rounds · ' + (pr.aces || 0) + (pr.aces === 1 ? ' ace' : ' aces') + (pr.br ? ' · best rating ' + pr.br : '') + '</span></div>'; });
+  // bag tags: everyone who finished puts their tag in; the best score takes the lowest number
+  const who = PL.map((p, k) => k).filter(k => full[k]);
+  if (who.length > 1) { if (!done) { let mx = Math.max(0, ...Object.values(ST.tags)); for (const k of who) { const nk = pkey(PL[k].name); if (!ST.tags[nk]) ST.tags[nk] = ++mx; }
+      const was = {}; who.forEach(k => { was[k] = ST.tags[pkey(PL[k].name)]; }); const pool = who.map(k => was[k]).sort((a, b) => a - b), ord = who.slice().sort((a, b) => tot[a] - tot[b] || was[a] - was[b]); ord.forEach((k, j) => { ST.tags[pkey(PL[k].name)] = pool[j]; }); ST.lastTags = was; }
+    const was = ST.lastTags || {}; h += '<div class="ex">Bag tags: ' + who.slice().sort((a, b) => ST.tags[pkey(PL[a].name)] - ST.tags[pkey(PL[b].name)]).map(k => { const t = ST.tags[pkey(PL[k].name)], w = was[k]; return '#' + t + ' ' + esc(PL[k].name) + (w && w !== t ? ' (was #' + w + ')' : ''); }).join(' · ') + '</div>'; }
+  if (!done) ST.acepot = (ST.acepot || 0) + 1; h += '<div class="ex">Ace pot: ' + ST.acepot + (ST.acepot === 1 ? ' round' : ' rounds') + ' since the last ace. The next ace takes it.</div>';
+  PL.forEach(p => { pst(p).fin = 1; }); if (el) el.innerHTML = h; }
+function shotName(th, d) { const st = th.style, a = th.ang; // what a real card mate would call the shot
+  if (st === 2) return 'Tomahawk · '; if (st === 3) return 'Roller · '; const fh = st === 1;
+  if (a === 0) return (d.u <= -2 ? 'Hyzer flip' : th.loft >= 24 ? 'Spike hyzer' : fh ? 'Forehand hyzer' : 'Hyzer') + ' · ';
+  if (a === 2) return (d.f >= 3 ? 'Flex shot' : d.u <= -2 ? 'Turnover' : fh ? 'Forehand anhyzer' : 'Anhyzer') + ' · ';
+  return (fh ? 'Flick' : d.u <= -3 ? 'Turnover' : 'Flat drive') + ' · '; }
 function fire(th) {
   const p = player(), d = DISCS[th.disc], pw = th.pw; F = Object.assign({}, th.fl, { d: d, acc: 0, rnd: rng(th.seed), th: th });
   p.strokes++; p.lastX = p.x; p.lastZ = p.z; state = 'flight'; stT = 0; disc.visible = true; shadow.visible = true; discMat.color.setHex(d.col); discMat.emissive.setHex(ST.night ? d.col : 0); discMat.emissiveIntensity = .6; trailCount = 0;
-  trail.material.color.set(p.color); sndThrow(pw); rumble(120, .5); recStart(p, th);
+  trail.material.color.set(p.color); sndThrow(pw); rumble(120, .5); recStart(p, th); if (!F.putt) setInfo((th.cl ? 'Clean release · ' : '') + shotName(th, d) + Math.round(24 + Math.min(pw, 1.15) * 30 + d.s * 1.1) + ' mph arm speed', 2.2);
   p.person.userData.hd.visible = false;
 }
 function step(Fl, dt, wrld) {
@@ -3086,7 +3121,7 @@ function treeHit(Fl, dt) {
     if (Fl.mode !== 'air') continue;
     let inC = false; if (t.pine) { if (yy > t.cb && yy < t.cb + t.ch) inC = d < t.cr * (1 - (yy - t.cb) / t.ch) * .95; } else inC = Math.hypot(d, yy - t.cy) < t.cr * .92;
     if (inC) { const f = 1 - Math.exp(-(t.pine ? 7 : 5.5) * dt), hv = Math.hypot(Fl.vx, Fl.vz); Fl.vx = Fl.vx * (1 - f) + (Fl.rnd() - .5) * hv * f * 1.4; Fl.vz = Fl.vz * (1 - f) + (Fl.rnd() - .5) * hv * f * 1.4; Fl.vy *= 1 - f * .6; Fl.ta = Fl.fa = 0; Fl.b0 *= .9;
-      if (Fl.tree !== t) { Fl.tree = t; sndLeaves(); leaves(Fl.x, Fl.y, Fl.z); } }
+      if (Fl.tree !== t) { Fl.tree = t; Fl.hitT = 1; sndLeaves(); leaves(Fl.x, Fl.y, Fl.z); } }
   }
 }
 function basketHit(Fl, dt) {
@@ -3094,22 +3129,28 @@ function basketHit(Fl, dt) {
   const hv = Math.hypot(Fl.vx, Fl.vz), nx = dx / (r || 1), nz = dz / (r || 1), hx = Fl.vx / (hv || 1), hz = Fl.vz / (hv || 1);
   if (r < .44 && yy > .62 && yy < 1.44 && Fl.noCatch <= 0) {
     if (hv > 21 || (hv > 14 && Fl.rnd() < (hv - 14) / 12)) { Fl.vx *= -.2; Fl.vz *= -.2; Fl.vy = Math.min(Fl.vy, 0); Fl.noCatch = .5; sndChains(false); chainHit(.12, hx, hz); toast('Spit out!', 'Too hot through the chains', true); }
-    else { Fl.mode = 'in'; Fl.inT = 0; Fl.ix = Fl.x; Fl.iy = Fl.y; Fl.iz = Fl.z; Fl.tx = H.bx + (Fl.rnd() - .5) * .3; Fl.tz = H.bz + (Fl.rnd() - .5) * .3; sndChains(hv > 9); chainHit(.03 + hv * .007, hx, hz); rumble(220, .7); }
+    else { Fl.cv = hv; Fl.mode = 'in'; Fl.inT = 0; Fl.ix = Fl.x; Fl.iy = Fl.y; Fl.iz = Fl.z; Fl.tx = H.bx + (Fl.rnd() - .5) * .3; Fl.tz = H.bz + (Fl.rnd() - .5) * .3; sndChains(hv > 9); chainHit(.03 + hv * .007, hx, hz); rumble(220, .7); }
     return; }
-  if (r < .58 && r > .38 && yy > .5 && yy < .82) { const vd = Fl.vx * nx + Fl.vz * nz; if (vd < 0) { Fl.vx -= 1.6 * vd * nx; Fl.vz -= 1.6 * vd * nz; } Fl.vx *= .3; Fl.vz *= .3; Fl.vy = Math.min(Fl.vy, 0) * .3; Fl.x = H.bx + nx * .59; Fl.z = H.bz + nz * .59; sndClank(); return; }
+  if (r < .58 && r > .38 && yy > .5 && yy < .82) { const vd = Fl.vx * nx + Fl.vz * nz; if (vd < 0) { Fl.vx -= 1.6 * vd * nx; Fl.vz -= 1.6 * vd * nz; } Fl.vx *= .3; Fl.vz *= .3; Fl.vy = Math.min(Fl.vy, 0) * .3; Fl.x = H.bx + nx * .59; Fl.z = H.bz + nz * .59; sndClank(); if (!Fl.cg) { Fl.cg = 1; setInfo('Cage!', 1.4); } return; }
   if (r < .52 && yy > 1.42 && yy < 1.6) { Fl.vy = Math.abs(Fl.vy) * .3; Fl.vx = nx * 2; Fl.vz = nz * 2; sndClank(); chainHit(.04, hx, hz); }
 }
 function inGap(x, z) { const g = HOLES[H.i].gap; if (!g) return false; const t = pathPos(x, z).t, rim = Math.min(groundH(H.bx, H.bz), groundH(0, 0)); return t > g[0] && t < g[1] + .02 && groundH(x, z) < rim - g[2] * .28; }
 function flightDone() {
   const p = player(), Fl = F; let msg = null, sub = '';
   const thrown = Math.round(Math.hypot((Fl.landX != null ? Fl.landX : Fl.x) - Fl.sx, (Fl.landZ != null ? Fl.landZ : Fl.z) - Fl.sz) * FT);
+  const d0 = Math.hypot(Fl.sx - H.bx, Fl.sz - H.bz) * FT, S = pst(p), tee = p.strokes === 1; if (d0 > 11 && d0 <= 33) S.c1a++; else if (d0 > 33 && d0 <= 66) S.c2a++;
   if (Fl.mode === 'in') { p.holed = true; p.x = H.bx; p.z = H.bz; const rl = p.strokes - H.par;
     msg = p.strokes === 1 ? 'ACE!' : rl <= -2 ? 'Eagle!' : rl === -1 ? 'Birdie!' : rl === 0 ? 'Par' : rl === 1 ? 'Bogey' : rl === 2 ? 'Double bogey' : '+' + rl;
-    sub = p.name + (thrown < 40 ? ' drains it' : ' from ' + thrown + ' ft!'); if (p.strokes === 1) aceParty(p.name); else if (rl <= -1) sndCheer(); }
-  else if (Fl.mode === 'water') { p.strokes++; const Pd = Fl.pond, a = Math.atan2(Fl.x - Pd.x, Fl.z - Pd.z); if (Pd.ck) ckOut(p, Fl); else { p.x = Pd.x + Math.sin(a) * (Pd.r + 1.8); p.z = Pd.z + Math.cos(a) * (Pd.r + 1.8); } msg = TH.lava ? 'Melted!' : 'Splash!'; sub = 'Out of bounds · +1 penalty'; }
-  else if (inGap(Fl.x, Fl.z)) { p.strokes++; p.x = p.lastX; p.z = p.lastZ; msg = 'Into the canyon!'; sub = '+1 · rethrow from your last spot'; }
-  else { const np = nearPath(Fl.x, Fl.z); if (np.d > 95) { p.strokes++; p.x = p.lastX; p.z = p.lastZ; msg = 'Out of bounds'; sub = '+1 · rethrow from your last spot'; }
-    else { p.x = Fl.x; p.z = Fl.z; const d = distToBasket(p); sub = thrown + ' ft throw · ' + Math.round(d * FT) + ' ft to go'; if (d < 3) msg = 'Tap-in range'; else if (d * FT < 33) msg = 'Circle 1'; } }
+    sub = p.name + (thrown < 40 ? ' drains it' : ' from ' + thrown + ' ft!'); if (p.strokes === 1) aceParty(p.name); else if (rl <= -1) sndCheer();
+    if (d0 > 11 && d0 <= 33) S.c1m++; else if (d0 > 33 && d0 <= 66) S.c2m++; S.lg = Math.max(S.lg, thrown); if (p.strokes > 1) S.lp = Math.max(S.lp, Math.round(d0));
+    if (p.strokes > 1 && Fl.putt && d0 > 33 && d0 <= 75) sub = p.name + ': jump putt from ' + Math.round(d0) + ' ft!'; else if (p.strokes > 1 && Fl.cv != null && thrown < 75) sub = p.name + (Fl.cv > 11 ? ': center chains!' : Fl.cv < 4.5 ? ' drops it in' : ' drains it');
+    if (p.strokes === 1) { prof(p.name).aces = (prof(p.name).aces || 0) + 1; if (ST.acepot > 0) sub += ' · wins the ace pot of ' + ST.acepot + (ST.acepot === 1 ? ' round' : ' rounds'); ST.acepot = 0; save(); } }
+  else if (Fl.mode === 'water') { p.strokes++; const Pd = Fl.pond, a = Math.atan2(Fl.x - Pd.x, Fl.z - Pd.z); if (Pd.ck) ckOut(p, Fl); else { p.x = Pd.x + Math.sin(a) * (Pd.r + 1.8); p.z = Pd.z + Math.cos(a) * (Pd.r + 1.8); } msg = TH.lava ? 'Melted!' : 'Splash!'; sub = 'Out of bounds · +1 penalty'; S.ob++; }
+  else if (inGap(Fl.x, Fl.z)) { p.strokes++; S.ob++; p.x = p.lastX; p.z = p.lastZ; msg = 'Into the canyon!'; sub = '+1 · rethrow from your last spot'; }
+  else { const np = nearPath(Fl.x, Fl.z); if (np.d > 95) { p.strokes++; S.ob++; p.x = p.lastX; p.z = p.lastZ; msg = 'Out of bounds'; sub = '+1 · rethrow from your last spot'; }
+    else { p.x = Fl.x; p.z = Fl.z; const d = distToBasket(p); sub = thrown + ' ft throw · ' + Math.round(d * FT) + ' ft to go'; S.lg = Math.max(S.lg, thrown); if (Fl.hitT) sub = (d * FT < 33 ? 'Good tree kick · ' : 'Tree! · ') + sub; if (d < 3) { msg = d0 > 40 ? 'Parked!' : 'Tap-in range'; if (d0 > 40) S.park++; } else if (d * FT < 33) msg = 'Circle 1'; } }
+  if (!p.c1rH && (p.holed ? p.strokes <= H.par - 1 : p.strokes <= H.par - 2 && distToBasket(p) * FT <= 33)) { p.c1rH = 1; S.c1r++; } // circle 1 in regulation
+  if (tee && p.strokes === 1 && H.par === 3) { const f = p.holed ? 0 : distToBasket(p) * FT; if (!H.ctp || f < H.ctp.f) H.ctp = { n: p.name, f: f }; } // closest to the pin off the tee
   if (!p.holed && p.strokes >= 10) { p.holed = true; p.strokes = 10; msg = 'Picked up'; sub = 'Max 10 throws'; }
   if (msg) toast(msg, sub, true); else setInfo(sub, 2.2);
   { const c = charOf(p.ch), hurt = Fl.mode === 'water' || (p.holed ? p.strokes > H.par : /canyon|bounds/i.test(msg || '')), nice = !hurt && (p.holed || msg), L = hurt ? c.bad : nice ? c.good : []; if (L.length) setInfo('“' + L[(p.strokes * 7 + hole * 3 + turnN) % L.length] + '”', 2.4); }
@@ -3122,8 +3163,11 @@ function giveXP(p, n) {
 }
 function holeDone() {
   PL.forEach(p => { p.scores[hole] = p.strokes; const rl = p.strokes - H.par; if (!NET.on || PL[NET.seat] === p) giveXP(p, p.strokes === 1 ? 200 : rl <= -2 ? 80 : rl === -1 ? 40 : rl === 0 ? 20 : rl === 1 ? 10 : 5); });
-  state = 'holeDone'; stT = 0;
-  setInfo(PL.map(p => p.name + ' ' + p.strokes + ' (' + rel(p.strokes - H.par) + ')').join(' · '), 3.5);
+  state = 'holeDone'; stT = 0; const train = [];
+  PL.forEach(p => { const S = pst(p), rl = p.strokes - H.par; S.holes++; if (rl < 0) S.birdies++; if (rl > 0) S.bf = 0; S.bs = rl < 0 ? S.bs + 1 : 0; if (S.bs >= 2) train.push(p.name);
+    const k = holeKey(hole), b = ST.hb[k] || (ST.hb[k] = {}), n = pkey(p.name); if (!b[n] || p.strokes < b[n]) b[n] = p.strokes; }); save();
+  setInfo(PL.map(p => p.name + ' ' + p.strokes + ' (' + rel(p.strokes - H.par) + ')').join(' · ') + (H.ctp && PL.length > 1 ? ' · CTP: ' + H.ctp.n + (H.ctp.f ? ', ' + Math.max(1, Math.round(H.ctp.f)) + ' ft' : ', ace!') : ''), 3.5);
+  if (train.length) toast('Birdie train!', train.join(' and ') + (train.length > 1 ? ' are' : ' is') + ' on a birdie run');
 }
 function rel(v) { return v === 0 ? 'E' : v > 0 ? '+' + v : '' + v; }
 function roundDone() {
@@ -3133,7 +3177,7 @@ function roundDone() {
   $('endSub').textContent = CO.n + ' · ' + (PL.length > 1 ? 'Winning score ' + best + ' (' + rel(best - par) + ')' : 'You shot ' + best + ' (' + rel(best - par) + ')');
   const B = ST.bests[CO.id]; for (let k = 0; k < PL.length; k++) if (inn(k) && PL[k].scores.length === HOLES.length) if (!ST.bests[CO.id] || tot[k] < ST.bests[CO.id].s) ST.bests[CO.id] = { s: tot[k], n: PL[k].name };
   if (ST.bests[CO.id] !== B) { $('endSub').textContent += ' · New course record!'; cloudBest(CO.id); }
-  save(); fillCard($('endTbl'));
+  roundExtras(tot, par, inn); save(); fillCard($('endTbl'));
   const hostN = NET.on && NET.snap.host !== NET.me.id; $('bAgain').style.display = hostN ? 'none' : ''; $('endNote').textContent = hostN ? 'If the host plays again, you’ll join automatically.' : '';
   $('endXP').innerHTML = PL.filter((p, k) => !NET.on || k === NET.seat).map(p => { const xp = prof(p.name).xp; return '<div class="xpr"><span class="nm">' + esc(p.name) + '</span><span>Lv ' + lvlOf(xp) + '</span><span class="bar"><b style="width:' + Math.round(lvlFrac(xp) * 100) + '%"></b></span><span class="gn">+' + p.gain + ' XP' + (lvlOf(xp) > p.lv0 ? ' · level up!' : '') + '</span></div>'; }).join('');
   show('end');
@@ -3477,18 +3521,23 @@ function hud(dt) {
   if (state === 'aim' || state === 'charge') updMeter();
   setSty('aimHint', 'display', state === 'aim' && power === 0 && turnN < 4 && !padOn ? 'block' : 'none');
   if (H && IN_GAME[state]) { const ang = Math.atan2(H.wx, H.wz) - aimYaw; setSty('windArrow', 'transform', 'rotate(' + Math.round(-ang * 180 / Math.PI) + 'deg)'); setSty('windArrow', 'opacity', H.wind.s < .45 ? '.2' : '1'); }
-  setSty('bRep', 'display', canReplay() ? '' : 'none'); setCls('bMap', 'sel', mapView); setCls('turn', 'mapHide', mapView && state === 'aim');
+  setSty('bRep', 'display', canReplay() ? '' : 'none'); if (H && H.circ) { const v = (state === 'aim' || state === 'charge' || state === 'watch') && !REP; for (const m of H.circ) m.visible = v; } setCls('bMap', 'sel', mapView); setCls('turn', 'mapHide', mapView && state === 'aim');
   if (infoT > 0) { infoT -= dt; if (infoT <= 0) setTxt('info', ''); }
 }
 function fillCard(tbl) {
   const par = HOLES.map(h => h.par), tp = CO.par;
   let h = '<tr><th>Hole</th>' + HOLES.map((x, i) => '<th>' + (i + 1) + '</th>').join('') + '<th>Tot</th><th>+/-</th></tr>';
   h += '<tr class="par"><td>Par</td>' + par.map(v => '<td>' + v + '</td>').join('') + '<td class="tot">' + tp + '</td><td></td></tr>';
-  for (const p of PL) { let t = 0, tpar = 0; h += '<tr><td>' + esc(p.name) + '</td>' + HOLES.map((x, i) => { const s = p.scores[i]; if (s == null) return '<td>·</td>'; t += s; tpar += x.par; const r = s - x.par; return '<td class="' + (s === 1 ? 'ace' : r < 0 ? 'br' : r > 0 ? 'bd' : '') + '">' + s + '</td>'; }).join('') + '<td class="tot">' + (t || '·') + '</td><td class="tot">' + (tpar ? rel(t - tpar) : '·') + '</td></tr>'; }
+  for (const p of PL) { let t = 0, tpar = 0; h += '<tr><td>' + esc(p.name) + '</td>' + HOLES.map((x, i) => { const s = p.scores[i]; if (s == null) return '<td>·</td>'; t += s; tpar += x.par; const r = s - x.par; const c = s === 1 ? 'ace' : r <= -2 ? 'eg' : r < 0 ? 'br' : r >= 2 ? 'db' : r > 0 ? 'bd' : ''; return '<td class="' + c + '">' + (c ? '<i class="sh">' + s + '</i>' : s) + '</td>'; }).join('') + '<td class="tot">' + (t || '·') + '</td><td class="tot">' + (tpar ? rel(t - tpar) : '·') + '</td></tr>'; }
   tbl.innerHTML = h;
 }
+function stabOf(d) { return d.f >= 3 && d.u >= -1 ? 'Overstable' : d.u <= -2 && d.f <= 1 ? 'Understable' : 'Stable'; } // how a real player sorts their bag
+const fcS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function fchart(d) { const L = (.42 + d.s / 15 * .5) * (.92 + d.g * .025), pts = []; // the flight chart printed on the box: a right-handed backhand, turn to the right, fade back to the left
+  for (let k = 0; k <= 24; k++) { const t = k / 24, x = 15 - d.u * 2.1 * fcS(.12, .7, t) - d.f * 2.2 * fcS(.6, 1, t) * (1 + d.f * .06), y = 60 - t * 56 * L; pts.push(x.toFixed(1) + ',' + y.toFixed(1)); }
+  return '<svg class="fc" viewBox="0 0 30 64" aria-hidden="true"><line x1="15" y1="62" x2="15" y2="2" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="2 3"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="' + d.css + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
 function discCard(i, lvl, sel) { const d = DISCS[i], lock = d.lv > lvl;
-  return '<button class="dcard' + (sel ? ' sel' : '') + (lock ? ' lock' : '') + '" data-d="' + i + '" data-nav' + (lock ? ' aria-disabled="true"' : '') + '><b class="dot" style="background:' + d.css + '"></b><span><span class="t lil">' + esc(d.n) + (d.nw ? '<b class="dnew">New</b>' : '') + '</span><small>' + d.t + (lock ? ' · 🔒 Level ' + d.lv : '') + '</small><small class="nums">' + d.nums + '</small></span></button>'; }
+  return '<button class="dcard' + (sel ? ' sel' : '') + (lock ? ' lock' : '') + '" data-d="' + i + '" data-nav' + (lock ? ' aria-disabled="true"' : '') + '><b class="dot" style="background:' + d.css + '"></b>' + fchart(d) + '<span><span class="t lil">' + esc(d.n) + (d.nw ? '<b class="dnew">New</b>' : '') + '</span><small>' + d.t + ' · ' + stabOf(d) + (lock ? ' · 🔒 Level ' + d.lv : '') + '</small><small class="nums">' + d.nums + '</small></span></button>'; }
 const byLock = lv => DORDER.filter(i => DISCS[i].lv <= lv).concat(DORDER.filter(i => DISCS[i].lv > lv).sort((a, b) => DISCS[a].lv - DISCS[b].lv)); // yours first, then whatever unlocks next
 function openBag() { const p = player(); if (!p || state !== 'aim' || curScr) return; paused = true;
   $('bagTitle').textContent = p.name + '’s bag · Level ' + p.level;
