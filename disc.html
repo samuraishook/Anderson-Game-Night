@@ -3047,7 +3047,7 @@ function roundExtras(tot, par, inn) { const n = HOLES.length, el = $('endStats')
     if (!done && full[k]) { const pr = prof(p.name); pr.rounds = (pr.rounds || 0) + 1; if (rt != null && (!pr.br || rt > pr.br)) pr.br = rt; pr.birdies = (pr.birdies || 0) + S.birdies; }
     const pr = prof(p.name); h += '<div class="est"><b>' + esc(p.name) + '</b>' + (rt != null ? ' · Round rating ' + rt : '') + '<br>C1X putting ' + pc(S.c1m, S.c1a) + ' · C2 putting ' + pc(S.c2m, S.c2a) + '<br>C1 in regulation ' + S.c1r + '/' + S.holes + ' · Parked ' + S.park + ' · Birdies ' + S.birdies + ' · OB ' + S.ob
       + '<br>Longest throw ' + (S.lg ? S.lg + ' ft' : '–') + ' · Longest putt made ' + (S.lp ? S.lp + ' ft' : '–') + (S.bf && S.holes === n ? ' · Bogey-free round!' : '')
-      + '<br><span style="color:var(--dim)">Career: ' + (pr.rounds || 0) + ' rounds · ' + (pr.aces || 0) + (pr.aces === 1 ? ' ace' : ' aces') + (pr.br ? ' · best rating ' + pr.br : '') + '</span></div>'; });
+      + '<br><span style="color:var(--dim)">Career: ' + (pr.rounds || 0) + (pr.rounds === 1 ? ' round · ' : ' rounds · ') + (pr.aces || 0) + (pr.aces === 1 ? ' ace' : ' aces') + (pr.br ? ' · best rating ' + pr.br : '') + '</span></div>'; });
   // bag tags: everyone who finished puts their tag in; the best score takes the lowest number
   const who = PL.map((p, k) => k).filter(k => full[k]);
   if (who.length > 1) { if (!done) { let mx = Math.max(0, ...Object.values(ST.tags)); for (const k of who) { const nk = pkey(PL[k].name); if (!ST.tags[nk]) ST.tags[nk] = ++mx; }

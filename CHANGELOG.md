@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.55 (in progress)
+Twenty things a real disc golfer will notice, picked for Dayton before he shares the game:
+1. Circle 1 (33 ft) and circle 2 (66 ft) are painted round the basket as dashed rings while you aim.
+2. Every disc in the bag has its own flight chart, drawn from its numbers.
+3. Every disc is labelled Overstable, Stable or Understable.
+4. Shots are named as you release: Hyzer, Hyzer flip, Spike hyzer, Anhyzer, Flex shot, Turnover, Flick, Tomahawk or Roller.
+5. Arm speed in mph shows with every drive and upshot.
+6. "Clean release" now shows together with the shot name.
+7. A drive or upshot that stops within 10 ft is called Parked!
+8. A putt made from outside circle 1 is called a jump putt, with its distance.
+9. Made putts are called by how they went in: center chains, drops it in or drains it.
+10. Hitting the cage calls Cage!, and a tree calls Tree! or Good tree kick.
+11. The turn line says what a putt or upshot is for: for birdie, for par, for bogey.
+12. Closest to the pin (CTP) off the tee on every par 3, called at the end of the hole.
+13. Honors: the best score on the last hole tees first, and the hole starts by saying who has honors.
+14. The standings "thru" each hole show as the next hole starts.
+15. Birdie train when a player makes birdies on back-to-back holes.
+16. The scorecard uses circles for birdies, double circles for eagles and aces, and squares for bogeys and worse.
+17. Your best score on each hole shows on the hole card.
+18. Round stats at the end: C1X and C2 putting, circle 1 in regulation, parked, birdies, OB, longest throw and longest putt, and a bogey-free badge.
+19. An estimated round rating for each player, and career rounds, aces and best rating.
+20. Bag tags and an ace pot: the best score takes the lowest tag, and the next ace takes the pot.
+
 ## 1.54 (released December 23, 2026)
 Christmas at Dry Creek, asked for by Dayton:
 - In night mode at Dry Creek, the trees and bushes near the course are wrapped in Christmas lights: some in classic multicolour and some in warm white, with a string up the trunks, all softly twinkling.
