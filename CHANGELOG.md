@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.57 (released December 23, 2026)
+Asked for by Dayton:
+- Putts are more forgiving near trees: low branches no longer catch a putt, and a putt brushing leaves keeps its line.
+- Every player picks a character before a round. A ready check before each round shows each player's character and bag.
+
+Twenty improvements:
+1. Player profiles that save for each player and go with their level to the app's database.
+2. Your own discs: add the discs you really throw with their flight numbers and color. They fly by those numbers, and in online games other phones see them too.
+3. Bag color: every character wears a disc golf backpack in your color (Dayton and Taylor keep their own packs).
+4. Accessories: sunglasses, a towel, wristbands and a water bottle.
+5. A 20-disc bag, picked in your profile and checked before every round. In a round you only throw what's in your bag.
+6. Putting practice: putts from all round the basket, inside circle 1 and out to circle 2, with your make rate.
+7. Course of the day: the same course, and the same baskets on Dry Creek, for everyone all day, with the day's best on this phone.
+8. Round history, with the top five rounds on the course you have picked.
+9. Share scorecard: sends your scores and ratings as a text, or copies them.
+10. Sixteen badges, from Bogey-Free and Turkey to Downtown and Touring Pro.
+11. Your favorite disc, from the discs you throw most.
+12. The wind sign says headwind, tailwind or crosswind for the way you're aiming.
+13. Your score to par shows next to your name on the turn line.
+14. Airball, when a circle 1 putt touches nothing.
+15. Fairways hit and scramble in the round stats.
+16. A distance row on the scorecard.
+17. Course record pace, called when you're ahead of the record.
+18. The course picker shows each course's total length.
+19. The hole card shows the hole's average score and how many aces it has seen.
+20. The screen stays awake through a round.
+
 ## 1.56 (released December 23, 2026)
 - Dry Creek hole 10 always has its basket straight ahead from the tee, at 140 ft. It no longer moves to the spot behind the fence (Dayton). The other holes still change basket spots each round.
 
