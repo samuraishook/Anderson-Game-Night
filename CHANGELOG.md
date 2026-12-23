@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.53 (in progress)
+## 1.53 (released December 23, 2026)
 Instant replay and clips in disc golf, asked for by Dayton:
 - After any throw, a Replay button at the top plays it again from behind the thrower, following the disc to where it lands. A throw that goes in slows down at the chains.
 - An ace plays its replay by itself once the celebration is over.
