@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.54 (in progress)
+## 1.54 (released December 23, 2026)
 Christmas at Dry Creek, asked for by Dayton:
 - In night mode at Dry Creek, the trees and bushes near the course are wrapped in Christmas lights: some in classic multicolour and some in warm white, with a string up the trunks, all softly twinkling.
 - Santa is a new character: red coat with white fur, round belly, black belt with a gold buckle, full white beard, white gloves, black boots and his red hat.
