@@ -231,6 +231,7 @@ body.lh #throw{right:auto;left:calc(16px + var(--sl))}body.lh #bag{left:auto;rig
 #netT{padding:9px 18px;border-radius:999px;font-size:16px;text-align:center}#netSkip{min-height:46px;padding:0 18px;font-size:16px}
 .onp{font-size:15px;line-height:1.4;font-weight:600;margin:6px 0 4px}.onrow{display:flex;gap:8px;margin-top:12px}.onrow .btn{width:120px;flex:none;margin:0}
 #onCode{flex:1;min-width:0;height:54px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:800 24px Nunito,sans-serif;letter-spacing:.25em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+#tnCode{flex:1;min-width:0;height:54px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:800 24px Nunito,sans-serif;letter-spacing:.25em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}.tnc{font:900 40px Nunito,sans-serif;letter-spacing:.2em;margin:4px 0 2px;color:var(--gold)}.tnr{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25);font-size:16px;text-align:left}.tnr .rk{width:28px;font-weight:900;opacity:.8}.tnr .sc{margin-left:auto;font-weight:900;color:var(--gold);text-align:right}.tnr.me{outline:2px solid rgba(255,210,63,.7)}.tnr small{display:block;font-size:12px;opacity:.75;font-weight:600}
 #onErr{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffe1dc;color:#7a1b10;font-size:15px;font-weight:700}.ongame{font-size:16px;text-align:left}
 #lbCode{font-size:72px;line-height:1;letter-spacing:.12em;color:var(--gold);text-align:center}
 .lbp{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25);font-size:17px}.lbp i{width:16px;height:16px;border-radius:50%}.lbp b{margin-left:auto;color:var(--gold)}.btn:disabled{opacity:.45}
@@ -351,7 +352,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="players"></div>
   <button class="btn sec" id="bAdd" data-nav>+ Add player</button>
   <button class="btn go lil" id="bPlay" data-nav>Tee off on this phone</button>
-  <button class="btn lil" id="bOnline" data-nav>Play online with a code</button>
+  <div class="two"><button class="btn lil" id="bOnline" data-nav>Play online with a code</button><button class="btn lil" id="bTourn" data-nav>Tournaments</button></div>
   <div class="two"><button class="btn sec" id="bProf" data-nav>Player profiles</button><button class="btn sec" id="bChars" data-nav>Characters</button></div>
   <div class="two"><button class="btn sec" id="bPrac" data-nav>Practice</button><button class="btn sec" id="bRange" data-nav>Driving range</button></div>
   <div class="two"><button class="btn sec" id="bHist" data-nav>Round history</button><button class="btn sec" id="bRand" data-nav>Surprise me</button></div>
@@ -433,7 +434,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="setBody"></div>
   <button class="btn sec" id="bSetReset" data-nav>Reset settings</button>
   <button class="btn go lil" id="bSetBack" data-nav data-back>Done</button>
-  <div class="vtag">Disc golf version 1.60</div>
+  <div class="vtag">Disc golf version 1.61</div>
 </div></div>
 <div class="screen" id="hist"><div class="panel sign">
   <h2 class="lil">Round history</h2>
@@ -468,9 +469,15 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <button class="btn sec" id="bRestart" data-nav>Restart round</button>
   <button class="btn sec" id="bQuit" data-nav>Quit round</button>
   <button class="btn sec" id="bHub2" data-nav style="display:none">‹ Back to Game Night</button>
-  <div class="vtag">Disc golf version 1.60</div>
+  <div class="vtag">Disc golf version 1.61</div>
 </div></div>
 
+<div class="screen" id="tourn"><div class="panel sign" style="text-align:center">
+  <h2 class="lil" id="tnT">Tournaments</h2>
+  <div id="tnBody"></div>
+  <div id="tnErr" role="alert" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffe1dc;color:#7a1b10;font-size:15px;font-weight:700"></div>
+  <button class="btn sec" id="tnBack" data-nav data-back>Back</button>
+</div></div>
 <div class="screen" id="end"><div class="panel sign" style="text-align:center">
   <h2 class="lil" id="endT">Round complete</h2>
   <div id="endSub" style="font-size:17px;margin:4px 0 12px"></div>
@@ -2406,7 +2413,7 @@ function buildHole(i) {
   for (let k = 0; k < N; k++) { const t = -.15 + R() * 1.35, p = pathPt(h, clamp(t, 0, 1.15)), q = pathPt(h, clamp(t, 0, 1.15) + .01), dl = Math.hypot(q.x - p.x, q.z - p.z) || 1, side = R() < .5 ? -1 : 1, off = tfw + 1 + Math.pow(R(), 1.4) * 58;
     let x = p.x + (q.z - p.z) / dl * off * side, z = p.z - (q.x - p.x) / dl * off * side; if (t < 0) { z = t * 60; x = (R() - .5) * 90; } place(x, z, false); } }
   buildTrees(); buildDetail(tfw); turfInit(); if (h.dc) { if (DC.dry) { dcSuburb(); dryMtn(h, H.bx / 2, h.len / 2); } else dcHills(); } else buildMountains(); if (h.nw) buildFeatures(h); buildLife(h); H.walk = null; if (h.dc && DC.dry) dcWalkers(h); nightLamps(h); xmasLights(); spkProp();
-  H.wind = { s: R() * 4.4, a: R() * 6.283 }; if (NET.on && NET.doc && NET.doc.created) { const w = rng((NET.doc.created % 1e9) + i * 97); H.wind = { s: w() * 4.4, a: w() * 6.283 }; } H.wx = Math.sin(H.wind.a) * H.wind.s; H.wz = Math.cos(H.wind.a) * H.wind.s;
+  H.wind = { s: R() * 4.4, a: R() * 6.283 }; if (TRN && !NET.on) { const w = rng((TRN.seed % 1e9) + i * 97); H.wind = { s: w() * 4.4, a: w() * 6.283 }; } if (NET.on && NET.doc && NET.doc.created) { const w = rng((NET.doc.created % 1e9) + i * 97); H.wind = { s: w() * 4.4, a: w() * 6.283 }; } H.wx = Math.sin(H.wind.a) * H.wind.s; H.wz = Math.cos(H.wind.a) * H.wind.s;
   // freeze static objects so the renderer skips their matrix maths every frame
   world.traverse(o => { if (o === world || o.userData.dyn) return; o.updateMatrix(); o.matrixAutoUpdate = false; });
   world.updateMatrixWorld(true); fitShadow();
@@ -2953,8 +2960,8 @@ function makePlayers(list) {
   for (const p of PL) { p.lefty = !!p.look.lefty; p.trail = p.look.tc || null; p.person = makePerson(new THREE.Color(p.look.shc || p.color).getHex(), p.ch, p.look); scene.add(p.person); p.marker = makeDisc(lam(new THREE.Color(p.color).getHex())); p.marker.scale.setScalar(1.6); scene.add(p.marker); if ((p.look.acc || []).includes('dog')) { p.dog = makeDog(p); scene.add(p.dog); } }
 }
 let RSTART = 0; function newRound() { if (REP) repEnd(); LASTR = null; RSTART = Date.now();
-  makePlayers(ST.names.map((n, i) => { const nm = n || 'Player ' + (i + 1); return { n: nm, ch: myChar(nm.slice(0, 14)), xp: prof(nm.slice(0, 14)).xp }; }));
-  SK = { pot: 1, w: {}, mp: 0 }; LASTP = null; applyRules(); PINSEED = DAILY ? DAILY.seed : (Math.random() * 1e9) | 0; hole = 0; loadHole(0);
+  makePlayers((TRN ? [TRN.n] : ST.names).map((n, i) => { const nm = n || 'Player ' + (i + 1); return { n: nm, ch: myChar(nm.slice(0, 14)), xp: prof(nm.slice(0, 14)).xp }; }));
+  SK = { pot: 1, w: {}, mp: 0 }; LASTP = null; applyRules(); PINSEED = TRN ? TRN.seed : DAILY ? DAILY.seed : (Math.random() * 1e9) | 0; hole = 0; if (TRN && TRN.h && TRN.h.length && TRN.h.length < HOLES.length) { hole = TRN.h.length; PL[0].scores = TRN.h.slice(); } loadHole(hole);
 }
 function clearPlayers() { for (const p of PL) { scene.remove(p.person); scene.remove(p.marker); if (p.dog) { scene.remove(p.dog); disposeTree(p.dog); } disposeTree(p.person); disposeTree(p.marker); } PL = []; }
 function loadHole(i) { if (REP) repEnd(); LASTR = null; wakeOn();
@@ -3496,6 +3503,72 @@ function musicTick() { if (!AC || ST.nomusic || ST.mute || state !== 'title' || 
   const dec = isDec(), mel = dec ? [[587, .45], [523, .15], [494, .3], [440, .3], [392, .3], [440, .3], [494, .3], [392, .3], [440, .15], [494, .15], [523, .15], [440, .15], [494, .45], [440, .15], [392, .3], [370, .3], [392, .6]] : [[392, .3], [494, .3], [587, .3], [659, .45], [587, .15], [494, .3], [440, .3], [392, .6], [330, .3], [392, .3], [440, .3], [494, .6], [440, .3], [392, .9]];
   let at = (MUS ? Math.max(MUS.end, t) : t) + .15; for (const q of mel) { tone(at, q[1] * .9 + .05, q[0], .035, 'triangle'); tone(at, q[1] * .9, q[0] / 2, .02, 'sine'); at += q[1] * 1.1; } MUS = { end: at + .8 }; }
 setInterval(() => { try { musicTick(); } catch (e) {} }, 700);
+/* ================= tournaments: one course, one round each, on your own phone and your own time; best score wins =================
+   "discturn/CODE" holds the course and its seed (same baskets and wind for everyone). Each player's round is its own
+   document, "discturnE/CODE_uid", so two people finishing at once never overwrite each other. */
+let TRN = null, TNV = null, TNSUB = null, TNPOLL = 0;
+const TCOL = 'discturn', ECOL = 'discturnE', tnId = (c, u) => c + '_' + String(u).replace(/[^\w-]/g, ''), tnErr = t => { const e = $('tnErr'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; };
+const tnDate = t => new Date(t).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function tnStop() { if (TNSUB) { try { TNSUB(); } catch (e) {} TNSUB = null; } clearInterval(TNPOLL); TNPOLL = 0; }
+function tnFlush() { const q = ST.tpend; if (!q || !NET.db) return Promise.resolve(); return NET.db.doc(ECOL + '/' + q.id).set(q.d).then(() => { if (ST.tpend === q) { ST.tpend = null; save(); } }).catch(() => {}); } // a finished score that couldn't be sent yet
+function tnHome() { tnStop(); TNV = null; show('tourn'); tnErr(''); $('tnT').textContent = 'Tournaments'; const b = $('tnBody');
+  b.innerHTML = '<p class="onp">Everyone plays the same course once, on their own phone, whenever they like. The best score wins.</p><p class="onp" id="tnWho">Connecting…</p>';
+  netConnect().then(ok => { if (!ok) { $('tnWho').textContent = ''; tnErr('Can’t reach tournaments. Check your internet, and open the game from Game Night.'); return; } tnFlush(); const len = ST.tlen || 3;
+    b.innerHTML = '<p class="onp">Everyone plays the same course once, on their own phone, whenever they like. The best score wins.</p>'
+      + '<div class="pfsec" style="text-align:left"><b>Start one on ' + esc(CO.n) + '</b><small>' + HOLES.length + ' holes · par ' + CO.par + '. To use another course, pick it on the main screen first.</small><div class="chips" style="margin-top:8px">' + [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(q => '<button data-tl="' + q[0] + '" class="' + (len === q[0] ? 'on' : '') + '" data-nav>Open for ' + q[1] + '</button>').join('') + '</div><button class="btn go lil" id="tnNew" data-nav style="margin-top:10px">Start a tournament</button></div>'
+      + '<div class="pfsec" style="text-align:left"><b>Join with a code</b><div class="onrow" style="margin-top:6px"><input type="text" id="tnCode" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Tournament code" data-nav><button class="btn" id="tnJoin" data-nav>Join</button></div></div>'
+      + '<div id="tnMine"></div><p class="onp" style="font-size:13px;opacity:.8">You are ' + esc(netName()) + '. Everyone needs the same family code in Game Night.</p>';
+    for (const x of b.querySelectorAll('[data-tl]')) x.onclick = () => { ST.tlen = +x.dataset.tl; save(); tnHome(); };
+    $('tnNew').onclick = tnCreate; $('tnJoin').onclick = () => tnJoin($('tnCode').value); $('tnCode').addEventListener('keydown', e => { if (e.key === 'Enter') tnJoin(e.target.value); });
+    NET.db.collection(ECOL).where('uid', '==', NET.me.id).get().then(qs => { const E = (qs.docs || []).map(d => d.data()).filter(Boolean).sort((a, c) => (c.joined || 0) - (a.joined || 0)).slice(0, 8); if (!E.length || TNV) return;
+      return Promise.all(E.map(e => NET.db.doc(TCOL + '/' + e.t).get().then(s => s.exists ? [e, s.data()] : null).catch(() => null))).then(R => { if (TNV || curScr !== $('tourn')) return; R = R.filter(Boolean); if (!R.length) return;
+        $('tnMine').innerHTML = '<div class="pfsec" style="text-align:left"><b>Your tournaments</b>' + R.map(r => { const e = r[0], t = r[1], c = COURSES[t.ci], open = Date.now() < t.ends; return '<button class="btn sec ongame" data-tc="' + esc(t.code) + '" data-nav style="margin-top:6px">' + esc(t.code) + ' · ' + esc(c ? c.n : '') + ' · ' + (e.done ? 'you shot ' + e.s + ' (' + rel(e.rel) + ')' : open ? (e.st ? 'finish your round' : 'not played yet') : 'didn’t play') + ' · ' + (open ? 'open' : 'finished') + '</button>'; }).join('') + '</div>';
+        for (const x of $('tnMine').querySelectorAll('[data-tc]')) x.onclick = () => tnOpen(x.dataset.tc); }); }).catch(() => {});
+  }); }
+function tnCreate() { if (!netReady()) return; const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 5; i++) c += L[Math.random() * L.length | 0]; tnErr('');
+  NET.db.doc(TCOL + '/' + c).get().then(s => { if (s.exists) return tnCreate(); const now = Date.now(), days = ST.tlen || 3, ci = CI;
+    const t = { code: c, ci: ci, cid: COURSES[ci].id, seed: (Math.random() * 1e9) | 0, host: NET.me.id, hn: netName(), created: now, ends: now + days * 864e5, ts: now };
+    return NET.db.doc(TCOL + '/' + c).set(t).then(() => tnEntry(c)).then(() => tnOpen(c)); }).catch(() => tnErr('Couldn’t start a tournament. Check your internet and try again.')); }
+function tnEntry(c) { const id = tnId(c, NET.me.id); return NET.db.doc(ECOL + '/' + id).get().then(s => s.exists ? s.data() : NET.db.doc(ECOL + '/' + id).set({ t: c, uid: NET.me.id, n: netName(), ch: myChar(netName()), joined: Date.now(), st: 0, h: [], done: false, ts: Date.now() }).then(() => null)); }
+function tnJoin(c) { c = String(c || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) { tnErr('Type the 5-letter tournament code.'); return; } if (!netReady()) return; tnErr('');
+  NET.db.doc(TCOL + '/' + c).get().then(s => { if (!s.exists) throw new Error('No tournament with that code. Check that you both have the same family code.'); const t = s.data();
+    return NET.db.doc(ECOL + '/' + tnId(c, NET.me.id)).get().then(e => { if (!e.exists && Date.now() > t.ends) throw new Error('That tournament is already over.'); return e.exists ? null : tnEntry(c); }); }).then(() => tnOpen(c))
+    .catch(e => tnErr(e && e.message && e.message.length < 90 ? e.message : 'Couldn’t join. Check the code and your internet.')); }
+function tnRows(t, E) { const now = Date.now(), open = now < t.ends, c = COURSES[t.ci], n = c ? c.holes.length : 18, prog = e => { let s = 0, pp = 0; (e.h || []).forEach((v, j) => { if (v != null && c && c.holes[j]) { s += v; pp += c.holes[j].par; } }); return { s: s, r: s - pp, k: (e.h || []).length }; };
+  const D = E.filter(e => e.done).sort((a, b) => a.s - b.s || (a.ts || 0) - (b.ts || 0)), P = E.filter(e => !e.done && e.st).sort((a, b) => prog(a).r - prog(b).r), W = E.filter(e => !e.done && !e.st);
+  let rk = 0, last = null, h = ''; D.forEach((e, i) => { if (e.s !== last) { rk = i + 1; last = e.s; } const lead = rk === 1; h += '<div class="tnr' + (e.uid === NET.me.id ? ' me' : '') + '"><span class="rk">' + (lead ? (open ? '1' : '🏆') : rk) + '</span><span>' + esc(e.n) + '<small>' + (lead ? (open ? 'Leading' : 'Winner') : 'Finished') + ' · ' + new Date(e.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</small></span><span class="sc">' + e.s + '<small>' + rel(e.rel) + '</small></span></div>'; });
+  P.forEach(e => { const g = prog(e); h += '<div class="tnr' + (e.uid === NET.me.id ? ' me' : '') + '"><span class="rk">–</span><span>' + esc(e.n) + '<small>' + (open ? (g.k ? 'Playing · thru ' + g.k + ' of ' + n : 'Teeing off') : 'Didn’t finish · ' + g.k + ' of ' + n + ' holes') + '</small></span><span class="sc">' + (g.k ? rel(g.r) : '') + '</span></div>'; });
+  W.forEach(e => { h += '<div class="tnr' + (e.uid === NET.me.id ? ' me' : '') + '"><span class="rk">–</span><span>' + esc(e.n) + '<small>' + (open ? 'Hasn’t played yet' : 'Didn’t play') + '</small></span><span class="sc"></span></div>'; });
+  return h || '<p class="onp">Nobody has joined yet. Share the code.</p>'; }
+function tnOpen(c) { if (!netReady()) return; tnStop(); TNV = { code: c, t: null, E: [] }; show('tourn'); tnErr(''); $('tnT').textContent = 'Tournament ' + c; $('tnBody').innerHTML = '<p class="onp">Loading…</p>';
+  const pull = () => Promise.all([NET.db.doc(TCOL + '/' + c).get(), NET.db.collection(ECOL).where('t', '==', c).get()]).then(r => { if (!TNV || TNV.code !== c) return; if (!r[0].exists) { tnErr('That tournament is gone.'); return; } TNV.t = r[0].data(); TNV.E = (r[1].docs || []).map(d => d.data()).filter(Boolean); tnView(); }).catch(() => { if (TNV && TNV.code === c && !TNV.t) tnErr('Couldn’t load the tournament. Check your internet.'); });
+  tnFlush().then(pull); try { TNSUB = NET.db.collection(ECOL).where('t', '==', c).onSnapshot(qs => { if (!TNV || TNV.code !== c || !TNV.t) return; TNV.E = (qs.docs || []).map(d => d.data()).filter(Boolean); tnView(); }, () => {}); } catch (e) {}
+  TNPOLL = setInterval(() => { if (!document.hidden && curScr === $('tourn') && TNV && TNV.code === c) pull(); }, 8000); }
+function tnView() { const V = TNV, t = V.t, me = V.E.find(e => e.uid === NET.me.id), co = COURSES[t.ci], now = Date.now(), open = now < t.ends, host = t.host === NET.me.id;
+  let h = '<div style="font-size:15px;font-weight:700">' + esc(co ? co.n : 'Unknown course') + (co ? ' · ' + co.holes.length + ' holes · par ' + co.par : '') + '<br>Started by ' + esc(t.hn || '') + ' · ' + (open ? 'open until ' + tnDate(t.ends) : 'ended ' + tnDate(t.ends)) + '</div>';
+  if (open) h += '<div class="tnc">' + esc(t.code) + '</div><div style="font-size:13px;opacity:.8">Friends type this code under Tournaments to join.</div><button class="btn sec" id="tnShare" data-nav>Share the code</button>';
+  if (open && me && !me.done) h += '<button class="btn go lil" id="tnPlay" data-nav>' + (me.st ? 'Finish your round (hole ' + Math.min((me.h || []).length + 1, co ? co.holes.length : 18) + ')' : 'Play your round') + '</button><div style="font-size:13px;opacity:.8;margin-top:4px">' + (me.st ? 'Pick up where you left off.' : 'You get one round. Everyone has the same baskets and wind.') + '</div>';
+  else if (open && !me) h += '<button class="btn go lil" id="tnJoin2" data-nav>Join this tournament</button>';
+  else if (me && me.done) h += '<p class="onp">You shot ' + me.s + ' (' + rel(me.rel) + ').</p>';
+  h += '<div style="margin-top:10px">' + tnRows(t, V.E) + '</div>';
+  if (open && host) h += '<button class="btn sec" id="tnEnd" data-nav style="margin-top:12px">End the tournament now</button>';
+  $('tnBody').innerHTML = h;
+  if ($('tnShare')) $('tnShare').onclick = () => { const x = 'Join my disc golf tournament in Game Night! Open Aspen Ridge Disc Golf, tap Tournaments and enter code ' + t.code + '. Course: ' + (co ? co.n : '') + '. Open until ' + tnDate(t.ends) + '.'; if (navigator.share) navigator.share({ text: x }).catch(e => { if (!e || e.name !== 'AbortError') copyTxt(x); }); else copyTxt(x); };
+  if ($('tnPlay')) $('tnPlay').onclick = () => tnGo(t, me); if ($('tnJoin2')) $('tnJoin2').onclick = () => tnEntry(t.code).then(() => tnOpen(t.code)).catch(() => tnErr('Couldn’t join. Check your internet.'));
+  if ($('tnEnd')) $('tnEnd').onclick = () => { if (!$('tnEnd').dataset.sure) { $('tnEnd').dataset.sure = 1; $('tnEnd').textContent = 'Tap again to end it for everyone'; return; } const x = Object.assign({}, t, { ends: Date.now(), ts: Date.now() }); NET.db.doc(TCOL + '/' + t.code).set(x).then(() => tnOpen(t.code)).catch(() => tnErr('Couldn’t end it. Check your internet.')); }; }
+function tnGo(t, me) { const nm = netName(); if (!hasChar(nm) || !bagIdx(nm).length) { tnErr(nm + ' needs a character and discs in the bag first. Set them up in Player profiles.'); return; }
+  const st = me.st || Date.now(); NET.db.doc(ECOL + '/' + tnId(t.code, NET.me.id)).set(Object.assign({}, me, { n: nm, ch: myChar(nm), st: st, ts: Date.now() })).catch(() => {});
+  tnStop(); TNV = null; audioInit(); netLeave(); show(null); clearPlayers(); ROUND = null; DAILY = null; TOUR = null; PRAC = null; RANGE = null; setCourse(t.ci);
+  TRN = { code: t.code, seed: t.seed, n: nm, h: (me.h || []).slice(), st: st, joined: me.joined || Date.now() }; newRound(); toast('Tournament ' + t.code, me.h && me.h.length ? 'Back on hole ' + (me.h.length + 1) : 'Your one round. Good luck!', true); }
+function tnDoc(extra) { return Object.assign({ t: TRN.code, uid: NET.me.id, n: TRN.n, ch: myChar(TRN.n), joined: TRN.joined, st: TRN.st, h: PL[0].scores.slice(0, hole + 1).map(v => v == null ? null : v), done: false, ts: Date.now() }, extra || {}); }
+function tnSaveHole() { if (!NET.db || !NET.me) return; NET.db.doc(ECOL + '/' + tnId(TRN.code, NET.me.id)).set(tnDoc()).catch(() => {}); }
+function tnFinish(s, par) { const T = TRN, d = tnDoc({ s: s, rel: s - par, done: true }), id = tnId(T.code, NET.me.id); ST.tpend = { id: id, d: d }; save(); $('bAgain').textContent = 'Tournament standings'; $('endT').textContent = 'Tournament round complete';
+  const tries = k => NET.db.doc(ECOL + '/' + id).set(d).then(() => { if (ST.tpend && ST.tpend.id === id) { ST.tpend = null; save(); } return NET.db.collection(ECOL).where('t', '==', T.code).get(); }).then(qs => { const E = (qs.docs || []).map(x => x.data()).filter(e => e && e.done), better = E.filter(e => e.s < s).length; $('endSub').textContent += ' · Tournament ' + T.code + ': ' + (E.length < 2 ? 'yours is the first score in' : better ? 'you’re ' + ordinal(better + 1) + ' of ' + E.length + ' so far' : 'you’re in the lead with ' + E.length + ' scores in'); })
+    .catch(() => { if (k < 2) setTimeout(() => tries(k + 1), 3000); else $('endNote').textContent = 'Your tournament score is saved on this phone and will be sent when you open Tournaments with internet.'; });
+  tries(0); }
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+$('bTourn').onclick = () => { audioInit(); readNames(); save(); tnHome(); };
+$('tnBack').onclick = () => { if (TNV) { tnHome(); return; } tnStop(); show('title'); };
 function shotName(th, d) { const st = th.style, a = th.ang; // what a real card mate would call the shot
   if (st === 2) return 'Tomahawk · '; if (st === 3) return 'Roller · '; const fh = st === 1;
   if (a === 0) return (d.u <= -2 ? 'Hyzer flip' : th.loft >= 24 ? 'Spike hyzer' : fh ? 'Forehand hyzer' : 'Hyzer') + ' · ';
@@ -3618,7 +3691,7 @@ function holeDone() {
   state = 'holeDone'; stT = 0; const train = [], streak = [];
   PL.forEach(p => { const S = pst(p), rl = p.strokes - H.par; S.holes++; if (rl < 0) S.birdies++; if (rl <= -2 && p.strokes > 1) S.eagles++; if (rl > 0) S.bf = 0; S.bs = rl < 0 ? S.bs + 1 : 0; p.ps = rl <= 0 ? (p.ps || 0) + 1 : 0; if (p.ps === 5 || p.ps === 10) streak.push(p); S.bsm = Math.max(S.bsm, S.bs); if (S.bs >= 2) train.push(p.name); if (!p.c1rH) { S.sca++; if (rl <= 0) S.scm++; }
     { const q = ST.hs[holeKey(hole)] || (ST.hs[holeKey(hole)] = { n: 0, t: 0, a: 0 }); q.n++; q.t += p.strokes; if (p.strokes === 1) q.a++; }
-    const k = holeKey(hole), b = ST.hb[k] || (ST.hb[k] = {}), n = pkey(p.name); if (!b[n] || p.strokes < b[n]) b[n] = p.strokes; }); save();
+    const k = holeKey(hole), b = ST.hb[k] || (ST.hb[k] = {}), n = pkey(p.name); if (!b[n] || p.strokes < b[n]) b[n] = p.strokes; }); save(); if (TRN && hole < HOLES.length - 1) tnSaveHole();
   const skx = skinsHole();
   setInfo(PL.map(p => p.name + ' ' + p.strokes + ' (' + rel(p.strokes - H.par) + ')').join(' · ') + skx + (H.ctp && PL.length > 1 ? ' · CTP: ' + H.ctp.n + (H.ctp.f ? ', ' + Math.max(1, Math.round(H.ctp.f)) + ' ft' : ', ace!') : '') + (H.ld && PL.length > 1 ? ' · Long drive: ' + H.ld.n + ', ' + H.ld.f + ' ft' : ''), 3.5);
   for (const q of streak) toast('Par streak!', q.name + ' has ' + q.ps + ' holes in a row at par or better');
@@ -3633,7 +3706,7 @@ function roundDone() { wakeOff();
   const B = ST.bests[CO.id]; for (let k = 0; k < PL.length; k++) if (inn(k) && PL[k].scores.length === HOLES.length) if (!ST.bests[CO.id] || tot[k] < ST.bests[CO.id].s) ST.bests[CO.id] = { s: tot[k], n: PL[k].name };
   if (ST.bests[CO.id] !== B) { $('endSub').textContent += ' · New course record!'; cloudBest(CO.id); }
   roundExtras(tot, par, inn); endExtras(tot, par, inn); save(); fillCard($('endTbl')); if (PL.length > 1) { const rows = $('endTbl').querySelectorAll ? $('endTbl').querySelectorAll('tr') : []; PL.forEach((p, k) => { if (tot[k] === best && inn(k) && rows[k + 3]) rows[k + 3].classList.add('win'); }); }
-  $('bAgain').textContent = NET.on ? 'Play again' : 'Play ' + CO.n + ' again'; if (TOUR) tourStep(tot, par, inn);
+  $('bAgain').textContent = NET.on ? 'Play again' : 'Play ' + CO.n + ' again'; if (TOUR) tourStep(tot, par, inn); if (TRN) tnFinish(tot[0], par);
   const hostN = NET.on && NET.snap.host !== NET.me.id; $('bAgain').style.display = hostN ? 'none' : ''; $('endNote').textContent = hostN ? 'If the host plays again, you’ll join automatically.' : '';
   $('endXP').innerHTML = PL.filter((p, k) => !NET.on || k === NET.seat).map(p => { const xp = prof(p.name).xp; return '<div class="xpr"><span class="nm">' + esc(p.name) + '</span><span>Lv ' + lvlOf(xp) + '</span><span class="bar"><b style="width:' + Math.round(lvlFrac(xp) * 100) + '%"></b></span><span class="gn">+' + p.gain + ' XP' + (lvlOf(xp) > p.lv0 ? ' · level up!' : '') + '</span></div>'; }).join('');
   show('end'); if (AC) { const t0 = AC.currentTime + .1; [[0, 523], [.14, 659], [.28, 784], [.5, 1046]].forEach(q => tone(t0 + q[0], q[0] > .4 ? .6 : .2, q[1], .08, 'triangle')); } // a short fanfare
@@ -4196,7 +4269,7 @@ addEventListener('pointerdown', () => { if (NET.on) netBack(); });
 let backTo = null;
 function openCard() { if (!PL.length || curScr) return; fillCard($('cardTbl')); $('cardTitle').textContent = CO.n + ' · Hole ' + (hole + 1) + ' of ' + HOLES.length; setTimeout(() => { try { const c = $('cardTbl').querySelector('th.cur'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }, 30); paused = true; charging = false; if (state === 'charge') { state = 'aim'; power = 0; } show('cardS'); }
 function openPause() { if (REP) { repEnd(); return; } if (!PL.length || curScr || state === 'end') return; paused = true; charging = false; if (state === 'charge') { state = 'aim'; power = 0; }
-  setTxt('pScore', RANGE ? 'Driving range · ' + RANGE.n + (RANGE.n === 1 ? ' throw' : ' throws') + (RANGE.last.length ? ' · longest ' + Math.max(...RANGE.last) + ' ft of your last ' + RANGE.last.length : '') : PRAC ? (PTYPES.find(q => q[0] === PRAC.t) || PTYPES[0])[1] + ' practice' + (PRAC.t === 'up' || PRAC.t === 'drive' ? ' · ' + PRAC.c1 + ' of ' + PRAC.a + ' inside circle 1' : PRAC.t === 'putt' || PRAC.t === 'c2' ? ' · ' + PRAC.m + ' of ' + PRAC.a + ' made' : PRAC.t === 'ladder' ? ' · best today ' + (PRAC.bst || 0) + ' ft' : ' · spot ' + (PRAC.ws + 1) + ' of 16') : CO.n + ' · Hole ' + (hole + 1) + ' of ' + HOLES.length + ' · ' + PL.map(q => { let t = 0, pp = 0; q.scores.forEach((v, j) => { if (v != null && HOLES[j]) { t += v; pp += HOLES[j].par; } }); return q.name + ' ' + rel(t - pp); }).join(' · ')); setSty('bRestart', 'display', NET.on || PRAC || RANGE ? 'none' : ''); setSty('bFly', 'display', NET.on || PRAC || RANGE || state !== 'aim' ? 'none' : ''); show('pause'); }
+  setTxt('pScore', RANGE ? 'Driving range · ' + RANGE.n + (RANGE.n === 1 ? ' throw' : ' throws') + (RANGE.last.length ? ' · longest ' + Math.max(...RANGE.last) + ' ft of your last ' + RANGE.last.length : '') : PRAC ? (PTYPES.find(q => q[0] === PRAC.t) || PTYPES[0])[1] + ' practice' + (PRAC.t === 'up' || PRAC.t === 'drive' ? ' · ' + PRAC.c1 + ' of ' + PRAC.a + ' inside circle 1' : PRAC.t === 'putt' || PRAC.t === 'c2' ? ' · ' + PRAC.m + ' of ' + PRAC.a + ' made' : PRAC.t === 'ladder' ? ' · best today ' + (PRAC.bst || 0) + ' ft' : ' · spot ' + (PRAC.ws + 1) + ' of 16') : CO.n + ' · Hole ' + (hole + 1) + ' of ' + HOLES.length + ' · ' + PL.map(q => { let t = 0, pp = 0; q.scores.forEach((v, j) => { if (v != null && HOLES[j]) { t += v; pp += HOLES[j].par; } }); return q.name + ' ' + rel(t - pp); }).join(' · ')); setSty('bRestart', 'display', NET.on || PRAC || RANGE || TRN ? 'none' : ''); setSty('bFly', 'display', NET.on || PRAC || RANGE || state !== 'aim' ? 'none' : ''); show('pause'); }
 $('bCard').onclick = openCard; $('bPause').onclick = openPause; $('bCardBack').onclick = () => { paused = false; show(null); };
 $('bResume').onclick = () => { paused = false; show(null); };
 $('bPHow').onclick = () => { backTo = 'pause'; show('how'); };
@@ -4213,14 +4286,14 @@ const sLbl = () => ST.spk ? 'Speaker: on · open Spotify' : 'Speaker: off'; $('b
 $('bSpk').onclick = () => { if (!ST.spk) { ST.spk = true; save(); spkAudio(); $('bSpk').textContent = sLbl(); if (state === 'title') buildHole(0); toast('Speaker on', 'Spotify opens next: start your music there, then come back. Game sounds play over it.', true); setTimeout(() => { try { window.open('https://open.spotify.com/', '_blank', 'noopener'); } catch (e) {} }, 900); }
   else { ST.spk = false; save(); spkAudio(); $('bSpk').textContent = sLbl(); if (state === 'title') buildHole(0); } };
 $('bNight').onclick = () => { ST.night = !ST.night; save(); $('bNight').textContent = nLbl(); if (state === 'title') { buildHole(0); renderCourse(); } };
-let rstT = 0; $('bRestart').onclick = () => { if (Date.now() - rstT > 3000) { rstT = Date.now(); $('bRestart').textContent = 'Tap again to start over'; setTimeout(() => { $('bRestart').textContent = 'Restart round'; }, 3000); return; } rstT = 0; $('bRestart').textContent = 'Restart round'; paused = false; show(null); clearPlayers(); newRound(); };
+let rstT = 0; $('bRestart').onclick = () => { if (TRN) return; if (Date.now() - rstT > 3000) { rstT = Date.now(); $('bRestart').textContent = 'Tap again to start over'; setTimeout(() => { $('bRestart').textContent = 'Restart round'; }, 3000); return; } rstT = 0; $('bRestart').textContent = 'Restart round'; paused = false; show(null); clearPlayers(); newRound(); };
 let quitT = 0; $('bQuit').onclick = () => { const mid = !PRAC && !RANGE && PL.some(p => p.scores.some(v => v != null) || p.strokes > 0); if (mid && Date.now() - quitT > 3000) { quitT = Date.now(); $('bQuit').textContent = 'Tap again to quit the round'; setTimeout(() => { $('bQuit').textContent = 'Quit round'; }, 3000); return; } quitT = 0; $('bQuit').textContent = 'Quit round'; paused = false; toTitle(); }; // a slip of the finger doesn't end the round
 $('bMenu').onclick = toTitle;
 function toHub() { try { window.parent.postMessage({ lsExit: 1 }, '*'); } catch (e) {} }
 if (window.parent !== window) { $('bHub').style.display = 'block'; $('bHub2').style.display = 'block'; $('bHub').onclick = toHub; $('bHub2').onclick = () => { paused = false; toTitle(); toHub(); }; }
 addEventListener('message', e => { if (e.source !== window.parent || !e.data || !Array.isArray(e.data.lsSafe)) return; const v = e.data.lsSafe.map(x => clamp(+x || 0, 0, 120)), r = document.documentElement.style;
   r.setProperty('--st', v[0] + 'px'); r.setProperty('--sr', v[1] + 'px'); r.setProperty('--sb', v[2] + 'px'); r.setProperty('--sl', v[3] + 'px'); });
-$('bAgain').onclick = () => { if (TOUR && TOUR.i < TOUR.L.length) { CI = TOUR.L[TOUR.i]; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; show(null); clearPlayers(); newRound(); return; } if (NET.on) { netCommit(d => { if (d.status !== 'over') return false; netRound(d); }); return; } show(null); clearPlayers(); newRound(); };
+$('bAgain').onclick = () => { if (TRN) { const c = TRN.code; toTitle(); tnOpen(c); return; } if (TOUR && TOUR.i < TOUR.L.length) { CI = TOUR.L[TOUR.i]; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; show(null); clearPlayers(); newRound(); return; } if (NET.on) { netCommit(d => { if (d.status !== 'over') return false; netRound(d); }); return; } show(null); clearPlayers(); newRound(); };
 $('bPlay').onclick = () => { audioInit(); openReady('play'); };
 $('bAdd').onclick = () => { readNames(); if (ST.names.length < 4) ST.names.push('Player ' + (ST.names.length + 1)); renderPlayers(); try { const ins = $('players').querySelectorAll('input'), el = ins[ins.length - 1]; if (el && !padOn) { el.focus(); el.select(); } } catch (e) {} };
 function readNames() { const ins = $('players').querySelectorAll('input'); if (ins.length) ST.names = Array.prototype.map.call(ins, (el, i) => el.value.trim().slice(0, 14) || 'Player ' + (i + 1));
@@ -4247,7 +4320,7 @@ for (const bt of document.querySelectorAll('#cTier button')) bt.onclick = () => 
 function setCourse(i) { CI = (i + COURSES.length) % COURSES.length; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; ST.course = CI; save(); buildHole(0); renderCourse(); }
 $('cPrev').onclick = () => stepCourse(-1); $('cNext').onclick = () => stepCourse(1);
 { let sx = null, sy = 0; const cp = $('cPick'); cp.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; }); cp.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && !(e.target && e.target.closest && e.target.closest('button'))) stepCourse(dx < 0 ? 1 : -1); }); } // swipe the course card
-function toTitle() { newFact(); TOUR = null; PINSEED = null; if (REP) repEnd(); LASTR = null; if (RANGE && !NET.on) { CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; } RANGE = null; PRAC = null; DAILY = null; ROUND = null; wakeOff(); if (COPS) copsDone(true); if (PEN) penDone(true); if (KYR) kyDone(true); if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
+function toTitle() { newFact(); TOUR = null; TRN = null; PINSEED = null; if (REP) repEnd(); LASTR = null; if (RANGE && !NET.on) { CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; } RANGE = null; PRAC = null; DAILY = null; ROUND = null; wakeOff(); if (COPS) copsDone(true); if (PEN) penDone(true); if (KYR) kyDone(true); if (NET.on) { const c = NET.code; if (NET.snap && NET.snap.status === 'play' && NET.seat >= 0 && state !== 'end') netOut(NET.seat); NET.leaving = true; NET.chain.then(() => { if (NET.code === c) netLeave(); }); CI = ST.course; CO = COURSES[CI]; HOLES = CO.holes; TH = THEMES[CO.th]; $('bAgain').style.display = ''; } setSty('netBar', 'display', 'none'); state = 'title'; clearPlayers(); disc.visible = false; shadow.visible = false; hidePreview(); buildHole(0); renderPlayers(); renderCourse(); show('title'); }
 function menuNav(p) {
   const scr = curScr; if (!scr) return; const items = Array.prototype.filter.call(scr.querySelectorAll('[data-nav]'), e => e.offsetParent !== null); if (!items.length) return;
   const ay = p.ax[1] || 0, axx = p.ax[0] || 0; let sv = ay < -.6 ? 1 : ay > .6 ? 2 : 0; const se = sv !== stickNav ? sv : 0; stickNav = sv;

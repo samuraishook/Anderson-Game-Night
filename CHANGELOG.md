@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.61 (December 23, 2026)
+Asked for by Dayton: tournaments.
+- A Tournaments button on the main screen.
+- Start a tournament on the course picked on the main screen, open for 1 day, 3 days or 1 week, and get a 5-letter code.
+- Friends join with the code and play the course once, on their own phone, whenever they like. Nobody has to be on at the same time.
+- Everyone gets the same baskets and the same wind on every hole.
+- The standings show who is leading, who is playing (and through which hole), and who hasn't played yet. The best score wins when the tournament ends.
+- If you leave partway, you can finish your round later from the next hole. Restart and Play again are off for tournament rounds, so it stays one round each.
+- Share the code by text, and the person who started it can end it early.
+- A score that can't be sent right away is kept on the phone and sent the next time you open Tournaments.
+
 ## 1.60 (December 23, 2026)
 Asked for by Dayton:
 - Gimmes count only inside 3 ft instead of 8 ft.
