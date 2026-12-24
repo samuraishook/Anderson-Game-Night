@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.62 (December 24, 2026)
+Fixed for Dayton: tournaments wouldn't load after entering a code.
+- When a screen in the game was drawn a second time, its buttons stopped answering taps. In Tournaments that meant Join, Play your round and Share did nothing after a refresh or a second visit. Buttons now always answer, on every screen.
+- The tournament standings only redraw when something actually changes.
+
 ## 1.61 (December 23, 2026)
 Asked for by Dayton: tournaments.
 - A Tournaments button on the main screen.
