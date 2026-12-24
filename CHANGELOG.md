@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.68 (December 24, 2026)
+Asked for by Dayton: a softer, friendlier cartoon look for the Aspen Ridge Disc Golf players, like his style picture.
+- **Faces** have bigger, wider-open eyes, a friendly smile, rosy cheeks, a rounder nose and jaw and softer brows. Heads are a little bigger.
+- Everyone keeps their own hair, beard, glasses, hats and outfits, so Wyatt, Oakley and the rest still look like themselves.
+- **Settings > Player look** switches back to the realistic faces if you want them (changes on the next round).
+- Longshot keeps its 1.67 look for now; its soft faces come in a follow-up update.
+
 ## 1.67 (December 24, 2026)
 Asked for by Dayton: leaner, tougher and more realistic faces and bodies in both Longshot and Aspen Ridge.
 - **Faces** are resculpted: heavier brow, deeper-set eyes, a straighter nose, high cheekbones, a square jaw and chin, and no more rosy cheeks. Heads are a little smaller for the body.
