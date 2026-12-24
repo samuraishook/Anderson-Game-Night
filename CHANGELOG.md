@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.66 (in progress)
+## 1.66 (December 24, 2026)
 Asked for by Dayton: make the characters on Longshot as realistic as the ones on Aspen Ridge.
 - **Soldiers** are sculpted people now: four faces, helmets with headsets and goggles, plate carriers with pouches, packs, scarves, knee pads, boots and gloved hands that hold a shaped rifle. Every outfit and team vest color still works.
 - When a soldier is shot, his knees buckle, the rifle drops and he lands on his back or his face. The kill cam shows it too.

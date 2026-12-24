@@ -1,6 +1,6 @@
 /* Anderson's Game Night service worker.
    Bump VERSION on every release so phones pick up the new files. */
-const VERSION = "v1.65.0";
+const VERSION = "v1.66.0";
 const CACHE = "gn-" + VERSION;
 const RUNTIME = "gn-runtime";
 const PRECACHE = [
