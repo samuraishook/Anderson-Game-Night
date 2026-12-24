@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.71 (December 24, 2026)
+Asked for by Dayton: the mulligan should be his choice, not automatic.
+- With **One mulligan each** picked, a **Mulligan** button shows after any throw that doesn't go in. Tap it to erase that throw and throw again from the same spot, with the same throw count. **Keep it** moves on.
+- One per player per round, used only when you tap it. It no longer fires by itself on water or out-of-bounds throws.
+
 ## 1.70 (December 24, 2026)
 Asked for by Dayton: lots more for Aspen Ridge Disc Golf, better looks, and leagues where you pick a team and play other teams in doubles.
 - **Duo League:** pick one of 12 teams (crests, colors, home courses, two rated players each). Every player on the main screen must pick a team. Each week is a head-to-head best-ball doubles match; the better partner score counts on every hole.
