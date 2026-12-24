@@ -1,6 +1,12 @@
 # Changelog
 
 ## 1.67 (in progress)
+Asked for by Dayton: leaner, tougher and more realistic faces and bodies in both Longshot and Aspen Ridge.
+- **Faces** are resculpted: heavier brow, deeper-set eyes, a straighter nose, high cheekbones, a square jaw and chin, and no more rosy cheeks. Heads are a little smaller for the body.
+- **Bodies** are athletic: wide shoulders, a bigger chest, a narrow waist, a thicker neck, and arms and legs with muscle. Shirts, collars and backpack straps were refitted.
+- **Longshot soldiers** have harder looks: eye black, a scar, beards and shades, and half of them roll their sleeves up. Chin straps sit on the jaw. Zombies and the monster got the new faces too.
+- **Aspen Ridge:** everyone keeps his own hair, beard, hat and clothes. The chef lost his belly; Santa kept his.
+- Sleeves have no seam down the side anymore.
 
 ## 1.66 (December 24, 2026)
 Asked for by Dayton: make the characters on Longshot as realistic as the ones on Aspen Ridge.
