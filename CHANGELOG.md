@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.64 (in progress)
+## 1.64 (December 24, 2026)
 Asked for by Dayton: more fun tournaments, and two new real courses.
 
 Tournaments:
