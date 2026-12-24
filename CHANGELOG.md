@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.70 (December 24, 2026)
+Asked for by Dayton: lots more for Aspen Ridge Disc Golf, better looks, and leagues where you pick a team and play other teams in doubles.
+- **Duo League:** pick one of 12 teams (crests, colors, home courses, two rated players each). Every player on the main screen must pick a team. Each week is a head-to-head best-ball doubles match; the better partner score counts on every hole.
+- **CPU partner:** play alone and a teammate in your team's colors throws real shots beside you. Pick which teammate partners you.
+- **Live match box** at the top right: "2 UP thru 5" after every hole, plus hole-won messages.
+- **Season:** 6, 8 or 11 weeks; Rookie, Pro or Elite other teams; real Utah courses, a mix, or easier courses. Win 2 points, tie 1. Top 4 play semifinals and a championship.
+- **League screens:** standings with movement arrows, streaks and form; schedule with scores; league leaders; team pages; weekly results with a hole-by-hole card; team and player of the week; all-time records against each team; past champions.
+- **Rewards:** XP for wins and playoff wins, 300 XP and confetti for a title. CPU players never get XP, records or leaderboard wins.
+- **Looks:** team jerseys, team-colored discs and team flags at the tee in league rounds; new Color look setting (Natural, Vivid, Golden hour, Crisp) on High graphics; soft screen edges; a hazier horizon and sun glow.
+- Real courses checked against UDisc: Dry Creek, Dragonfly and Beacon Hill pars match.
+
 ## 1.69 (December 24, 2026)
 Asked for by Dayton: the same soft cartoon look for the Longshot soldiers.
 - **Faces** have bigger eyes, a friendly smile, rosy cheeks, a rounder nose and jaw and softer brows.
