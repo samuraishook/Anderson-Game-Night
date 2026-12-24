@@ -214,6 +214,8 @@ body.big #turn,body.big #info,body.big #land,body.big #holeCard,body.big #toast,
 body.lh #throw{right:auto;left:calc(16px + var(--sl))}body.lh #bag{left:auto;right:calc(10px + var(--sr));align-items:flex-end}body.lh #loftPad{right:auto;left:calc(12px + var(--sl))}body.lh #stepPad{left:auto;right:calc(12px + var(--sr))}
 .sc tr.win td{background:rgba(255,210,63,.22)}#lbCode{cursor:pointer}.vtag{font-size:12px;opacity:.6;text-align:center;margin-top:6px}
 #turn{pointer-events:auto;cursor:pointer}#cFav{background:none;border:0;font-size:22px;color:#ffd23f;cursor:pointer;padding:0 4px}
+#coach{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:min(88vw,380px);box-sizing:border-box;padding:12px 14px;border-radius:16px;background:rgba(20,28,40,.88);color:#fff;font-size:16px;line-height:1.35;font-weight:700;text-align:center;pointer-events:auto;display:none;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.35)}#coach b{color:var(--gold);display:block;font-size:13px;letter-spacing:.06em;margin-bottom:4px}#coach .row{display:flex;gap:8px;justify-content:center;margin-top:10px}#coach button{border:0;border-radius:10px;padding:9px 16px;font:800 15px Nunito,sans-serif;background:var(--gold);color:#2a1c10}#coach button.sk{background:rgba(255,255,255,.18);color:#fff}
+.grp{margin-top:8px;border-radius:14px;background:rgba(0,0,0,.2);text-align:left}.grp>summary{list-style:none;cursor:pointer;font-size:18px;font-weight:800;padding:13px 16px;border-radius:14px}.grp>summary::-webkit-details-marker{display:none}.grp>summary::after{content:'▸';float:right;opacity:.8}.grp[open]>summary::after{content:'▾'}.grp>summary small{font-weight:600;opacity:.75;font-size:13px;margin-left:6px}.grp .gin{padding:0 10px 10px}.grp .gin .tag{text-align:center}.three{display:flex;gap:8px}.three .btn{flex:1;font-size:16px;padding:8px 6px}
 #throw:active,#throw.act{transform:translateY(3px);box-shadow:0 2px 0 #8a3606}
 #aimHint{position:absolute;left:50%;top:56%;transform:translateX(-50%);font-size:14px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);white-space:nowrap;display:none}
 @media (min-width:641px) and (max-width:1000px){#meterW{left:calc(50% + 42px);width:34vw}#aimPad{left:calc(50% + 42px)}}
@@ -335,6 +337,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="aimPad"><button class="chip" id="nL" aria-label="Aim left">◀</button><button class="chip" id="nR" aria-label="Aim right">▶</button></div>
   <div id="stepPad"><span id="stepT" class="glass">Step</span><div><button class="chip" id="sL" aria-label="Step left, keeping one foot on the lie">◀</button><button class="chip" id="sR" aria-label="Step right, keeping one foot on the lie">▶</button></div></div>
   <div id="loftPad"><button class="chip" id="nU" aria-label="Aim up">▲</button><span id="loftT" class="glass">+7°</span><button class="chip" id="nD" aria-label="Aim down">▼</button></div>
+  <div id="coach" role="status"><b id="coachN">TIP 1 OF 5</b><span id="coachT"></span><div class="row"><button id="coachOk">Got it</button><button id="coachSkip" class="sk">Skip tips</button></div></div>
   <div id="aimHint">Drag sideways to aim · drag up or down for height</div>
   <button id="throw" class="lil" aria-label="Hold to throw">THROW</button>
 </div>
@@ -346,24 +349,31 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="cTier"><button data-tier="" data-nav>All</button><button data-tier="N" data-nav>New</button><button data-tier="B" data-nav>Beginner</button><button data-tier="M" data-nav>Medium</button><button data-tier="A" data-nav>Advanced</button><button data-tier="F" data-nav>★</button></div>
   <div id="cPick" class="sign"><button id="cPrev" data-nav aria-label="Previous course">◀</button><div class="ci"><div class="lil" id="cName"></div><div id="cSub"></div><div id="cMeta"></div><div id="cDots"></div></div><button id="cNext" data-nav aria-label="Next course">▶</button></div>
   <div id="cLay" aria-label="Dry Creek layout"></div>
-  <div class="two"><button class="btn sec" id="bNight" data-nav>Night mode: off</button><button class="btn sec" id="bWx" data-nav>Weather: clear</button></div>
-  <button class="btn sec" id="bSpk" data-nav>Speaker: off</button>
-  <button class="btn sec" id="bSet" data-nav>Settings</button>
   <div id="players"></div>
   <button class="btn sec" id="bAdd" data-nav>+ Add player</button>
   <button class="btn go lil" id="bPlay" data-nav>Tee off on this phone</button>
   <div class="two"><button class="btn lil" id="bOnline" data-nav>Play online with a code</button><button class="btn lil" id="bTourn" data-nav>Tournaments</button></div>
-  <div class="two"><button class="btn sec" id="bProf" data-nav>Player profiles</button><button class="btn sec" id="bChars" data-nav>Characters</button></div>
-  <div class="two"><button class="btn sec" id="bPrac" data-nav>Practice</button><button class="btn sec" id="bRange" data-nav>Driving range</button></div>
-  <div class="two"><button class="btn sec" id="bHist" data-nav>Round history</button><button class="btn sec" id="bRand" data-nav>Surprise me</button></div>
-  <div class="tag" id="wkT" style="font-size:13px;margin:2px auto 6px;max-width:440px"></div>
-  <div class="two"><button class="btn sec" id="bDaily" data-nav>Course of the day</button><button class="btn sec" id="bTour" data-nav>3-course tour</button></div>
-  <div class="two"><button class="btn sec" id="bLocker" data-nav>Disc locker</button><button class="btn sec" id="bHow" data-nav>How to play</button></div>
+  <details class="grp" id="gWays"><summary data-nav>More ways to play<small>daily course, tour, practice, range</small></summary><div class="gin">
+    <div class="two"><button class="btn sec" id="bDaily" data-nav>Course of the day</button><button class="btn sec" id="bTour" data-nav>3-course tour</button></div>
+    <div class="two"><button class="btn sec" id="bPrac" data-nav>Practice</button><button class="btn sec" id="bRange" data-nav>Driving range</button></div>
+    <button class="btn sec" id="bRand" data-nav>Surprise me with a course</button>
+    <div class="tag" id="wkT" style="font-size:13px;margin:8px auto 0;max-width:440px"></div>
+  </div></details>
+  <details class="grp" id="gMine"><summary data-nav>Players and discs<small>profiles, characters, locker, history</small></summary><div class="gin">
+    <div class="two"><button class="btn sec" id="bProf" data-nav>Player profiles</button><button class="btn sec" id="bChars" data-nav>Characters</button></div>
+    <div class="two"><button class="btn sec" id="bLocker" data-nav>Disc locker</button><button class="btn sec" id="bHist" data-nav>Round history</button></div>
+  </div></details>
+  <details class="grp" id="gLook"><summary data-nav>Course look and sound<small>night, weather, speaker</small></summary><div class="gin">
+    <div class="two"><button class="btn sec" id="bNight" data-nav>Night mode: off</button><button class="btn sec" id="bWx" data-nav>Weather: clear</button></div>
+    <button class="btn sec" id="bSpk" data-nav>Speaker: off</button>
+  </div></details>
+  <div class="two"><button class="btn sec" id="bSet" data-nav>Settings</button><button class="btn sec" id="bHow" data-nav>How to play</button></div>
   <button class="btn sec" id="bHub" data-nav style="display:none">‹ Back to Game Night</button>
   <div id="padStat">Controller works too: connect it, then press any button</div>
 </div></div>
 
 <div class="screen" id="how"><div class="panel sign">
+  <button class="btn sec" id="bTipsAgain" data-nav style="margin-top:0">Show the beginner tips again</button>
   <h2 class="lil">How to play</h2>
   <div style="font-size:15px;line-height:1.45;font-weight:600">
   <p style="margin:0 0 8px"><b>Aim yourself.</b> Drag left or right on the screen, or hold ◀ ▶. Drag <b>up or down</b>, or hold ▲ ▼, to throw higher or lower: go up over trees, or keep it low under branches. Too high and the disc stalls. Every throw starts a little off line, so line it up yourself. The white line shows the flight and the <b>gold ring</b> shows where it lands at that power.</p>
@@ -434,7 +444,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="setBody"></div>
   <button class="btn sec" id="bSetReset" data-nav>Reset settings</button>
   <button class="btn go lil" id="bSetBack" data-nav data-back>Done</button>
-  <div class="vtag">Disc golf version 1.62</div>
+  <div class="vtag">Disc golf version 1.63</div>
 </div></div>
 <div class="screen" id="hist"><div class="panel sign">
   <h2 class="lil">Round history</h2>
@@ -469,7 +479,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <button class="btn sec" id="bRestart" data-nav>Restart round</button>
   <button class="btn sec" id="bQuit" data-nav>Quit round</button>
   <button class="btn sec" id="bHub2" data-nav style="display:none">‹ Back to Game Night</button>
-  <div class="vtag">Disc golf version 1.62</div>
+  <div class="vtag">Disc golf version 1.63</div>
 </div></div>
 
 <div class="screen" id="tourn"><div class="panel sign" style="text-align:center">
@@ -861,8 +871,9 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 $('view').appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfe3ef, 150, 640);
 const camera = new THREE.PerspectiveCamera(62, 1, .1, 1600);
-const maxPR = () => Math.min(DPR, ST.gfx === 'high' ? 2 : 1.25);
-const minPR = () => Math.min(DPR, ST.gfx === 'high' ? 1.25 : .9);
+const LITE = () => ST.gfx === 'lite'; // "Lowest" graphics, for older phones (Dec 24)
+const maxPR = () => Math.min(DPR, ST.gfx === 'high' ? 2 : LITE() ? 1 : 1.25);
+const minPR = () => Math.min(DPR, ST.gfx === 'high' ? 1.25 : LITE() ? .6 : .9);
 let prCur = maxPR(), perfHold = 0, perfSlow = 0, perfFast = 0, perfDrops = 0;
 function resize() { renderer.setPixelRatio(prCur); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
@@ -1282,7 +1293,7 @@ function dcExtras(h, near, add, rot) {
   // bark mulch around trees that stand in mown grass
   if (!DC.wild) { const T = H.trees.filter(t => !t.nt && !t.pine && nearPath(t.x, t.z).d < 45).concat((H.hero || []).filter(t => t.cr < 5)).filter(t => !dcMeadow(h, t.x, t.z)); if (T.length) { const g = new THREE.CircleGeometry(1, 18); g.rotateX(-Math.PI / 2); const o = im(g, lam(0xffffff, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), T.length, false); o.receiveShadow = true; T.forEach((t, k) => { const R0 = t.sap ? .75 : 1.1 + t.tr * 1.6; p.set(t.x, groundH(t.x, t.z) + .035, t.z); q.setFromEuler(e.set(0, r() * 6, 0)); s.set(R0, 1, R0 * (.85 + r() * .3)); m.compose(p, q, s); o.setMatrixAt(k, m); const v = r() * .06; c.setRGB(.25 + v, .185 + v, .13 + v); o.setColorAt(k, c); }); world.add(o); } }
   // knee-high uncut grass beside the mown lane
-  { const hi = ST.gfx === 'high', G = [], N = hi ? 1500 : 600; /* each clump is fuller now, so fewer of them */ if (Math.min(...DC.mw[d.i]) < 90) for (let k = 0; k < N; k++) { const t = -.06 + r() * 1.14, a = pathPt(h, clamp(t, 0, 1.1)), b = pathPt(h, clamp(t, 0, 1.1) + .01), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (r() < .5 ? -1 : 1) * (5.5 + Math.pow(r(), 1.5) * 22), x = a.x + (b.z - a.z) / l * o, z = a.z - (b.x - a.x) / l * o + (t < 0 ? t * h.len : 0); if (!dcMeadow(h, x, z) || dcPaved(x, z, .5) || (H.ck && ckD(x, z).d < 2.8)) continue; G.push([x, z]); }
+  { const hi = ST.gfx === 'high', G = [], N = hi ? 1500 : LITE() ? 260 : 600; /* each clump is fuller now, so fewer of them */ if (Math.min(...DC.mw[d.i]) < 90) for (let k = 0; k < N; k++) { const t = -.06 + r() * 1.14, a = pathPt(h, clamp(t, 0, 1.1)), b = pathPt(h, clamp(t, 0, 1.1) + .01), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (r() < .5 ? -1 : 1) * (5.5 + Math.pow(r(), 1.5) * 22), x = a.x + (b.z - a.z) / l * o, z = a.z - (b.x - a.x) / l * o + (t < 0 ? t * h.len : 0); if (!dcMeadow(h, x, z) || dcPaved(x, z, .5) || (H.ck && ckD(x, z).d < 2.8)) continue; G.push([x, z]); }
     if (G.length) { const o = im(bladeGeo(), lam(0xffffff, { vertexColors: true, side: THREE.DoubleSide, emissive: H.bare ? new THREE.Color(.09, .08, .05) : new THREE.Color(.1, .13, .06) }), G.length, false); G.forEach((a, k) => { const u = r(); p.set(a[0], groundH(a[0], a[1]) - .05, a[1]); q.setFromEuler(e.set((r() - .5) * .35, r() * 6.28, (r() - .5) * .35)); s.set(1.5 + u * 1.2, 1.1 + u * .9, 1.5 + u * 1.2); m.compose(p, q, s); o.setMatrixAt(k, m); const v = r(); if (H.bare) c.setRGB(.6 + v * .14, .52 + v * .1, .34 + v * .06); else if (v < .3) c.setRGB(.66, .68, .42); else c.setRGB(.36 + v * .16, .52 + v * .12, .22 + v * .08); o.setColorAt(k, c); }); world.add(o); } }
   // holes 3 and 4: the frontage road, I-15, a billboard, an exit sign and power poles
   if (d.j === 2 || d.j === 3) { const F0 = [[3500, 20], [3430, 110], [3330, 225], [3230, 335], [3130, 440], [3030, 545], [2940, 640]], L = dcLine(d, F0, 1); drape(L, 9, lam(0x77797d, { side: THREE.DoubleSide, map: grassTex }), .14); drape(L, .35, lam(0xe8e6de, { side: THREE.DoubleSide }), .2); const nx = dcXf(d, 100, 100), n0 = dcXf(d, 0, 0), ox = (nx.x - n0.x), oz = (nx.z - n0.z), ol = Math.hypot(ox, oz), ux = ox / ol, uz = oz / ol;
@@ -1725,7 +1736,7 @@ function dcBits(add, K) {
   const dogwood = (x, z, n, seed) => { const r = rng(seed), red = lam(0x9b2a22); blob(x, z, 1 + n * .25, .8 + n * .2, mulch, .05, seed); for (let k = 0; k < n * 9; k++) { const a = r() * 6.283, d = r() * (.6 + n * .2), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, hh = .8 + r() * .7, m = new THREE.Mesh(new THREE.CylinderGeometry(.008, .015, hh, 4), red); m.position.set(px, groundH(px, pz) + hh / 2, pz); m.rotation.set((r() - .5) * .5, 0, (r() - .5) * .5); m.castShadow = true; world.add(m); } };
   const pole = (x, z, ry, lamp) => { const k = G(x, z, ry), wood = lam(0xa58d6c); add(new THREE.CylinderGeometry(.12, .17, 10.5, 10), wood, 0, 5.25, 0, 0, k); add(new THREE.BoxGeometry(2.2, .12, .12), wood, 0, 9.9, 0, 0, k); for (const sx of [-1, 0, 1]) add(new THREE.CylinderGeometry(.05, .07, .22, 8), lam(0x8a8f94), sx * .95, 10.08, 0, 0, k);
     if (lamp) { const arm = add(new THREE.CylinderGeometry(.035, .035, 2.2, 8), lam(0x8d9196), 0, 8.2, 1, 0, k); arm.rotation.x = 1.35; add(new THREE.BoxGeometry(.32, .14, .62), lam(0x9aa0a6), 0, 8.38, 2.1, 0, k); } ob(x, z, .17, 10.5); };
-  const leaves = (cx, cz, rx, rz, n, seed) => { n = Math.round(n * (ST.gfx === 'high' ? 1 : .45)); const r = rng(seed), g = new THREE.PlaneGeometry(.1, .07), o = im(g, lam(0xffffff, { side: THREE.DoubleSide }), n, false), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(); for (let k = 0; k < n; k++) { const x = cx + (r() - .5) * 2 * rx, z = cz + (r() - .5) * 2 * rz; q.setFromEuler(e.set(-1.57 + (r() - .5) * .4, r() * 6.28, 0)); m.compose(new V3(x, groundH(x, z) + .04, z), q, new V3(1 + r(), 1 + r(), 1)); o.setMatrixAt(k, m); const v = r() * .15; c.setRGB(.5 + v, .36 + v * .7, .22); o.setColorAt(k, c); } o.receiveShadow = true; world.add(o); };
+  const leaves = (cx, cz, rx, rz, n, seed) => { n = Math.round(n * (ST.gfx === 'high' ? 1 : LITE() ? .22 : .45)); const r = rng(seed), g = new THREE.PlaneGeometry(.1, .07), o = im(g, lam(0xffffff, { side: THREE.DoubleSide }), n, false), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(); for (let k = 0; k < n; k++) { const x = cx + (r() - .5) * 2 * rx, z = cz + (r() - .5) * 2 * rz; q.setFromEuler(e.set(-1.57 + (r() - .5) * .4, r() * 6.28, 0)); m.compose(new V3(x, groundH(x, z) + .04, z), q, new V3(1 + r(), 1 + r(), 1)); o.setMatrixAt(k, m); const v = r() * .15; c.setRGB(.5 + v, .36 + v * .7, .22); o.setColorAt(k, c); } o.receiveShadow = true; world.add(o); };
   return { blob, G, ob, mulch, snow, dirt, mando, guard, guards, dogwood, pole, leaves, sign };
 }
 // hole 4, the long par 4, from Dayton's eight photos: the dirt round the pad, the utility pole by the trail, the multi-trunk mando two thirds of the way down
@@ -2592,7 +2603,7 @@ function buildTrees() {
 const LEAF_MAX = 6400;
 function updLeaves(dt, force) {
   if (!H || !H.twigs) return; H.lodT -= dt; const cp = camera.position; if (!force && (H.lodT > 0 || cp.distanceToSquared(H.lodP) < 4)) return;
-  H.lodT = .15; H.lodP.copy(cp); const hi = ST.gfx === 'high', bud = hi ? LEAF_MAX : 2200, L = H.dec, M = H.twigs.instanceMatrix.array, C = H.twigs.instanceColor.array; let k = 0;
+  H.lodT = .15; H.lodP.copy(cp); const hi = ST.gfx === 'high', bud = hi ? LEAF_MAX : LITE() ? 1100 : 2200, L = H.dec, M = H.twigs.instanceMatrix.array, C = H.twigs.instanceColor.array; let k = 0;
   for (const t of L) t.d = Math.hypot(t.x - cp.x, t.y + t.cy - cp.y, t.z - cp.z) - t.cr; L.sort((a, b) => a.d - b.d); let sprayCh = false;
   for (const t of L) { let lod = t.d < 10 ? 2 : t.d < 26 ? 1 : 0; const full = Math.min(CROWN_N, Math.round(46 * t.cr * t.cr)); let N = lod === 2 ? full : lod ? Math.round(full * .42) : 0; if (N && k + N > bud) { N = 0; lod = 0; }
     if (N) { const o = t.crown, ls = (lod === 2 ? 1 : 1.35) * (46 * t.cr * t.cr > CROWN_N ? 1.15 : 1), cy = t.y + t.cy, sx = t.sx;
@@ -2615,7 +2626,7 @@ function buildDetail(fw) {
   const rim = im(rockGeo(3 + H.si, 2), rockMat(), rocks.length, true);
   rocks.forEach((r, k) => { const sc = (.25 + Math.pow(R(), 2) * 1.3) * TH.rockS; p.set(r.x, groundH(r.x, r.z) - sc * .35, r.z); s.set(sc * (1 + R() * .5), sc * (.55 + R() * (TH.mesa ? .7 : .3)), sc * (1 + R() * .4)); q.setFromEuler(e.set(R(), R() * 6, R())); m.compose(p, q, s); rim.setMatrixAt(k, m); const v = 1 + R() * .3; c.setRGB(TH.rock[0] * v, TH.rock[1] * v, TH.rock[2] * v); rim.setColorAt(k, c); });
   world.add(rim);
-  const tN = Math.round((ST.gfx === 'high' ? 1150 : 380) * TH.tuftN), tufts = []; for (let k = 0; k < tN; k++) { const r = rnd(fw - 1, 40); if (r) tufts.push(r); }
+  const tN = Math.round((ST.gfx === 'high' ? 1150 : LITE() ? 150 : 380) * TH.tuftN), tufts = []; for (let k = 0; k < tN; k++) { const r = rnd(fw - 1, 40); if (r) tufts.push(r); }
   const tim = im(bladeGeo(), lam(0xffffff, { vertexColors: true, side: THREE.DoubleSide, emissive: new THREE.Color(TH.tuft[0] * .25, TH.tuft[1] * .25, TH.tuft[2] * .25) }), tufts.length, false);
   tufts.forEach((r, k) => { const sc = .6 + R() * .9; p.set(r.x, groundH(r.x, r.z) - .03, r.z); s.set(sc, sc * (.7 + R() * .8), sc); q.setFromEuler(e.set((R() - .5) * .4, R() * 6, (R() - .5) * .4)); m.compose(p, q, s); tim.setMatrixAt(k, m);
     const f = R(); if (TH.flowers && f < .05) c.setRGB(.95, .85, .25); else if (TH.flowers && f < .08) c.setRGB(.75, .5, .85); else { const v = R() * .12; c.setRGB(TH.tuft[0] + v, TH.tuft[1] + v, TH.tuft[2]); } tim.setColorAt(k, c); });
@@ -2659,7 +2670,7 @@ function turfOk(x, z, pave) { if (Math.hypot(x, z) < (HOLES[H.i].dc ? 2.4 : 2.8)
 function onStrip(L, x, z, w) { for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], ux = b.x - a.x, uz = b.z - a.z, k = ((x - a.x) * ux + (z - a.z) * uz) / (ux * ux + uz * uz || 1); if ((i === 0 && k < 0) || (i === L.length - 2 && k > 1)) continue; const kk = clamp(k, 0, 1); if (Math.hypot(a.x + ux * kk - x, a.z + uz * kk - z) < w) return true; } return false; }
 const _tq = new THREE.Quaternion(), _tq2 = new THREE.Quaternion(), _tn = new V3(), _tu = new V3(0, 1, 0);
 function turfMat(x, z, yaw, sx, sy, out) { const y = groundH(x, z), gx = (groundH(x + .3, z) - groundH(x - .3, z)) / .6, gz = (groundH(x, z + .3) - groundH(x, z - .3)) / .6; _tn.set(-gx, 1, -gz).normalize(); _tq.setFromUnitVectors(_tu, _tn); _tq2.setFromAxisAngle(_tu, yaw); _tq.multiply(_tq2); _dp.set(x, y - .01, z); _ds.set(sx, sy, sx); return out.compose(_dp, _tq, _ds); }
-function turfInit() { H.turf = null; if (TH.lava || !H.tcol) return; const hi = ST.gfx === 'high', T = { hi: hi, R: hi ? 15 : 9, near: hi ? 8 : 6, cap: hi ? 1500 : 520, wcap: hi ? 70 : 30 };
+function turfInit() { H.turf = null; if (TH.lava || !H.tcol || LITE()) return; const hi = ST.gfx === 'high', T = { hi: hi, R: hi ? 15 : 9, near: hi ? 8 : 6, cap: hi ? 1500 : 520, wcap: hi ? 70 : 30 };
   const bm = lam(0xffffff, { vertexColors: true, side: THREE.DoubleSide }); T.b = im(TURF.blades, bm, T.cap, false); T.b.receiveShadow = true; T.b.userData.dyn = 1; world.add(T.b);
   const wm = lam(0xffffff, { vertexColors: true, side: THREE.DoubleSide }); T.w = {}; const R = rng(5150 + H.si * 13 + H.sc * 7), m = new THREE.Matrix4(), pave = H.pave || [];
   // weeds scattered through the turf along the whole hole, and a ring of blades round the basket, placed once per hole
@@ -2678,7 +2689,7 @@ function turfAt(px, pz) { const T = H.turf; if (!T) return; const R = rng(((px *
   for (const k in T.w) { T.w[k].count = add[k]; T.w[k].instanceMatrix.needsUpdate = true; } }
 /* ---- people out walking the park paths, some with a dog on a leash (Dayton, Dec 21). They walk to the end of a path and turn back.
    They never stop a disc and are only animated when the camera is near. ---- */
-function dcWalkers(h) { H.walk = []; const hi = ST.gfx === 'high', r = rng(6600 + H.si * 17 + H.sc * 3), L0 = (H.pave || []).filter(q => !q.road && !q.lot && q.L.length > 1).map(q => { let len = 0; for (let i = 0; i < q.L.length - 1; i++) len += Math.hypot(q.L[i + 1].x - q.L[i].x, q.L[i + 1].z - q.L[i].z); let lo = -1, hi = -1; for (let d = 0; d <= len; d += 2) { const a = walkAt(q.L, d); if (nearPath(a.x, a.z).d < 55 && a.z > -30 && a.z < h.len + 30) { if (lo < 0) lo = d; hi = d; } } return { q: q, len: len, lo: Math.max(1, lo), hi: Math.min(len - 1, hi) }; }).filter(o => o.hi - o.lo > 20); // only the stretch of each path you can see from this hole
+function dcWalkers(h) { H.walk = []; if (LITE()) return; const hi = ST.gfx === 'high', r = rng(6600 + H.si * 17 + H.sc * 3), L0 = (H.pave || []).filter(q => !q.road && !q.lot && q.L.length > 1).map(q => { let len = 0; for (let i = 0; i < q.L.length - 1; i++) len += Math.hypot(q.L[i + 1].x - q.L[i].x, q.L[i + 1].z - q.L[i].z); let lo = -1, hi = -1; for (let d = 0; d <= len; d += 2) { const a = walkAt(q.L, d); if (nearPath(a.x, a.z).d < 55 && a.z > -30 && a.z < h.len + 30) { if (lo < 0) lo = d; hi = d; } } return { q: q, len: len, lo: Math.max(1, lo), hi: Math.min(len - 1, hi) }; }).filter(o => o.hi - o.lo > 20); // only the stretch of each path you can see from this hole
   if (!L0.length) return; const N = hi ? 4 : 2;
   for (let n = 0; n < N; n++) { const o = L0[(r() * L0.length) | 0], w = dcFigure(r, r() < .6, 0); Object.assign(w, { L: o.q.L, len: o.len, lo: o.lo, hi: o.hi, d: lerp(o.lo, o.hi, r()), dir: r() < .5 ? 1 : -1, v: 1.1 + r() * .35, side: (r() < .5 ? -1 : 1) * Math.min(.6, o.q.w * .5) }); H.walk.push(w); updWalker(w, 0, true); }
   for (let n = 0; n < (hi ? 4 : 2); n++) { const o = L0[(r() * L0.length) | 0], w = dcFigure(r, false, 1); Object.assign(w, { L: o.q.L, len: o.len, lo: o.lo, hi: o.hi, d: lerp(o.lo, o.hi, r()), dir: r() < .5 ? 1 : -1, v: 3.4 + r() * 1.8, side: (r() < .5 ? -1 : 1) * Math.min(.45, o.q.w * .35) }); H.walk.push(w); updWalker(w, 0, true); } } // kids biking the paths
@@ -2754,7 +2765,7 @@ function spkAudio() { try { if (navigator.audioSession) navigator.audioSession.t
 // some trees in classic multicolour and some in warm white, softly twinkling. Each colour is one batch of glowing dots, so it stays quick on a phone.
 const xmasTex = ctex(64, (g, s) => { const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.18, 'rgba(255,255,255,.95)'); gr.addColorStop(.42, 'rgba(255,255,255,.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); });
 const XCOL = [0xff2a22, 0x22d34a, 0x2f6bff, 0xffc61a, 0xff7a12, 0xc04bff], XWARM = 0xffd9a0;
-function xmasLights() { H.xl = null; if (!ST.night || !CO || CO.id !== 'drycreek' || !H.trees) return; const hi = ST.gfx === 'high', r = rng(7700 + hole * 13), cap = hi ? 14000 : 7000, P = [];
+function xmasLights() { H.xl = null; if (!ST.night || !CO || CO.id !== 'drycreek' || !H.trees) return; const hi = ST.gfx === 'high', r = rng(7700 + hole * 13), cap = hi ? 14000 : LITE() ? 2500 : 7000, P = [];
   for (let k = 0; k <= XCOL.length; k++) P.push([[], []]); // one list per colour (the last is warm white), each split in two so they twinkle out of step
   const T = H.trees.filter(t => !t.post && t.cr >= .45 && t.y != null && nearPath(t.x, t.z).d < 46).sort((a, b) => nearPath(a.x, a.z).d - nearPath(b.x, b.z).d); let n = 0;
   for (const t of T) { if (n >= cap) break; const warm = r() < .28, ph = r() * 6.283, cy = t.y + (t.cy != null ? t.cy : t.cb + t.cr), put = (x, y, z, i) => { const c = warm ? XCOL.length : (i + (ph * 3 | 0)) % XCOL.length; P[c][i & 1].push(x, y, z); n++; };
@@ -3323,14 +3334,14 @@ const camK = () => [.72, 1, 1.32][ST.camz == null ? 1 : ST.camz];
 let SETRET = 'title';
 function renderSet() { const row = (t, sm, opts, cur, key) => '<div class="pfsec"><b>' + t + '</b>' + (sm ? '<small>' + sm + '</small>' : '') + '<div class="chips">' + opts.map((o, i) => '<button data-sk="' + key + '" data-sv="' + i + '" class="' + (cur === i ? 'on' : '') + '" data-nav>' + o + '</button>').join('') + '</div></div>';
   $('setBody').innerHTML = row('Pro mode', 'Hides the landing spot and the distance it shows, so you read the shot yourself.', ['Off', 'On'], ST.pro ? 1 : 0, 'pro') + row('Camera', 'How far the camera sits behind you and the disc.', ['Close', 'Normal', 'Far'], ST.camz == null ? 1 : ST.camz, 'camz')
-    + row('Volume', '', ['High', 'Medium', 'Low', 'Off'], ST.vol | 0, 'vol') + row('Graphics', 'Low runs smoother on older phones.', ['High', 'Low'], ST.gfx === 'low' ? 1 : 0, 'gfx') + row('Vibration', 'Controllers rumble and Android phones buzz on throws, chains and aces. iPhones don’t allow buzzing from a web page.', ['On', 'Off'], ST.novib ? 1 : 0, 'novib') + row('Hole flyovers', 'The fly-down-the-hole view at the start of each hole.', ['Show', 'Skip'], ST.skipIntro ? 1 : 0, 'skipIntro')
+    + row('Volume', '', ['High', 'Medium', 'Low', 'Off'], ST.vol | 0, 'vol') + row('Graphics', 'Fast and Lowest run smoother on older phones. Lowest also draws fewer trees and grass.', ['High', 'Fast', 'Lowest'], ST.gfx === 'lite' ? 2 : ST.gfx === 'low' ? 1 : 0, 'gfx') + row('Vibration', 'Controllers rumble and Android phones buzz on throws, chains and aces. iPhones don’t allow buzzing from a web page.', ['On', 'Off'], ST.novib ? 1 : 0, 'novib') + row('Hole flyovers', 'The fly-down-the-hole view at the start of each hole.', ['Show', 'Skip'], ST.skipIntro ? 1 : 0, 'skipIntro')
     + row('Caddie tips', 'A short tip about the distance and wind at the start of each hole.', ['Show', 'Hide'], ST.nocad ? 1 : 0, 'nocad') + row('Pass the phone', 'When friends share one phone, shows whose turn it is in big letters.', ['Show', 'Hide'], ST.nopass ? 1 : 0, 'nopass') + row('Snowfall', 'Falling snow on the snowy courses, and at Dry Creek in December.', ['Show', 'Hide'], ST.nosnow ? 1 : 0, 'nosnow')
-    + row('Music', 'A tune on the main screen.', ['On', 'Off'], ST.nomusic ? 1 : 0, 'nomusic') + row('Text size', 'Bigger words on the course.', ['Normal', 'Large'], ST.bigT ? 1 : 0, 'bigT') + row('Throw button', 'Left puts THROW on the left for left-handed players.', ['Right', 'Left'], ST.lhUI ? 1 : 0, 'lhUI') + row('Effects', 'Calm skips the confetti.', ['Full', 'Calm'], ST.calm ? 1 : 0, 'calm') + row('Battery saver', 'Draws fewer frames to save battery.', ['Off', 'On'], ST.bsave ? 1 : 0, 'bsave')
+    + row('Beginner tips', 'Short tips during your first round.', ['On', 'Off'], ST.notips ? 1 : 0, 'notips') + row('Music', 'A tune on the main screen.', ['On', 'Off'], ST.nomusic ? 1 : 0, 'nomusic') + row('Text size', 'Bigger words on the course.', ['Normal', 'Large'], ST.bigT ? 1 : 0, 'bigT') + row('Throw button', 'Left puts THROW on the left for left-handed players.', ['Right', 'Left'], ST.lhUI ? 1 : 0, 'lhUI') + row('Effects', 'Calm skips the confetti.', ['Full', 'Calm'], ST.calm ? 1 : 0, 'calm') + row('Battery saver', 'Draws fewer frames to save battery.', ['Off', 'On'], ST.bsave ? 1 : 0, 'bsave')
     + row('Choosing discs', 'Automatic picks a disc for each tee shot. Manual keeps the one you last threw until you change it.', ['Automatic', 'Manual'], ST.manDisc ? 1 : 0, 'manDisc');
-  for (const b of $('setBody').querySelectorAll('[data-sk]')) b.onclick = () => { const k = b.dataset.sk, v = +b.dataset.sv; if (k === 'camz') ST.camz = v; else if (k === 'vol') { ST.vol = v; ST.mute = v === 3; if (MG) MG.gain.value = volG(); } else if (k === 'gfx') { if ((ST.gfx === 'low') !== !!v) $('bQuality').onclick(); } else ST[k] = !!v; if (k === 'mute' && MG) MG.gain.value = volG(); applyUI(); save(); renderSet(); }; }
+  for (const b of $('setBody').querySelectorAll('[data-sk]')) b.onclick = () => { const k = b.dataset.sk, v = +b.dataset.sv; if (k === 'camz') ST.camz = v; else if (k === 'vol') { ST.vol = v; ST.mute = v === 3; if (MG) MG.gain.value = volG(); } else if (k === 'gfx') { const g = ['high', 'low', 'lite'][v]; if (ST.gfx !== g) setGfx(g); } else ST[k] = !!v; if (k === 'mute' && MG) MG.gain.value = volG(); applyUI(); save(); renderSet(); }; }
 $('bSet').onclick = () => { SETRET = 'title'; renderSet(); show('setS'); }; $('bPSet').onclick = () => { SETRET = 'pause'; renderSet(); show('setS'); };
 $('bSetBack').onclick = () => show(SETRET);
-$('bSetReset').onclick = () => { for (const k of ['pro', 'novib', 'skipIntro', 'manDisc', 'nocad', 'nopass', 'nosnow', 'bigT', 'lhUI', 'calm', 'bsave', 'nomusic']) ST[k] = false; applyUI(); ST.camz = 1; ST.vol = 0; ST.mute = false; if (MG) MG.gain.value = volG(); save(); renderSet(); toast('Settings are back to normal', '', true); };
+$('bSetReset').onclick = () => { for (const k of ['pro', 'novib', 'skipIntro', 'manDisc', 'nocad', 'nopass', 'nosnow', 'bigT', 'lhUI', 'calm', 'bsave', 'nomusic', 'notips']) ST[k] = false; applyUI(); ST.camz = 1; ST.vol = 0; ST.mute = false; if (MG) MG.gain.value = volG(); save(); renderSet(); toast('Settings are back to normal', '', true); };
 // ---- practice drills, the driving range, round rules, skins and awards (Dec 23) ----
 const PTYPES = [['putt', 'Putting', 'Putts from all round the basket, inside circle 1 and out to circle 2.'], ['ladder', 'Putting ladder', 'Start at 10 ft and step back 5 ft every time you make one. A miss sends you back to 10.'], ['world', 'Around the world', 'Make a putt from 8 spots at 20 ft, then 8 at 30 ft, in as few putts as you can.'], ['up', 'Upshots', 'Throws from 100 to 200 ft. Land inside circle 1, or park it.'], ['c2', 'Circle 2 putting', 'Putts from 33 to 66 ft, outside circle 1.'], ['drive', 'Approach drives', 'Throws from 200 to 300 ft. Land inside circle 1 to score.']];
 const RULES = [['one', 'One-disc round', 'everyone throws just their favorite disc'], ['putter', 'Putter only', 'only putters, every throw'], ['windy', 'Windy day', 'about twice the usual wind'], ['gimme', 'Gimmes inside 3 ft', 'tap-ins inside 3 ft count as made'],
@@ -3383,7 +3394,7 @@ const isDec = () => new Date().getMonth() === 11, HOLI = { santa: 1, elf: 1, sno
 let LASTP = null; const REPV = { cm: 0, sm: false };
 const snowTex = ctex(32, (q, sz) => { const gr = q.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, sz / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, sz, sz); });
 const streakTex = ctex(256, (q, w, hh) => { const gr = q.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.8, 'rgba(210,228,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); q.fillStyle = gr; q.fillRect(0, hh * .3, w, hh * .4); }, 16);
-function weatherFx() { H.snow = H.ff = H.sst = null; const hi = ST.gfx === 'high', lo = ST.gfx === 'low', bt = THEMES[CO.th] || {}, dcx = CO.id === 'drycreek' && isDec(), cp = camera.position;
+function weatherFx() { H.snow = H.ff = H.sst = null; const hi = ST.gfx === 'high', lo = ST.gfx === 'low' || LITE(), bt = THEMES[CO.th] || {}, dcx = CO.id === 'drycreek' && isDec(), cp = camera.position;
   wxTint(); rainFx(); if (ST.wx === 'snow' || (!ST.nosnow && (CO.th === 'snow' || dcx))) { const n = hi ? 1400 : lo ? 400 : 800, P = new Float32Array(n * 3), v = new Float32Array(n); for (let i = 0; i < n; i++) { P[i * 3] = cp.x + (Math.random() - .5) * 70; P[i * 3 + 1] = cp.y - 8 + Math.random() * 30; P[i * 3 + 2] = cp.z + (Math.random() - .5) * 70; v[i] = .7 + Math.random() * .8; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const o = new THREE.Points(g, new THREE.PointsMaterial({ map: snowTex, color: 0xffffff, size: .17, transparent: true, opacity: .9, depthWrite: false })); o.frustumCulled = false; world.add(o); H.snow = { o: o, P: P, v: v, n: n }; }
   if (ST.night && CO.th !== 'snow' && !bt.lava && !dcx && !(motes.visible && bt.mote && bt.mote[0] === '#e9ff7a')) { const n = hi ? 140 : lo ? 50 : 90, L = Math.hypot(H.bx, H.bz) || 1, nx = H.bz / L, nz = -H.bx / L, B = [];
@@ -3513,7 +3524,7 @@ function tnStop() { if (TNSUB) { try { TNSUB(); } catch (e) {} TNSUB = null; } c
 function tnFlush() { const q = ST.tpend; if (!q || !NET.db) return Promise.resolve(); return NET.db.doc(ECOL + '/' + q.id).set(q.d).then(() => { if (ST.tpend === q) { ST.tpend = null; save(); } }).catch(() => {}); } // a finished score that couldn't be sent yet
 function tnHome() { tnStop(); TNV = null; show('tourn'); tnErr(''); $('tnT').textContent = 'Tournaments'; const b = $('tnBody');
   b.innerHTML = '<p class="onp">Everyone plays the same course once, on their own phone, whenever they like. The best score wins.</p><p class="onp" id="tnWho">Connecting…</p>';
-  netConnect().then(ok => { if (!ok) { $('tnWho').textContent = ''; tnErr('Can’t reach tournaments. Check your internet, and open the game from Game Night.'); return; } tnFlush(); const len = ST.tlen || 3;
+  netConnect().then(ok => { if (!ok) { $('tnWho').innerHTML = '<button class="btn sec" id="tnRetry" data-nav>Try again</button>'; $('tnRetry').onclick = tnHome; tnErr('Can’t reach tournaments. Check your internet, and open the game from Game Night.'); return; } tnFlush(); const len = ST.tlen || 3;
     b.innerHTML = '<p class="onp">Everyone plays the same course once, on their own phone, whenever they like. The best score wins.</p>'
       + '<div class="pfsec" style="text-align:left"><b>Start one on ' + esc(CO.n) + '</b><small>' + HOLES.length + ' holes · par ' + CO.par + '. To use another course, pick it on the main screen first.</small><div class="chips" style="margin-top:8px">' + [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(q => '<button data-tl="' + q[0] + '" class="' + (len === q[0] ? 'on' : '') + '" data-nav>Open for ' + q[1] + '</button>').join('') + '</div><button class="btn go lil" id="tnNew" data-nav style="margin-top:10px">Start a tournament</button></div>'
       + '<div class="pfsec" style="text-align:left"><b>Join with a code</b><div class="onrow" style="margin-top:6px"><input type="text" id="tnCode" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Tournament code" data-nav><button class="btn" id="tnJoin" data-nav>Join</button></div></div>'
@@ -3541,7 +3552,7 @@ function tnRows(t, E) { const now = Date.now(), open = now < t.ends, c = COURSES
   W.forEach(e => { h += '<div class="tnr' + (e.uid === NET.me.id ? ' me' : '') + '"><span class="rk">–</span><span>' + esc(e.n) + '<small>' + (open ? 'Hasn’t played yet' : 'Didn’t play') + '</small></span><span class="sc"></span></div>'; });
   return h || '<p class="onp">Nobody has joined yet. Share the code.</p>'; }
 function tnOpen(c) { if (!netReady()) return; tnStop(); TNV = { code: c, t: null, E: [] }; show('tourn'); tnErr(''); $('tnT').textContent = 'Tournament ' + c; $('tnBody').innerHTML = '<p class="onp">Loading…</p>';
-  const pull = () => Promise.all([NET.db.doc(TCOL + '/' + c).get(), NET.db.collection(ECOL).where('t', '==', c).get()]).then(r => { if (!TNV || TNV.code !== c) return; if (!r[0].exists) { tnErr('That tournament is gone.'); return; } TNV.t = r[0].data(); TNV.E = (r[1].docs || []).map(d => d.data()).filter(Boolean); tnView(); }).catch(() => { if (TNV && TNV.code === c && !TNV.t) tnErr('Couldn’t load the tournament. Check your internet.'); });
+  const pull = () => Promise.all([NET.db.doc(TCOL + '/' + c).get(), NET.db.collection(ECOL).where('t', '==', c).get()]).then(r => { if (!TNV || TNV.code !== c) return; if (!r[0].exists) { tnErr('That tournament is gone.'); return; } TNV.t = r[0].data(); TNV.E = (r[1].docs || []).map(d => d.data()).filter(Boolean); tnView(); }).catch(() => { if (TNV && TNV.code === c && !TNV.t) { tnErr('Couldn’t load the tournament. Check your internet.'); $('tnBody').innerHTML = '<button class="btn sec" id="tnRetry" data-nav>Try again</button>'; $('tnRetry').onclick = () => tnOpen(c); } });
   tnFlush().then(pull); try { TNSUB = NET.db.collection(ECOL).where('t', '==', c).onSnapshot(qs => { if (!TNV || TNV.code !== c || !TNV.t) return; TNV.E = (qs.docs || []).map(d => d.data()).filter(Boolean); tnView(); }, () => {}); } catch (e) {}
   TNPOLL = setInterval(() => { if (!document.hidden && curScr === $('tourn') && TNV && TNV.code === c) pull(); }, 8000); }
 function tnView() { { const k = JSON.stringify([TNV.t, TNV.E, Date.now() < TNV.t.ends]); if (k === TNV.k && $('tnBody').innerHTML) return; TNV.k = k; } const V = TNV, t = V.t, me = V.E.find(e => e.uid === NET.me.id), co = COURSES[t.ci], now = Date.now(), open = now < t.ends, host = t.host === NET.me.id;
@@ -3569,6 +3580,31 @@ function tnFinish(s, par) { const T = TRN, d = tnDoc({ s: s, rel: s - par, done:
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 $('bTourn').onclick = () => { audioInit(); readNames(); save(); tnHome(); };
 $('tnBack').onclick = () => { if (TNV) { tnHome(); return; } tnStop(); show('title'); };
+// ---- 1.63 (Dec 24): beginner tips during the first round, and the main screen groups ----
+let COACH = null;
+const COACHS = [
+  ['Welcome to the tee!', 'Drag sideways to aim. The dotted line shows where your disc will fly. Drag up or down to throw higher or lower.'],
+  ['Throwing', 'Hold THROW to build power, then let go. Letting go in the green part of the bar gives a clean, straight release.'],
+  ['Your next throw', 'You throw again from where your disc landed. Tap the disc name at the bottom to switch discs: drivers go far, putters are for short throws.'],
+  ['Putting', 'You’re close to the basket. Putts work the same way with less power. Anything inside 3 ft counts automatically.'],
+  ['Hole done!', 'Fewest throws wins. Tap Card any time to see the scorecard, and Map to see the whole hole. Have fun!']];
+function coachShow(i) { COACH = { i: i }; ST.tut = i; save(); $('coachN').textContent = 'TIP ' + (i + 1) + ' OF ' + COACHS.length; $('coachT').innerHTML = '<span style="display:block;font-size:18px;margin-bottom:4px">' + COACHS[i][0] + '</span>' + COACHS[i][1]; setSty('coach', 'display', 'block'); }
+function coachHide(next) { COACH = null; setSty('coach', 'display', 'none'); ST.tut = next; if (next >= COACHS.length) ST.tut = 99; save(); }
+function coachTick() { const t = ST.tut | 0; if (ST.notips || t >= 99 || COACH || curScr || REP || PRAC || RANGE || TRN || !PL.length || !H) return; const p = player(); if (!p) return;
+  if (NET.on && !netMine()) return;
+  const d = Math.hypot(p.x - H.bx, p.z - H.bz) * FT;
+  if (t === 0 && state === 'aim' && hole === 0 && p.strokes === 0) coachShow(0);
+  else if (t === 1 && state === 'aim') coachShow(1);
+  else if (t === 2 && state === 'aim' && p.strokes >= 1 && d > 66) coachShow(2);
+  else if (t === 3 && state === 'aim' && p.strokes >= 1 && d <= 66) coachShow(3);
+  else if (t === 2 && state === 'aim' && p.strokes >= 1 && d <= 66) { ST.tut = 3; }
+  else if (t === 4 && (state === 'holeDone' || (state === 'aim' && hole > 0))) coachShow(4);
+  else if (t === 3 && state === 'aim' && hole > 0) { ST.tut = 4; } }
+$('coachOk').onclick = () => { const i = COACH ? COACH.i : 0; coachHide(i === 3 ? 4 : i + 1); };
+$('coachSkip').onclick = () => { coachHide(99); toast('Tips off', 'You can turn them back on in How to play'); };
+if (ST.tut == null) ST.tut = (ST.hist && ST.hist.length) || Object.values(ST.prof || {}).some(q => q && q.rounds) ? 99 : 0; // people who have played before skip the tips
+$('bTipsAgain').onclick = () => { ST.tut = 0; ST.notips = false; save(); toast('Beginner tips are back on', 'They show during your next round'); };
+for (const g of ['gWays', 'gMine', 'gLook']) { const e = $(g); try { e.open = !!(ST.grp && ST.grp[g]); e.addEventListener('toggle', () => { ST.grp = ST.grp || {}; ST.grp[g] = e.open; save(); }); } catch (er) {} }
 function shotName(th, d) { const st = th.style, a = th.ang; // what a real card mate would call the shot
   if (st === 2) return 'Tomahawk · '; if (st === 3) return 'Roller · '; const fh = st === 1;
   if (a === 0) return (d.u <= -2 ? 'Hyzer flip' : th.loft >= 24 ? 'Spike hyzer' : fh ? 'Forehand hyzer' : 'Hyzer') + ' · ';
@@ -3983,7 +4019,7 @@ function updateCamera(dt) {
   else if (state === 'aim' || state === 'charge' || state === 'watch') { if (mapView) mapCam(); else aimCam(); k = 1 - Math.exp(-(mapView ? 3 : 5) * dt); }
   else if (state === 'flight' && F) { const hv = Math.hypot(F.vx, F.vz); let dx = F.vx / (hv || 1), dz = F.vz / (hv || 1); if (hv < 1) { dx = Math.sin(aimYaw); dz = Math.cos(aimYaw); }
     const pt = F.putt, ck = camK(); camGoalP.set(F.x - dx * (pt ? 3 : 7) * ck + 1, Math.max(F.y + (pt ? 1.2 : 2.6) * ck, groundH(F.x - dx * 7 * ck, F.z - dz * 7 * ck) + 1.2), F.z - dz * (pt ? 3 : 7) * ck); camGoalL.set(F.x + dx * 3, F.y, F.z + dz * 3); k = 1 - Math.exp(-(pt ? 3 : 4) * ease(clamp((stT - .12) / .7, .02, 1)) * dt); } // hang back a moment so you see the follow-through
-  { const m = mapView && state === 'aim', wf = WXF[ST.wx] || WXF.clear; scene.fog.near = m ? 700 : 150 * wf[0]; scene.fog.far = m ? 2200 : 640 * wf[1]; }
+  { const m = mapView && state === 'aim', wf = WXF[ST.wx] || WXF.clear; scene.fog.near = m ? 700 : 150 * wf[0] * (LITE() ? .75 : 1); scene.fog.far = m ? 2200 : 640 * wf[1] * (LITE() ? .72 : 1); }
   camPos.lerp(camGoalP, k); camLook.lerp(camGoalL, Math.min(1, k * 1.6));
   camera.position.copy(camPos); camera.lookAt(camLook); sky.position.copy(camera.position);
 }
@@ -4084,7 +4120,7 @@ const IN_GAME = { watch: 1, aim: 1, charge: 1, windup: 1, flight: 1, rest: 1, ho
 function hud(dt) {
   setCls('hud', 'on', !!IN_GAME[state]); setCls('ctl', 'on', state === 'aim' || state === 'charge');
   if (state === 'aim' || state === 'charge') updMeter();
-  setSty('aimHint', 'display', state === 'aim' && power === 0 && turnN < 4 && !padOn ? 'block' : 'none');
+  setSty('aimHint', 'display', state === 'aim' && power === 0 && turnN < 4 && !padOn && !COACH ? 'block' : 'none');
   if (H && IN_GAME[state]) { const ang = Math.atan2(H.wx, H.wz) - aimYaw; setSty('windArrow', 'transform', 'rotate(' + Math.round(-ang * 180 / Math.PI) + 'deg)'); setSty('windArrow', 'opacity', H.wind.s < .45 ? '.2' : '1'); const mph = Math.round(H.wind.s * 2.237), a2 = Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph ' + (a2 < .8 ? 'tailwind' : a2 > 2.35 ? 'headwind' : 'crosswind')); }
   setSty('bRep', 'display', canReplay() ? '' : 'none'); if (H && H.circ) { const v = (state === 'aim' || state === 'charge' || state === 'watch') && !REP; for (const m of H.circ) m.visible = v; } setCls('bMap', 'sel', mapView); setTxt('bMap', mapView ? 'Back' : 'Map'); if (H && H.wind) setCls('wind', 'strong', H.wind.s * 2.237 >= 15); setCls('turn', 'mapHide', mapView && state === 'aim');
   if (infoT > 0) { infoT -= dt; if (infoT <= 0) setTxt('info', ''); } setSty('info', 'opacity', infoT > 0 && infoT < .3 ? '0' : '1');
@@ -4278,8 +4314,9 @@ $('bHowBack').onclick = () => show(backTo || 'title');
 $('bLocker').onclick = () => { renderLocker(); show('locker'); };
 $('bLockBack').onclick = () => show('title');
 $('bChars').onclick = () => { readNames(); renderChars(); show('chars'); }; $('bCharBack').onclick = () => { if (CHRET) { const r = CHRET; CHRET = null; renderProf(); show(r); } else show('title'); };
-const qLbl = () => 'Graphics: ' + (ST.gfx === 'high' ? 'High' : 'Fast (smoother on older phones)');
-$('bQuality').onclick = () => { ST.gfx = ST.gfx === 'high' ? 'low' : 'high'; save(); prCur = maxPR(); perfDrops = 0; perfHold = 3; resize(); applyShadows(); $('bQuality').textContent = qLbl(); };
+const qLbl = () => 'Graphics: ' + (ST.gfx === 'high' ? 'High' : LITE() ? 'Lowest (for older phones)' : 'Fast');
+function setGfx(g) { ST.gfx = g; save(); prCur = maxPR(); perfDrops = 0; perfHold = 3; resize(); applyShadows(); try { motes.visible = !!TH.mote && g === 'high'; } catch (e) {} $('bQuality').textContent = qLbl(); if (state === 'title') { try { buildHole(0); } catch (e) {} } else toast('Graphics: ' + (g === 'high' ? 'High' : g === 'lite' ? 'Lowest' : 'Fast'), 'The trees and grass change on the next hole'); }
+$('bQuality').onclick = () => setGfx(ST.gfx === 'high' ? 'low' : ST.gfx === 'low' ? 'lite' : 'high');
 $('bQuality').textContent = qLbl();
 const nLbl = () => ST.night ? 'Night mode: on · street lamps' : 'Night mode: off'; $('bNight').textContent = nLbl();
 const sLbl = () => ST.spk ? 'Speaker: on · open Spotify' : 'Speaker: off'; $('bSpk').textContent = sLbl(); spkAudio();
@@ -4335,7 +4372,7 @@ function menuNav(p) {
 /* ================= loop ================= */
 let last = performance.now(), perfT = 0, perfN = 0, perfS = 0, titleT = 0;
 function frame(now) {
-  requestAnimationFrame(frame); if (ST.bsave && now - last < 30) return; // battery saver draws about 30 frames a second
+  requestAnimationFrame(frame); if ((ST.bsave || LITE()) && now - last < 30) return; // battery saver draws about 30 frames a second
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   padState = pollPad(); if (curScr && padState) menuNav(padState);
   if ((ST.skipIntro || RANGE || PRAC) && state === 'intro' && !curScr) introT = 99;
@@ -4364,13 +4401,13 @@ function frame(now) {
   if ((state === 'aim' || state === 'charge') && !REP) drawAim(now); else if (rib.visible || landShown) hidePreview();
   updLife(dt); if (H && H.farm) updPets(dt); if (H && H.drift) updDrift(dt);
   spkUpd(now); if (H && H.xl) xmasTw(now); if (H) fx3Upd(dt, now); if (H && H.beam) H.beam.material.opacity = .2 + .1 * Math.sin(now / 400);
-  if (!paused) updWind(dt); updLeaves(dt); updSway(dt); updFx(dt); hud(dt); pumpToast(dt);
+  coachTick(); if (!paused) updWind(dt); updLeaves(dt); updSway(dt); updFx(dt); hud(dt); pumpToast(dt);
   renderer.render(scene, camera); if (REP && REP.rec) recDraw(REP);
   // adaptive resolution keeps the frame rate smooth. It used to step the sharpness down and back up every second or so, which showed as a
   // little glitch every few seconds (Dayton, Dec 20); now it only drops after slow frames that last, and only steps back up after half a minute of smooth play
   if (perfHold > 0) perfHold -= dt; else { perfS += Math.min(dt, .1); perfN++; perfT += dt; }
   if (perfT > 2) { const avg = perfS / perfN, mx = maxPR(); perfT = perfS = perfN = 0;
-    if (avg > 1 / 42) { perfFast = 0; if (++perfSlow >= 2 && prCur > minPR()) { prCur = Math.max(minPR(), prCur - .2); perfSlow = 0; perfDrops++; perfHold = 3; resize(); } }
+    if (avg > 1 / 42) { perfFast = 0; if (++perfSlow >= 2 && prCur > minPR()) { prCur = Math.max(minPR(), prCur - .2); perfSlow = 0; perfDrops++; perfHold = 3; resize(); } else if (perfSlow >= 4 && prCur <= minPR() && !LITE() && !ST.gfxTip && state !== 'title') { ST.gfxTip = 1; save(); toast('Running slow?', 'Settings, then Graphics: Lowest makes it smoother on this phone'); } }
     else { perfSlow = 0; perfFast = avg < 1 / 57 ? perfFast + 2 : 0; if (perfFast >= 30 && perfDrops < 2 && prCur < mx) { prCur = Math.min(mx, prCur + .1); perfFast = 0; perfHold = 3; resize(); } } }
 }
 function drawDisc(dt) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.63 (December 24, 2026)
+A polish round, asked for by Dayton:
+- Graphics now has a third level, Lowest, for older phones. It draws fewer pixels, runs at a steady 30 frames a second, and draws less grass, fewer leaves and no walkers. If a phone keeps struggling, the game suggests it once.
+- Beginner tips: 5 short tips during a new player's first round (aiming, throwing, your next throw, putting, finishing a hole). Players who have played before don't see them. Turn them off in Settings or show them again from How to play.
+- The main screen is tidier: Tee off, Play online and Tournaments stay on top, and everything else sits in three groups you open with a tap (More ways to play, Players and discs, Course look and sound). Settings and How to play sit side by side at the bottom.
+- Tournaments show a Try again button if the internet drops while loading.
+- Checked every screen for a way back and for buttons that point at nothing.
+
 ## 1.62 (December 24, 2026)
 Fixed for Dayton: tournaments wouldn't load after entering a code.
 - When a screen in the game was drawn a second time, its buttons stopped answering taps. In Tournaments that meant Join, Play your round and Share did nothing after a refresh or a second visit. Buttons now always answer, on every screen.
