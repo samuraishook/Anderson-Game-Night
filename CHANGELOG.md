@@ -1,11 +1,16 @@
 # Changelog
 
+## 1.69 (December 24, 2026)
+Asked for by Dayton: the same soft cartoon look for the Longshot soldiers.
+- **Faces** have bigger eyes, a friendly smile, rosy cheeks, a rounder nose and jaw and softer brows.
+- The scars and eye black are gone. Sunglasses, beards, helmets and gear stay the same.
+- Works on every graphics setting. Zombies, the monster and the hounds keep their look.
+
 ## 1.68 (December 24, 2026)
 Asked for by Dayton: a softer, friendlier cartoon look for the Aspen Ridge Disc Golf players, like his style picture.
 - **Faces** have bigger, wider-open eyes, a friendly smile, rosy cheeks, a rounder nose and jaw and softer brows. Heads are a little bigger.
 - Everyone keeps their own hair, beard, glasses, hats and outfits, so Wyatt, Oakley and the rest still look like themselves.
 - **Settings > Player look** switches back to the realistic faces if you want them (changes on the next round).
-- Longshot keeps its 1.67 look for now; its soft faces come in a follow-up update.
 
 ## 1.67 (December 24, 2026)
 Asked for by Dayton: leaner, tougher and more realistic faces and bodies in both Longshot and Aspen Ridge.
