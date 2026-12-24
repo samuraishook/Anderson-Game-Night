@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.65 (in progress)
+## 1.65 (December 24, 2026)
 Asked for by Dayton: characters that look human and realistic, and aiming with a circle, both after a screenshot he sent.
 - **Aspen Ridge: new people.** Every character is rebuilt with real proportions, a sculpted face with eyes that blink, hands with fingers that grip the disc by its rim, hair made of locks, and clothes that drape and crease. Elbows, knees and shoulders bend smoothly. Everyone keeps his own look (Wyatt's beard and clipboard, Kyson's brace, Gideon's hair and bandana, and so on). The snowman is still a snowman.
 - Shirts have their own prints, backpacks are rounded with pockets and straps, and every accessory was refitted.
