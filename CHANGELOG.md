@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.65 (in progress)
+Asked for by Dayton: characters that look human and realistic, and aiming with a circle, both after a screenshot he sent.
+- **Aspen Ridge: new people.** Every character is rebuilt with real proportions, a sculpted face with eyes that blink, hands with fingers that grip the disc by its rim, hair made of locks, and clothes that drape and crease. Elbows, knees and shoulders bend smoothly. Everyone keeps his own look (Wyatt's beard and clipboard, Kyson's brace, Gideon's hair and bandana, and so on). The snowman is still a snowman.
+- Shirts have their own prints, backpacks are rounded with pockets and straps, and every accessory was refitted.
+- **Circle meter.** The pointer goes round and you let go in the green. The timing and the size of the green are the same as before.
+- **Over-the-shoulder view** while aiming, so you can see your player.
+- Settings has a switch for each: Throw meter (Circle or Straight) and Throwing view (Shoulder or Classic).
+- The character pictures are drawn one at a time, so the picker opens at once.
+- Fast and Lowest graphics use lighter versions of the same people.
+
 ## 1.64 (December 24, 2026)
 Asked for by Dayton: more fun tournaments, and two new real courses.
 
