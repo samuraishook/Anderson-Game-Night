@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.64 (in progress)
+Asked for by Dayton: more fun tournaments, and two new real courses.
+
+Tournaments:
+- Nine kinds to pick from: Classic, Closest to the pins (6 holes, 1 throw each), Ace race (3 tries at the 6 shortest holes), Putting league (25 putts from 20 to 60 ft), Long drive (6 throws between the lines), Skins, Birdie bash (points), Doubles (teams of 2, best score) and a League season (3 to 8 rounds, a new event each round, season points).
+- An ace pot shared by everyone on the same family code. Every tournament round adds 100 chips and the next ace takes it all. Chips are only for bragging.
+- Side prizes on full rounds: closest to the pin, long drive, longest putt, most birdies, tree magnet and splash zone.
+- Twists: one disc only, putters only, midranges only, windy day and lefty.
+- Pick the course and name right on the Tournaments screen. Open tournaments are listed, so nobody has to type a code. The code still works.
+- A trophy shelf (a win is +150 XP), quick messages in the standings, Share the results and Run it back.
+- If you leave partway, throwing contests pick up at your next throw. Scores that can't be sent wait on the phone, several at a time.
+- The Tournaments and Join buttons had white words on white. They're readable now.
+- Tournaments started in 1.63 still work.
+
+River Bottoms, Draper (18 holes):
+- Traced from 2026 aerial photos: the Jordan River (in play), the parkway trail, dry fields, houses on Vahe Street, and the tee pads. Lengths are UDisc's.
+- Hole 9's giant triangle, log fences, the entrance sign, mulch, benches and caged young trees at the tees. The white stakes are only for looks, with no out-of-bounds penalty.
+- Pads for 3, 10 and 14 don't show in the photos, so those and all the baskets are placed from hole lengths and mown fairways.
+
+Beacon Hill, Highland (18 holes):
+- Traced the same way: the two grass bowls, the scrub oaks, the dry creek and the east field. Lengths are UDisc's.
+- Hole 16 is the Beacon, with its railroad ties and posts. Hole 17 has a triple mando.
+- Holes 14 to 17 follow the pads and worn fairways in the photos. The routing of 1 to 13 and 18 is a best guess until someone who plays there checks it.
+
+Both courses use the real mountain skyline.
+
 ## 1.63 (December 24, 2026)
 A polish round, asked for by Dayton:
 - Graphics now has a third level, Lowest, for older phones. It draws fewer pixels, runs at a steady 30 frames a second, and draws less grass, fewer leaves and no walkers. If a phone keeps struggling, the game suggests it once.
