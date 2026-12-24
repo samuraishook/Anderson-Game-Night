@@ -1,6 +1,15 @@
 # Changelog
 
 ## 1.66 (in progress)
+Asked for by Dayton: make the characters on Longshot as realistic as the ones on Aspen Ridge.
+- **Soldiers** are sculpted people now: four faces, helmets with headsets and goggles, plate carriers with pouches, packs, scarves, knee pads, boots and gloved hands that hold a shaped rifle. Every outfit and team vest color still works.
+- When a soldier is shot, his knees buckle, the rifle drops and he lands on his back or his face. The kill cam shows it too.
+- **Zombies:** six different people in torn, bloody clothes. They limp, reach, run, claw their way out of the ground and collapse. The armored, crawling and screaming kinds keep their colors.
+- **The monster** has muscles, horns, bone spikes, claws and broken shackles. **Hellhounds** have a real dog body, teeth, ears, a tail and a gallop.
+- **Your own hands:** gloved fingers and camo sleeves on every gun, the knife and the shield. The right hand works the bolt and feeds the rounds.
+- Shadows under people have soft edges.
+- Speed: people far away use lighter versions, bodies are built while you're in the menu, and a full match takes fewer drawing steps than before.
+- Fixed: a friend who joined a zombies game saw the monster at normal size.
 
 ## 1.65 (December 24, 2026)
 Asked for by Dayton: characters that look human and realistic, and aiming with a circle, both after a screenshot he sent.
