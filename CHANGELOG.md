@@ -12,6 +12,17 @@ Asked for by Dayton: a big overnight Aspen Ridge Disc Golf update with more real
 - A short note at the start of each hazard hole says what to watch for; How to play explains the new holes.
 - Checked every one of the 544 holes: no water or OB on a tee or basket, and no drop zone in the water.
 
+Also asked for by Dayton (Christmas Day): a solo league, a caddie you can choose, smack talk, and talk scenes, all kept simple with instructions.
+- **Solo League** (new green button on the main screen): a season on your own against 11 CPU tour players. Each week is one stroke-play round on a new course; lowest score wins. Points for every place (25 for a win down to 4 for 12th), and the last week is the Tour Championship with double points. Live box shows your place after every hole, tour players talk smack when they pass you, full leaderboard after each week, standings, schedule, the field, past champions, XP and +300 XP for a title. Everyone on the main screen can play, each on their own card.
+- **Caddies** (optional, picked on the Ready screen): Old Pete (calm), Coach Rae (hype), Dex (numbers), Sprout (explains everything for new players) and Biscuit the dog. The caddie walks the course beside the thrower and, each turn, gives the distance, wind, hazards (island, mando side, OB side, raised basket, water, gusts) and a disc to throw. Tap **Throw the …** to switch to it, **Tees only** to quiet them, or 🧢 to ask again. They react after every hole.
+- **💬 Say something:** on your turn, pick a smack talk, hype or good-sport line and who it's for (another player, your caddie, or everyone). Your character says it in a bubble, and they fire one back.
+- **🎬 Talk scenes** (More ways to play, the pause menu, or the 💬 panel): type what your character says, pick any character or player, write what they say back (up to two lines each), and watch your character walk up and act it out, with over-the-shoulder camera shots. Watch again, change it, or go back to your round.
+- New characters can now stand, walk and talk in scenes, not just throw.
+- **Instructions and reminders:** a one-time "New in 2.2" card, a one-time tip in your first round, explanations on every new screen, How to play updated, and the main screen shows where your Solo League season stands.
+- New setting: turn the main screen tour on or off.
+- Fixed: a mix-up in last night's update could put some Dry Creek scenery and tree clearings in the wrong spot.
+
+
 ## 1.71 (December 24, 2026)
 Asked for by Dayton: the mulligan should be his choice, not automatic.
 - With **One mulligan each** picked, a **Mulligan** button shows after any throw that doesn't go in. Tap it to erase that throw and throw again from the same spot, with the same throw count. **Keep it** moves on.
