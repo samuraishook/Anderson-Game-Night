@@ -159,6 +159,7 @@ table.lgt{width:100%;border-collapse:collapse;font-size:14px}.lgt th{font-size:1
 @media (max-width:640px){#lgChip{top:calc(212px + var(--st))}.lgvs{font-size:20px}}
 /* ---- look: colour grading and a soft vignette (2.0) ---- */
 #mullBar{position:absolute;left:50%;bottom:calc(120px + var(--sb));transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto;z-index:6}#mullBar button{height:52px;padding:0 18px;font-size:17px;border-radius:12px}#bMull{background:linear-gradient(180deg,#ff9a3d,#e06a10);border-color:#8a3606}
+#showCap{position:fixed;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));z-index:9;padding:7px 14px;border-radius:999px;font-size:14px;pointer-events:none;max-width:60vw}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:1;display:none;background:radial-gradient(ellipse 120% 100% at 50% 45%,rgba(0,0,0,0) 60%,rgba(10,14,20,.26) 100%)}
 body.vig #vig{display:block}
 body.lk1 #view canvas{filter:saturate(1.16) contrast(1.05)}
@@ -351,7 +352,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
 @media (max-width:640px){#cTier button{padding-left:4px;padding-right:4px;font-size:13px;min-width:0}}</style>
 </head>
 <body>
-<div id="view"></div><div id="vig" aria-hidden="true"></div>
+<div id="view"></div><div id="showCap" class="glass" aria-hidden="true" style="display:none"></div><div id="vig" aria-hidden="true"></div>
 <div id="boot" class="lil" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;background:#8fc3e6;color:#1f4d2b;z-index:30">Walking to the first tee…</div>
 
 <div id="repUI"><div id="repTop"><span id="repT">Instant replay</span><small id="repS"></small><small id="repRec">● Recording your clip…</small></div>
@@ -493,7 +494,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <div id="setBody"></div>
   <button class="btn sec" id="bSetReset" data-nav>Reset settings</button>
   <button class="btn go lil" id="bSetBack" data-nav data-back>Done</button>
-  <div class="vtag">Disc golf version 2.0</div>
+  <div class="vtag">Disc golf version 2.1</div>
 </div></div>
 <div class="screen" id="hist"><div class="panel sign">
   <h2 class="lil">Round history</h2>
@@ -528,7 +529,7 @@ table.sc{border-collapse:collapse;width:100%;font-size:15px;background:#fffdf5;c
   <button class="btn sec" id="bRestart" data-nav>Restart round</button>
   <button class="btn sec" id="bQuit" data-nav>Quit round</button>
   <button class="btn sec" id="bHub2" data-nav style="display:none">‹ Back to Game Night</button>
-  <div class="vtag">Disc golf version 2.0</div>
+  <div class="vtag">Disc golf version 2.1</div>
 </div></div>
 
 <div class="screen" id="league"><div class="panel sign" style="width:min(760px,100%)">
@@ -708,6 +709,10 @@ function mkHole(ch, r, e) {
   if (ch === 'B') { h.par = 3; h.len = u(72, 112); h.end = sg * u(4, 18); h.bend = -h.end * .4; h.slope = u(-12, 5); h.bl = 13; }
   if (ch === 'T') { h.par = 3; h.len = u(70, 98); h.bend = sg * u(4, 16); h.end = sg * u(-10, 10); h.slope = u(8, 15); h.dens = Math.min(1, h.dens + .2); h.bl = 4; }
   if (ch === 'G') { h.par = 3; h.len = u(88, 118); h.end = sg * u(0, 12); h.bend = h.end * .5; h.slope = u(-7, 0); h.gap = [u(.26, .3), u(.62, .68), u(20, 30)]; h.bl = 3; }
+  if (ch === 'I') { h.par = 3; h.len = u(70, 108); h.end = sg * u(0, 10); h.bend = h.end * .4; h.slope = u(-3, 2); h.isl = { r: u(12, 16), ir: u(5, 6.4) }; h.bl = 1; } // island green (2.1)
+  if (ch === 'M') { const four = r() < .45; h.par = four ? 4 : 3; h.len = four ? u(150, 188) : u(92, 126); h.bend = sg * u(14, 30); h.end = sg * u(-8, 12); h.slope = u(-5, 5); h.dens = Math.min(1, h.dens + .25); const sd = r() < .5 ? 1 : -1; h.mando = { t: u(.4, .58), side: sd, off: -sd * 2.6 }; h.bl = 2; } // mando (2.1)
+  if (ch === 'O') { h.par = 4; h.len = u(160, 208); h.bend = sg * u(8, 22); h.end = sg * u(-6, 10); h.slope = u(-6, 4); h.dens = Math.max(.15, h.dens - .2); h.ob = { s: r() < .5 ? 1 : -1, off: u(10, 13.5), t0: .06, t1: 1.08, road: r() < .6 }; h.bl = 1; } // OB stakes (2.1)
+  if (ch === 'E') { h.par = 3; h.len = u(80, 122); h.end = sg * u(2, 14); h.bend = h.end * .5; h.slope = u(0, 5); h.el = { h: u(2.6, 4.2), r: u(9, 12) }; h.bl = 2; } // raised basket (2.1)
   if (ch === 'P') { h.par = 3; h.len = u(50, 74); h.end = sg * u(0, 9); h.bend = h.end * .5; h.slope = u(-3, 2); if (r() < .35) h.ponds.push({ t: .55, off: sg * 12, r: 6 }); h.bl = 1; }
   h.len = Math.round(h.len); return h;
 }
@@ -884,6 +889,22 @@ Object.assign(THEMES, { riverbottoms: Object.assign({}, THEMES.drycreek, { fog: 
   beaconhill: Object.assign({}, THEMES.drycreek, { fog: 0xdbe2e6, rough: [.5, .48, .3], fair: [.36, .47, .21], dry: [.62, .54, .37], shore: [.48, .4, .3], leaf: [[.36, .46, .2], [.31, .4, .18], [.44, .46, .22]], tuft: [.6, .56, .32], rock: [.68, .63, .55], mtn: [.5, .5, .46], band: 0xc9302c, kin: ['rabbit', 'squirrel', 'rabbit'] }) });
 COURSES.push({ id: 'riverbottoms', tier: 'A', n: 'River Bottoms', real: 1, sub: 'The real 18-hole Jordan River course in Draper', th: 'riverbottoms', holes: realHoles(RBH, RB, 0) }, { id: 'beaconhill', tier: 'M', n: 'Beacon Hill', real: 1, sub: 'The real 18-hole Beacon Hill Park course in Highland', th: 'beaconhill', holes: realHoles(BHH, BH, 0) }); // after the driving range, so saved games keep their course numbers
 COURSES[COURSES.length - 2].holes.forEach((h, i) => { h.flen = RBH[i][8] / 3.281; }); COURSES[COURSES.length - 1].holes.forEach((h, i) => { h.flen = BHH[i][8] / 3.281; }); BHH.forEach((a, i) => { if (i === 15) COURSES[COURSES.length - 1].holes[i].name = 'The Beacon'; });
+// 2.1: harder spots on the original courses (Dayton, Dec 24, 2026): island greens, mandos, raised baskets and OB
+for (const [cid, i, o] of [['aspen', 7, { isl: { r: 12, ir: 5.4 }, ponds: [] }], ['lake', 3, { isl: { r: 13, ir: 5.6 }, ponds: [] }], ['meadows', 2, { isl: { r: 11, ir: 5.8 }, ponds: [] }],
+  ['autumn', 1, { mando: { t: .5, side: 1, off: -2.6 } }], ['autumn', 6, { mando: { t: .52, side: -1, off: 2.6 } }], ['blackforest', 3, { mando: { t: .45, side: 1, off: -2.6 } }],
+  ['redrock', 5, { el: { h: 3.6, r: 10 } }], ['frost', 5, { el: { h: 3.2, r: 9.5 } }], ['timberline', 1, { el: { h: 3, r: 10 } }], ['gulch', 1, { el: { h: 3.4, r: 10 } }],
+  ['pioneer', 8, { ob: { s: 1, off: 9.5, t0: .08, t1: 1.08, road: 1 } }], ['pioneer', 5, { ob: { s: -1, off: 9.5, t0: .08, t1: 1.08, road: 1 } }]]) { const c = COURSES.find(q => q.id === cid); if (c && c.holes[i]) Object.assign(c.holes[i], o); }
+// 2.1: eight new courses built from the new hazards (Dayton, Dec 24, 2026)
+const N21 = [
+  ['spineridge', 'Spine Ridge', 'A', 'alpine', 'A knife-edge ridge with OB, mandos and raised pins', 'OEKMOEDKO', .35, 'The Vertebra|Perch|Cliff Note|The Needle|Fence Walk|Crow’s Nest|Two Drops|Last Ledge|Spine Line'],
+  ['islandlakes', 'Island Lakes', 'M', 'lake', 'Island greens, drop zones and big water', 'PIWIRIMIL', .45, 'Dock|First Island|Ferry|Castaway|Rapids|Lighthouse|The Narrows|Atoll|Long Paddle'],
+  ['mandowoods', 'Mando Woods', 'M', 'forest', 'Pass every mando or pay for it', 'FMFMBMTMF', .6, 'Gatekeeper|Left of Pine|Tunnel|Right Turn Only|Rock Pile|Arrow Tree|Stairs|Double Dare|Last Gate'],
+  ['fenceline', 'Fenceline Farm', 'B', 'highland', 'Open fields, farm roads and white stakes', 'POPOPEPOP', .25, 'Barn Door|Fence Row|Haystack|County Road|Pasture|Silo Hill|Henhouse|Tractor Path|Home Gate'],
+  ['summitpins', 'Summit Pins', 'A', 'glacier', 'Every basket perched up high', 'ETEKEBETE', .45, 'High Chair|Ice Stairs|Perched|The Plunge|Crow Peak|Rock Throne|Snowcap|Ridge Top|Summit'],
+  ['rollaway', 'Rollaway Hills', 'M', 'spring', 'Steep greens: miss and it rolls away', 'EPETEBEWE', .35, 'First Roll|Picnic|Molehill|Steep Street|Bowl|Pebbles|Sledding Hill|Brook|Downhill Dash'],
+  ['aspenopen', 'Aspen Ridge Open', 'A', 'aspen', '18-hole championship with every kind of trouble', 'KOMIEDWFRGBTLIOMEV', .5, 'Opening Drive|Stakes|Aspen Gate|First Island|Crow’s Perch|Double Cliff|Creek Crossing|Timber Alley|River Run|The Gap|Boulder Field|Hill Climb|The Long Walk|Second Island|Fenceline|Final Gate|Clubhouse Perch|Championship Mile'],
+  ['sproutpark', 'Sprout Park', 'B', 'spring', 'Short and sweet for brand-new players', 'PPPWPPIPP', .25, 'Hello|Easy Does It|Little Hill|Duck Pond|Shady Spot|Bench|Tiny Island|Swing Set|Goodbye']];
+N21.forEach((a, ci) => COURSES.push({ id: a[0], n: a[1], tier: a[2], th: a[3], sub: a[4], nw: 1, v21: 1, holes: a[5].split('').map((ch, i) => { const h = mkHole(ch, rng(9001 + ci * 131 + i * 17), { dens: a[6] }); h.name = a[7].split('|')[i]; h.kind = ch; return h; }) }));
 COURSES.forEach(c => { c.par = c.holes.reduce((a, h) => a + h.par, 0); });
 const TIERS = { B: { n: 'Beginner', c: '#7fe07a' }, M: { n: 'Medium', c: '#ffd23f' }, A: { n: 'Advanced', c: '#ff6a4a' } };
 
@@ -911,6 +932,13 @@ CHARS.push( // Dayton's friends (Dec 21)
   { id: 'hiker', n: 'Hiker', lv: 1, d: 'Bucket hat and trail clothes', good: ['Summit reached!', 'Smooth trail', 'What a view!', 'Easy hike'], bad: ['Took the long way', 'Wrong trail', 'Need a water break'] },
   { id: 'ninja', n: 'Ninja', lv: 1, d: 'Quiet, quick and dressed in black', good: ['Silent but deadly accurate', 'Hiyah!', 'Like a shadow', 'Swift as the wind'], bad: ['Spotted!', 'Lost my focus', 'Back to training'] },
   { id: 'gideon', n: 'Gideon', lv: 1, d: 'Lefty with long flowing hair, forehand only', fh: 1, lefty: 1, good: ['Hair in the wind, disc in the chains', 'Lefty magic!', 'Smooth as silk', 'Flawless'], bad: ['The hair got in my eyes', 'Wind caught the flow', 'Even legends miss'] });
+CHARS.push( // 2.1 (Dec 24, 2026): six more to unlock as you level up
+  { id: 'surfer', n: 'Beach Bum', lv: 2, d: 'Long blond hair, shades and board shorts', good: ['Totally tubular!', 'Rode that wave!', 'Gnarly line, dude', 'Hang ten!'], bad: ['Wiped out', 'Total kook move', 'The tide was against me'] },
+  { id: 'gamer', n: 'Couch Gamer', lv: 3, d: 'Hoodie, beanie and glasses. First time outside in weeks', good: ['GG!', 'Clutch!', 'Headshot!', 'New high score'], bad: ['Lag!', 'Controller disconnected', 'Respawning…'] },
+  { id: 'ranger', n: 'Park Ranger', lv: 4, d: 'Knows every trail and every tree', good: ['Right on the trail', 'Leave no trace, take the birdie', 'Nature approves', 'By the book'], bad: ['Stay on the trail!', 'That tree is protected', 'Writing myself a ticket'] },
+  { id: 'patrol', n: 'Ski Patrol', lv: 6, d: 'Red jacket, beanie and goggles-tan shades', good: ['Black diamond!', 'Fresh powder line', 'Clear run!', 'Send it!'], bad: ['Yard sale!', 'Caught an edge', 'Closed run'] },
+  { id: 'grandpa', n: 'Grandpa Gus', lv: 7, d: 'Straw hat, white beard, been playing since 1982', good: ['Back in my day…', 'Still got it!', 'Old man strength', 'That’s how we did it'], bad: ['My knees!', 'Where are my glasses?', 'Kids these days'] },
+  { id: 'champ', n: 'The Champ', lv: 12, d: 'Gold polo, black visor. Has a trophy room', good: ['Champion stuff', 'Tour card material', 'Trophy shot', 'Too clean'], bad: ['Even champs bogey', 'Not my best', 'Off day'] });
 const charOf = id => CHARS.find(c => c.id === id) || CHARS[0];
 const myChar = n => { const p = ST.prof[pkey(n)], c = charOf(p && p.ch); return c.lv <= lvlOf(peekXP(n)) ? c.id : 'rookie'; };
 
@@ -1003,7 +1031,7 @@ function groundH(x, z) {
   const a = gH[iz * W + ix], b = gH[iz * W + ix + 1], c = gH[(iz + 1) * W + ix], d = gH[(iz + 1) * W + ix + 1];
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
-function inPond(x, z) { for (const p of H.ponds) if ((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z) < p.r * p.r) return p; return (H.wet && (H.wet.f || frWet)(x, z)) || (H.ck ? ckIn(x, z) : H.rivers.length ? riverIn(x, z) : null); }
+function inPond(x, z) { for (const p of H.ponds) { const d2 = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z); if (d2 < p.r * p.r && !(p.ir && d2 < p.ir * p.ir)) return p; } return (H.wet && (H.wet.f || frWet)(x, z)) || (H.ck ? ckIn(x, z) : H.rivers.length ? riverIn(x, z) : null); }
 function nearPond(x, z, pad) { if (H.ck && ckD(x, z).d < 2 + pad) return true; for (const p of H.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; for (const q of H.rivers) if (rvPos(q, x, z).d < q.hw + 2.6 + pad) return true; return false; }
 function disposeTree(o) { o.traverse(c => { if (c.skeleton) c.skeleton.dispose(); if (c.geometry && !KEEP.has(c.geometry)) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => { if (KEEP.has(m)) return; if (m.map && OWN.has(m.map)) m.map.dispose(); m.dispose(); }); }); }
 function clearWorld() { for (const o of world.children.slice()) { world.remove(o); disposeTree(o); } }
@@ -1032,6 +1060,60 @@ function placeBoulders(h) { const r = rng(5100 + H.si * 41 + H.sc * 977); H.boul
     H.bould.push({ x: x, y: groundH(x, z) + rad * .3, z: z, r: rad }); break; } }
 function rockHit(Fl) { if (!H.bould) return; for (const b of H.bould) { const dx = Fl.x - b.x, dz = Fl.z - b.z, dy = Fl.y - b.y, R0 = b.r * .9 + .1; if (Math.abs(dx) > R0 || Math.abs(dz) > R0 || Math.abs(dy) > R0) continue; const d = Math.hypot(dx, dy, dz) || 1e-3; if (d > R0) continue; const nx = dx / d, ny = dy / d, nz = dz / d, vd = Fl.vx * nx + Fl.vy * ny + Fl.vz * nz;
   if (vd < 0) { Fl.vx = (Fl.vx - 1.6 * vd * nx) * .45; Fl.vy = (Fl.vy - 1.6 * vd * ny) * .45; Fl.vz = (Fl.vz - 1.6 * vd * nz) * .45; if (Fl.knock <= 0) { sndClank(); Fl.knock = .25; } } Fl.x = b.x + nx * (R0 + .01); Fl.z = b.z + nz * (R0 + .01); if (Fl.mode === 'air') Fl.y = b.y + ny * (R0 + .01); } }
+
+/* ================= 2.1 hazards (Dayton, Dec 24, 2026): island greens, mandos, OB stakes, raised baskets =================
+   I island green: the basket sits on an island; miss it and you play from the drop zone
+   M mando: a post you must pass on the arrow's side, or +1 and play from the drop zone
+   O OB stakes: white stakes along one side; land past them and it's +1 from where the disc went out
+   E raised basket: the basket sits up on a mound, so a miss can roll away down the slope */
+// signed distance from the fairway's centre line: + on one side, - on the other (same sign everywhere in this file)
+function sidePath(x, z) { const Q = H.ps; let best = 1e18, sg = 1, bt = 0; for (let i = 0; i < Q.length - 1; i++) { const a = Q[i], b = Q[i + 1], ux = b.x - a.x, uz = b.z - a.z, L2 = ux * ux + uz * uz || 1, k = clamp(((x - a.x) * ux + (z - a.z) * uz) / L2, 0, 1), px = a.x + ux * k, pz = a.z + uz * k, d = (x - px) * (x - px) + (z - pz) * (z - pz);
+  if (d < best) { best = d; bt = a.t + (b.t - a.t) * k; sg = (ux * (z - a.z) - uz * (x - a.x)) > 0 ? -1 : 1; } } return { d: Math.sqrt(best) * sg, t: bt }; }
+// a point beside the fairway: w metres to the + side at t
+function sidePt(h, t, w) { const a = pathPt(h, t), b = pathPt(h, t + .01), l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: a.x + (b.z - a.z) / l * w, z: a.z - (b.x - a.x) / l * w, fx: (b.x - a.x) / l, fz: (b.z - a.z) / l }; }
+const obIn = (x, z) => { const o = H.ob; if (!o) return false; const q = sidePath(x, z); return q.t >= o.t0 && q.t <= o.t1 && q.d * o.s > o.off; };
+// the island green: water all round the basket, carved into the ground in buildHole
+function islPrep(h, raw) { const I = h.isl; if (!I) return; const P0 = { x: H.bx, z: H.bz, r: I.r, ir: I.ir, isl: 1 }; P0.wy = raw(P0.x, P0.z) - .35; const a = Math.atan2(-H.bx, -H.bz), q = pathPt(h, Math.max(0, 1 - (I.r + 4) / h.len)); P0.dzx = q.x; P0.dzz = q.z; void a; H.ponds.push(P0); H.isl = P0; }
+function islCut(x, z, y) { const P0 = H.isl; if (!P0) return y; const r = Math.hypot(x - P0.x, z - P0.z); if (r > P0.r + 3) return y;
+  if (r < P0.ir) return Math.max(y, P0.wy + .55) * (1 - ease(clamp((r - P0.ir + 1.4) / 1.4, 0, 1))) + Math.min(y, P0.wy + .55) * ease(clamp((r - P0.ir + 1.4) / 1.4, 0, 1)); // a flat little island just above the water
+  const e = r - P0.ir, k = ease(clamp(e / 2.2, 0, 1)) * ease(clamp((P0.r + 3 - r) / 3, 0, 1)); return lerp(y, P0.wy - .9, k); }
+function hzBuild(h) {
+  H.hz = !!(h.mando || h.ob || h.isl || h.el); H.ob = null; H.mando = null; if (!H.hz) return;
+  const add = (geo, m, x, y, z, ry, sh) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (ry) o.rotation.y = ry; if (sh !== false) o.castShadow = true; world.add(o); return o; };
+  if (h.isl && H.isl) { const P0 = H.isl, rg = new THREE.RingGeometry(P0.ir - .25, P0.r + .6, 56); rg.rotateX(-Math.PI / 2); const w = new THREE.Mesh(rg, TH.lava ? new THREE.MeshBasicMaterial({ color: 0xff7a22 }) : new THREE.MeshPhongMaterial({ color: TH.water, specular: 0xbfe6ff, shininess: 90, transparent: true, opacity: .92 })); w.position.set(P0.x, P0.wy, P0.z); world.add(w);
+    // a little wooden drop zone sign on the shore
+    const y = groundH(P0.dzx, P0.dzz), c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#f2c230'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#1f1f1f'; g.font = '800 22px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('DROP', 64, 28); g.fillText('ZONE', 64, 52); const tx = new THREE.CanvasTexture(c); OWN.add(tx);
+    const sg = add(new THREE.PlaneGeometry(.7, .35), new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide }), P0.dzx + 1.6, y + .9, P0.dzz, Math.atan2(-P0.dzx, -P0.dzz)); add(new THREE.CylinderGeometry(.03, .03, .9, 6), lam(0x7a5530), P0.dzx + 1.6, y + .45, P0.dzz);
+    const dz = new THREE.Mesh(new THREE.RingGeometry(.9, 1.05, 32), new THREE.MeshBasicMaterial({ color: 0xf2c230, side: THREE.DoubleSide })); dz.rotation.x = -Math.PI / 2; dz.position.set(P0.dzx, y + .05, P0.dzz); world.add(dz); void sg; }
+  if (h.ob) { const o = h.ob; H.ob = o; const stk = []; for (let t = o.t0; t <= o.t1 + 1e-6; t += 5 / h.len) { const p = sidePt(h, t, o.off * o.s); stk.push({ x: p.x, z: p.z, y: groundH(p.x, p.z) }); }
+    if (stk.length) { const sm = im(new THREE.CylinderGeometry(.045, .05, 1, 6), lam(0xffffff), stk.length, true), tp = im(new THREE.CylinderGeometry(.05, .05, .18, 6), lam(0xffffff), stk.length, false); stk.forEach((p, k) => { _pp.set(p.x, p.y + .5, p.z); sm.setMatrixAt(k, _m4.compose(_pp, _qq.set(0, 0, 0, 1), _ss.set(1, 1, 1))); _pp.y = p.y + 1.05; tp.setMatrixAt(k, _m4.compose(_pp, _qq, _ss)); sm.setColorAt(k, _cc.setRGB(.97, .97, .95)); tp.setColorAt(k, _cc.setRGB(.95, .95, .95)); }); world.add(sm); world.add(tp);
+      // a rope between the stakes so the line reads from the tee
+      const P0 = stk.map(p => new V3(p.x, p.y + .82, p.z)); if (P0.length > 1) world.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P0), Math.min(400, P0.length * 3), .018, 4, false), lam(0xf4f1e8))); }
+    // a gravel farm road just outside the line
+    if (o.road) { const P1 = []; for (let t = o.t0 - .05; t <= o.t1 + .05; t += 3 / h.len) { const p = sidePt(h, t, (o.off + 5.5) * o.s); P1.push(new V3(p.x, groundH(p.x, p.z) + .06, p.z)); } ribbon(P1, 2.6, lam(0xb9a98a, { map: grassTex }), .2); }
+    const sp = sidePt(h, .08, (o.off + .2) * o.s), y = groundH(sp.x, sp.z); obSign(add, sp.x, y, sp.z, Math.atan2(-sp.fx, -sp.fz)); }
+  if (h.mando) { const m = h.mando, p = sidePt(h, m.t, m.off); H.mando = { x: p.x, z: p.z, fx: p.fx, fz: p.fz, side: m.side, dzx: 0, dzz: 0 }; const y = groundH(p.x, p.z), d = sidePt(h, Math.max(.02, m.t - 9 / h.len), m.side * 1.5); H.mando.dzx = d.x; H.mando.dzz = d.z;
+    add(new THREE.CylinderGeometry(.13, .15, 3.4, 10), lam(0x6b4a2c, { map: bark('rough').map }), p.x, y + 1.7, p.z); add(new THREE.CylinderGeometry(.16, .16, .5, 12), lam(0xffd23f), p.x, y + 1.05, p.z); // the mando post, with a yellow band
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#ffd23f'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#1a1a1a'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 120); g.fillStyle = '#1a1a1a'; g.font = '800 34px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('MANDO', 128, 46);
+    const dir = m.side > 0 ? -1 : 1; /* + side is the thrower's left, and the sign faces the thrower */ g.beginPath(); const cx = 128, cy = 88; g.moveTo(cx - 70 * dir, cy - 9); g.lineTo(cx + 30 * dir, cy - 9); g.lineTo(cx + 30 * dir, cy - 24); g.lineTo(cx + 74 * dir, cy); g.lineTo(cx + 30 * dir, cy + 24); g.lineTo(cx + 30 * dir, cy + 9); g.lineTo(cx - 70 * dir, cy + 9); g.closePath(); g.fill();
+    const tx = new THREE.CanvasTexture(c); OWN.add(tx); const yaw = Math.atan2(-p.fx, -p.fz), sg = add(new THREE.PlaneGeometry(1.7, .85), new THREE.MeshLambertMaterial({ map: tx }), p.x - p.fx * .18, y + 2.5, p.z - p.fz * .18, yaw);
+    void sg;
+    const dzr = new THREE.Mesh(new THREE.RingGeometry(.9, 1.05, 32), new THREE.MeshBasicMaterial({ color: 0xf2c230, side: THREE.DoubleSide })); dzr.rotation.x = -Math.PI / 2; dzr.position.set(H.mando.dzx, groundH(H.mando.dzx, H.mando.dzz) + .05, H.mando.dzz); world.add(dzr); }
+}
+function obSign(add, x, y, z, yaw) { const c = document.createElement('canvas'); c.width = 128; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 96); g.strokeStyle = '#c0392b'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 88); g.fillStyle = '#c0392b'; g.font = '800 46px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('OB', 64, 62);
+  const tx = new THREE.CanvasTexture(c); OWN.add(tx); add(new THREE.PlaneGeometry(.6, .45), new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide }), x, y + 1.25, z, yaw); add(new THREE.CylinderGeometry(.03, .03, 1.2, 6), lam(0xdedede), x, y + .6, z); }
+// during a real flight: the mando post is solid, the mando line is checked, and the last spot in bounds is remembered
+function hzHit(Fl, dt) {
+  const M = H.mando; if (M) { const dx = Fl.x - M.x, dz = Fl.z - M.z, d = Math.hypot(dx, dz) || 1e-3, yy = Fl.y - groundH(M.x, M.z);
+    if (d < .28 && yy < 3.4 && yy > -.1) { const nx = dx / d, nz = dz / d, vd = Fl.vx * nx + Fl.vz * nz; if (vd < 0) { Fl.vx -= 1.7 * vd * nx; Fl.vz -= 1.7 * vd * nz; Fl.vx *= .35; Fl.vz *= .35; Fl.vy *= .3; if (Fl.knock <= 0) { sndKnock(); Fl.knock = .25; } } Fl.x = M.x + nx * .29; Fl.z = M.z + nz * .29; }
+    const s = dx * M.fx + dz * M.fz; if (Fl.ms == null) Fl.ms = s; else if (!Fl.mdone && Fl.ms < 0 && s >= 0) { Fl.mdone = 1; const l = dx * M.fz - dz * M.fx, sg = l > 0 ? 1 : -1; if (sg !== M.side && Math.abs(l) < 45) Fl.mfail = 1; } }
+  if (H.ob) { if (!obIn(Fl.x, Fl.z)) { Fl.ibx = Fl.x; Fl.ibz = Fl.z; } else if (Fl.ibx == null) { Fl.ibx = Fl.sx; Fl.ibz = Fl.sz; } }
+}
+// where to play from after an OB landing: one metre back inside the line from where it went out
+function obDrop(Fl) { const x = Fl.ibx != null ? Fl.ibx : Fl.sx, z = Fl.ibz != null ? Fl.ibz : Fl.sz, q = sidePath(x, z), o = H.ob, h = HOLES[hole]; const t = clamp(q.t, 0, 1), w = clamp(q.d * o.s - 1, -o.off, o.off - 1) * o.s; const p = sidePt(h, t, w); return { x: p.x, z: p.z }; }
+// gusts: on a gusty hole the wind keeps changing during a flight, which the aim line can't show
+const gustF = Fl => { const g = H.gust; return g && Fl.w ? 1 + g.a * Math.sin(Fl.t * g.f + g.p) + g.a * .5 * Math.sin(Fl.t * g.f * 2.7 + g.p * 1.9) : 1; };
+
 const watTex = ctex(256, (g, s) => { g.fillStyle = '#e4eef2'; g.fillRect(0, 0, s, s); for (let k = 0; k < 170; k++) { const x = Math.random() * s, y = Math.random() * s, l = 20 + Math.random() * 70, w = 1 + Math.random() * 4; for (const o of [-s, 0, s]) { g.strokeStyle = k % 3 ? 'rgba(255,255,255,.5)' : 'rgba(60,90,110,.22)'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y + o); g.quadraticCurveTo(x + (Math.random() - .5) * 12, y + o + l / 2, x, y + o + l); g.stroke(); } } }); KEEP.add(watTex);
 const fallTex = ctex(128, (g, s, h) => { g.clearRect(0, 0, s, h); for (let k = 0; k < 150; k++) { const x = s * (.08 + Math.random() * .84), y = Math.random() * h, l = 30 + Math.random() * 110; for (const o of [-h, 0, h]) { g.strokeStyle = 'rgba(' + (Math.random() > .35 ? '255,255,255,' : '190,225,240,') + (.25 + Math.random() * .5) + ')'; g.lineWidth = 2 + Math.random() * 7; g.beginPath(); g.moveTo(x, y + o); g.lineTo(x + (Math.random() - .5) * 5, y + o + l); g.stroke(); } } }, 256); KEEP.add(fallTex);
 function ribbon(pts, half, mat, vs) { const ps = [], uv = [], ix = []; let L = 0; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; if (i) L += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y, p.z - pts[i - 1].z); ps.push(p.x - dz * half, p.y, p.z + dx * half, p.x + dz * half, p.y, p.z - dx * half); uv.push(0, L * vs, half > 3 ? half / 3 : 1, L * vs); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
@@ -2505,7 +2587,9 @@ function fenceHit(Fl, dt) {
 
 
 let wetG = null;
+const SHOW = { t: 0, k: -1, on: 0, cap: '' };
 function buildHole(i) {
+  SHOW.on = 0;
   perfHold = 3; perfSlow = 0; perfFast = 0; // a new hole takes a moment to settle, so its first frames don't count
   if (HOLES[i] && HOLES[i].pins) setPin(HOLES, i, PINSEED);
   clearWorld(); const h = HOLES[i], si = CO.base != null && h.dc ? h.dc.i : i, sc = CO.base != null ? CO.base : CI; R = rng(1000 + si * 77 + sc * 5003); TH = THEMES[CO.th]; applyTheme(); /* Dry Creek is green with leaves again (Dayton, Dec 20); DC_WINTER kept below for a winter mode later */
@@ -2521,8 +2605,9 @@ function buildHole(i) {
     if (h.dc) return y * (1 - dcBowl(h.dc, x, z)) + ease(clamp((np.d - DC.flat) / 60, 0, 1)) * (DC.dry ? .6 + 1.4 * fb(x * .01 + 3, z * .01) : 3 + 12 * fb(x * .01 + 3, z * .01)) + dcHillside(h.dc, x, z) - 1.53 * dcBowl(h.dc, x, z) + dcEl(h.dc, x, z);
     y += ease(clamp((np.d - 50) / 80, 0, 1)) * (8 + 26 * fb(x * .01 + 3, z * .01)) * (h.nw && h.cl.length ? .55 : 1);
     if (h.nw) y += featY(h, np, fb(x * .05, z * .05));
+    if (h.el) y += h.el.h * ease(clamp((h.el.r - Math.hypot(x - H.bx, z - H.bz)) / (h.el.r - 3.4), 0, 1)); // a raised basket on a flat-topped mound
     return y; };
-  if (h.nw) mkRivers(h, raw); if (h.dc) dcWater(raw);
+  if (h.nw) mkRivers(h, raw); if (h.dc) dcWater(raw); islPrep(h, raw);
   for (const pd of h.ponds) { const p = pathPt(h, pd.t), q = pathPt(h, pd.t + .02), dl = Math.hypot(q.x - p.x, q.z - p.z) || 1;
     const P0 = { x: p.x + (q.z - p.z) / dl * pd.off, z: p.z - (q.x - p.x) / dl * pd.off, r: pd.r };
     if (Math.hypot(P0.x, P0.z) < P0.r + 6 || Math.hypot(P0.x - H.bx, P0.z - H.bz) < P0.r + 5) continue;
@@ -2533,8 +2618,8 @@ function buildHole(i) {
   const geo = new THREE.PlaneGeometry(S, S, gN, gN); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, uv = geo.attributes.uv, col = new Float32Array(pos.count * 3), W = gN + 1;
   for (let iz = 0; iz <= gN; iz++) for (let ix = 0; ix <= gN; ix++) {
-    const x = gx0 + ix * gStep, z = gz0 + iz * gStep; let y = raw(x, z); if (H.rivers.length) y = rvCut(x, z, y); if (h.dc) y = dcCut(x, z, y);
-    for (const P0 of H.ponds) { const r = Math.hypot(x - P0.x, z - P0.z); if (r < P0.r + 3) { const k = clamp(1 - r / (P0.r + 3), 0, 1); y = Math.min(y, lerp(y, P0.wy - .9, ease(Math.min(1, k * 1.6)))); } }
+    const x = gx0 + ix * gStep, z = gz0 + iz * gStep; let y = raw(x, z); if (H.rivers.length) y = rvCut(x, z, y); if (H.isl) y = islCut(x, z, y); if (h.dc) y = dcCut(x, z, y);
+    for (const P0 of H.ponds) { if (P0.isl) continue; const r = Math.hypot(x - P0.x, z - P0.z); if (r < P0.r + 3) { const k = clamp(1 - r / (P0.r + 3), 0, 1); y = Math.min(y, lerp(y, P0.wy - .9, ease(Math.min(1, k * 1.6)))); } }
     gH[iz * W + ix] = y;
   }
   const fw = 7 + (1 - h.dens) * 5;
@@ -2554,7 +2639,7 @@ function buildHole(i) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals(); H.tcol = col;
   { const gm = new THREE.Mesh(geo, lam(0xffffff, { map: grassTex, vertexColors: true })); gm.receiveShadow = true; world.add(gm); }
-  for (const P0 of H.ponds) { const w = new THREE.Mesh(new THREE.CircleGeometry(P0.r + .6, 40), TH.lava ? new THREE.MeshBasicMaterial({ color: 0xff7a22 }) : new THREE.MeshPhongMaterial({ color: TH.water, specular: 0xbfe6ff, shininess: 90, transparent: true, opacity: .92 }));
+  for (const P0 of H.ponds) { if (P0.isl) continue; const w = new THREE.Mesh(new THREE.CircleGeometry(P0.r + .6, 40), TH.lava ? new THREE.MeshBasicMaterial({ color: 0xff7a22 }) : new THREE.MeshPhongMaterial({ color: TH.water, specular: 0xbfe6ff, shininess: 90, transparent: true, opacity: .92 }));
     w.rotation.x = -Math.PI / 2; w.position.set(P0.x, P0.wy, P0.z); world.add(w); }
   const ty = groundH(0, 0), d0 = pathPt(h, .05), ta = Math.atan2(d0.x, d0.z);
   if (h.dc) dcTee(h, si, ta); else {
@@ -2564,6 +2649,7 @@ function buildHole(i) {
   H.by = groundH(H.bx, H.bz);
   addBasket(H.bx, H.by, H.bz, Math.atan2(-H.bx, -H.bz));
   if (h.nw) placeBoulders(h);
+  hzBuild(h);
   // trees
   const tfw = 6 + (1 - h.dens) * 7, N = Math.round((110 + h.dens * 150) * (h.nw ? clamp(h.len / 150, 1, 1.5) : 1)), ok = (x, z, r) => { if (h.nw && (steepAt(x, z) > .75 || H.bould.some(b => Math.hypot(b.x - x, b.z - z) < b.r + .8))) return false; if (Math.hypot(x, z) < (h.nw ? 6.5 + r * 2 : 7) || Math.hypot(x - H.bx, z - H.bz) < 6) return false; if (nearPond(x, z, r + 1)) return false; for (const t of H.trees) if (Math.abs(t.x - x) < 12 && Math.hypot(t.x - x, t.z - z) < r + t.cr * .6) return false; return true; };
   const place = (x, z, inFair) => { const pine = R() < TH.pine, s = (.8 + R() * .5) * (pine ? TH.ps : TH.ds);
@@ -2576,6 +2662,8 @@ function buildHole(i) {
     let x = p.x + (q.z - p.z) / dl * off * side, z = p.z - (q.x - p.x) / dl * off * side; if (t < 0) { z = t * 60; x = (R() - .5) * 90; } place(x, z, false); } }
   buildTrees(); buildDetail(tfw); turfInit(); if (h.dc) { if (DC.dry) { dcSuburb(); dryMtn(h, H.bx / 2, h.len / 2); } else if (DC.geo) dryMtn(h, H.bx / 2, h.len / 2); else dcHills(); } else buildMountains(); if (h.nw) buildFeatures(h); buildLife(h); H.walk = null; if (h.dc && DC.dry) dcWalkers(h); nightLamps(h); xmasLights(); spkProp();
   H.wind = { s: R() * 4.4, a: R() * 6.283 }; if (TRN && !NET.on) { const w = rng((TRN.seed % 1e9) + i * 97); H.wind = { s: w() * 4.4, a: w() * 6.283 }; } if (NET.on && NET.doc && NET.doc.created) { const w = rng((NET.doc.created % 1e9) + i * 97); H.wind = { s: w() * 4.4, a: w() * 6.283 }; } H.wx = Math.sin(H.wind.a) * H.wind.s; H.wz = Math.cos(H.wind.a) * H.wind.s;
+  { const g = rng(8800 + si * 31 + sc * 113); H.gust = H.wind.s > 2.4 && (h.nw || h.ob || g() < .45) ? { a: .36, f: 1.3 + g(), p: g() * 6 } : null; } H.fr = TH.rough[0] > .8 ? 1.45 : TH.mesa ? .78 : 1; // gusts; snow grabs a disc, desert lets it slide
+  H.note = h.isl ? 'Island green: miss the island and you play from the drop zone' : h.mando ? 'Mando: pass the post on the arrow’s side, or +1 from the drop zone' : h.ob ? 'OB: land past the white stakes and it’s +1 from where it went out' : h.el ? 'Raised basket: a miss can roll away down the slope' : H.gust ? 'Gusty: the wind changes during the flight' : '';
   // freeze static objects so the renderer skips their matrix maths every frame
   world.traverse(o => { if (o === world || o.userData.dyn) return; o.updateMatrix(); o.matrixAutoUpdate = false; });
   world.updateMatrixWorld(true); fitShadow();
@@ -3134,7 +3222,7 @@ function loadHole(i) { if (REP) repEnd(); LASTR = null; wakeOn();
   cur = -1; state = 'intro'; introT = 0; disc.visible = false; shadow.visible = false; trailCount = 0; trail.geometry.setDrawRange(0, 0); H.ctp = null; circRings();
   if (i > 0 && PL.length > 1) { const tl = PL.map(p => { let t = 0, pp = 0; p.scores.forEach((v, j) => { if (v != null && HOLES[j]) { t += v; pp += HOLES[j].par; } }); return { n: p.name, r: t - pp }; }).sort((a, b) => a.r - b.r); toast(PL[order[0]].name + ' has honors', 'Thru ' + i + ': ' + tl.map(q => q.n + ' ' + rel(q.r)).join(' · ')); } // best score on the last hole tees first, and the standings so far
   setTxt('hcH', 'Hole ' + (i + 1) + ' · Par ' + H.par + (HOLES[i].pinL && PINSEED != null ? ' · Basket ' + HOLES[i].pinL : '') + (i === HOLES.length - 1 && HOLES.length > 1 ? ' · Last hole' : '')); const drop = Math.round((groundH(0, 0) - H.by) * FT), dtx = drop > 24 ? ' · ↓' + drop + ' ft' : drop < -24 ? ' · ↑' + -drop + ' ft' : ''; setTxt('hcP', Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (dtx || ' · ' + CO.n)); { const b = ST.hb[holeKey(i)], v = b ? PL.map(p => b[pkey(p.name)]).filter(x => x) : [], hs = ST.hs[holeKey(i)], ex = (v.length ? ' · Best ' + Math.min(...v) : '') + (hs && hs.n >= 2 ? ' · Avg ' + (hs.t / hs.n).toFixed(1) : '') + (hs && hs.a ? ' · ' + hs.a + (hs.a === 1 ? ' ace' : ' aces') : ''); if (ex) setTxt('hcP', Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (dtx || '') + ex); }
-  const mph = Math.round(H.wind.s * 2.237); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph wind');
+  const mph = Math.round(H.wind.s * 2.237); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph wind'); if (H.note && !RANGE && !PRAC) setTimeout(() => { if (H && H.note && state !== 'title') setInfo(H.note, 4.5); }, 2800);
   if (!RANGE && !PRAC) toast(HOLES[i].name || 'Hole ' + (i + 1), (HOLES[i].name ? 'Hole ' + (i + 1) + ' · ' : '') + 'Par ' + H.par + ' · ' + Math.round((HOLES[i].flen || H.len) * FT) + ' ft' + (HOLES[i].gap ? ' · carry the canyon' : drop > 60 ? ' · ' + drop + ' ft drop' : (H.ponds.length || H.rivers.length || (H.ck && H.ck.some(p => nearPath(p.x, p.z).d < 12))) ? (TH.lava ? ' · lava in play' : ' · water in play') : ''), true);
   if (!RANGE && !PRAC && !ST.skipIntro && (HOLES[i].dc || H.nwh)) setInfo('Tap to skip the flyover', 3);
   if (RANGE) rangeSetup();
@@ -3937,12 +4025,13 @@ function fire(th) {
   p.person.userData.hd.visible = false;
 }
 function step(Fl, dt, wrld) {
+  if (wrld && !Fl.w) { Fl.w = 1; if (H.gust) Fl.gp = (Fl.sx * 3.1 + Fl.sz * 1.7) % 6.28; }
   if (Fl.mode === 'air') {
     if (Fl.tm) { // tomahawk: starts on edge drifting right, rolls onto its back, then floats down to the left. Overstable discs roll over slower and go farther.
-      const d = Fl.d, rx = Fl.vx - H.wx, rz = Fl.vz - H.wz, h = Math.hypot(rx, rz) || 1e-3, dx = rx / h, dz = rz / h; Fl.roll = Math.min(2.6, Fl.roll + clamp(1.45 - (d.u + d.f) * .1, .8, 1.9) * dt);
+      const d = Fl.d, gw = gustF(Fl), rx = Fl.vx - H.wx * gw, rz = Fl.vz - H.wz * gw, h = Math.hypot(rx, rz) || 1e-3, dx = rx / h, dz = rz / h; Fl.roll = Math.min(2.6, Fl.roll + clamp(1.45 - (d.u + d.f) * .1, .8, 1.9) * dt);
       const flat = Math.max(0, Math.sin(Fl.roll)), dec = (d.k * .72 + flat * .04) * h, al = (Fl.roll < Math.PI / 2 ? -1.9 : -9) * Math.cos(Fl.roll) * Math.min(1, h / 11); Fl.bank = Math.PI / 2 + Fl.roll;
       Fl.vx += (-dx * dec + dz * al) * dt; Fl.vz += (-dz * dec - dx * al) * dt; Fl.vy += (flat * 3.6 * Math.min(1, h / 12) - G) * dt - Fl.vy * (.08 + flat * .5) * dt;
-    } else if (!Fl.putt && !Fl.rl) { const d = Fl.d, rx = Fl.vx - H.wx, rz = Fl.vz - H.wz, h = Math.hypot(rx, rz) || 1e-3, dx = rx / h, dz = rz / h;
+    } else if (!Fl.putt && !Fl.rl) { const d = Fl.d, gw = gustF(Fl), rx = Fl.vx - H.wx * gw, rz = Fl.vz - H.wz * gw, h = Math.hypot(rx, rz) || 1e-3, dx = rx / h, dz = rz / h;
       if (h > d.vmax * .8) { const tg = d.u * .075, r = Math.abs(d.u) * .4 * dt; Fl.ta += clamp(tg - Fl.ta, -r, r); }
       if (h < d.vl * 1.05) Fl.fa = Math.min(d.f * .26, Fl.fa + (d.f * .6 + .05) * dt);
       const bank = Fl.b0 + Fl.ta + Fl.fa, lift = G * Math.min(1, (h / d.vl) * (h / d.vl)) * d.lift, dec = d.k * h * Fl.dr, al = lift * Math.sin(bank) * .9 * Fl.hand; Fl.bank = bank;
@@ -3950,7 +4039,7 @@ function step(Fl, dt, wrld) {
       if (H.nwh && Fl.vy < -5) { const up = clamp((Fl.y - groundH(Fl.x, Fl.z) - 9) / 12, 0, 1); if (up) { const g = -Fl.vy * (.27 + d.g * .028) * up; Fl.vx += dx * g * dt; Fl.vz += dz * g * dt; Fl.vy += (-5 - Fl.vy) * 2.2 * up * dt; } } // high off a cliff, a disc sails: falling turns into forward glide
     } else Fl.vy -= G * dt;
     Fl.x += Fl.vx * dt; Fl.y += Fl.vy * dt; Fl.z += Fl.vz * dt; Fl.t += dt;
-    if (wrld) { treeHit(Fl, dt); rockHit(Fl); if (H.caps) capHit(Fl); fenceHit(Fl, dt); basketHit(Fl, dt); if ((H.rivers.length || H.ck) && Fl.mode === 'air' && Fl.vy < 0) { const pd = H.ck ? ckIn(Fl.x, Fl.z) : riverIn(Fl.x, Fl.z); if (pd && Fl.y <= pd.wy + .03) { Fl.mode = 'water'; Fl.pond = pd; Fl.y = pd.wy; return; } } }
+    if (wrld) { treeHit(Fl, dt); rockHit(Fl); if (H.caps) capHit(Fl); fenceHit(Fl, dt); if (H.hz) hzHit(Fl, dt); basketHit(Fl, dt); if ((H.rivers.length || H.ck) && Fl.mode === 'air' && Fl.vy < 0) { const pd = H.ck ? ckIn(Fl.x, Fl.z) : riverIn(Fl.x, Fl.z); if (pd && Fl.y <= pd.wy + .03) { Fl.mode = 'water'; Fl.pond = pd; Fl.y = pd.wy; return; } } }
     const gy = groundH(Fl.x, Fl.z);
     if (Fl.mode === 'air' && Fl.y <= gy + .02) {
       if (wrld) { const pd = inPond(Fl.x, Fl.z); if (pd) { Fl.mode = 'water'; Fl.pond = pd; Fl.y = pd.wy; return; } }
@@ -3960,6 +4049,8 @@ function step(Fl, dt, wrld) {
         const lean = Fl.bank * Fl.hand, edge = Math.abs(lean), hard = Fl.hard = H.pave && H.pave.length ? dcPaved(Fl.x, Fl.z, .1) : false, k = Fl.putt ? .15 : hard ? clamp(.7 - sh * .3, .3, .7) * (.7 + rn() * .7) : clamp(.52 - sh * .4, .12, .52) * (.7 + rn() * .5); Fl.vx *= k; Fl.vz *= k; Fl.vy = 0; Fl.mode = 'slide'; Fl.hop = 0; Fl.hvy = 0; Fl.sct = 0;
         const v2 = hv * k; if (!Fl.putt && Fl.rnd && v2 > (hard ? 5 : 3.2) && edge > .6 && Fl.rnd() < clamp((edge - .6) * (hard ? 1.1 : .6), 0, hard ? .45 : .22)) { Fl.mode = 'roll'; Fl.lean = clamp(lean * .8, -1, 1); const g = hard ? 1.25 : 1.1; Fl.vx *= g; Fl.vz *= g; } // came in on its edge: it stands up and rolls off
         else if (!Fl.putt && Fl.rnd && v2 > (hard ? 3 : 2.6) && sh < (hard ? .8 : .55) && Fl.rnd() < (hard ? .5 : .25)) Fl.hvy = v2 * (hard ? .12 + Fl.rnd() * .16 : .07 + Fl.rnd() * .08); } // a flat skip: a little hop and it scoots on
+      if (!Fl.rl && Fl.mode === 'slide' && Fl.rnd && !(H.pave && Fl.hard)) { const gx = (groundH(Fl.x + .7, Fl.z) - groundH(Fl.x - .7, Fl.z)) / 1.4, gz = (groundH(Fl.x, Fl.z + .7) - groundH(Fl.x, Fl.z - .7)) / 1.4, sg = Math.hypot(gx, gz);
+        if (sg > .32 && sg < 1.4 && Fl.rnd() < clamp((sg - .32) * 1.5, 0, .55)) { const hv0 = Math.hypot(Fl.vx, Fl.vz) || 1e-3, v = Math.max(hv0, 1.5 + sg * 2.2), ux = -gx / sg * .65 + Fl.vx / hv0 * .35, uz = -gz / sg * .65 + Fl.vz / hv0 * .35, ul = Math.hypot(ux, uz) || 1; Fl.vx = ux / ul * v; Fl.vz = uz / ul * v; Fl.mode = 'roll'; Fl.lean = (Fl.rnd() - .5) * .3; Fl.ra = 1; } } // rollaway on a steep slope (2.1)
       Fl.landX = Fl.x; Fl.landZ = Fl.z; if (wrld) { sndThud(); scare(Fl.x, Fl.z); scarePets(Fl.x, Fl.z); }
     }
     if (Fl.t > 16) Fl.mode = 'done';
@@ -3967,18 +4058,18 @@ function step(Fl, dt, wrld) {
     const hv = Math.hypot(Fl.vx, Fl.vz) || 1e-3, dx = Fl.vx / hv, dz = Fl.vz / hv, rn = () => Fl.rnd ? Fl.rnd() - .5 : 0;
     const gx = (groundH(Fl.x + .6, Fl.z) - groundH(Fl.x - .6, Fl.z)) / 1.2, gz = (groundH(Fl.x, Fl.z + .6) - groundH(Fl.x, Fl.z - .6)) / 1.2;
     const d = Fl.d, drift = Fl.hand * ((d.f || 0) - Math.abs(d.u || 0)) * .025; Fl.lean += (Fl.lean * (.18 + 1.2 / (hv + 1)) + drift) * dt + rn() * .5 * Math.sqrt(dt);
-    const al = G * Math.tan(clamp(Fl.lean, -1.2, 1.2)) * .55, dec = (Fl.rl ? 1.6 : Fl.hard ? 1.45 : 3.6) + Math.abs(Fl.lean) * 1.4; // a disc that stood up by accident soon flops in the grass
+    const al = G * Math.tan(clamp(Fl.lean, -1.2, 1.2)) * .55, dec = (Fl.rl ? 1.6 : Fl.ra ? 2 : Fl.hard ? 1.45 : 3.6) + Math.abs(Fl.lean) * 1.4; // a disc that stood up by accident soon flops in the grass
     Fl.vx += (dz * al - dx * dec - gx * G * .6) * dt; Fl.vz += (-dx * al - dz * dec - gz * G * .6) * dt;
     Fl.x += Fl.vx * dt; Fl.z += Fl.vz * dt; Fl.y = groundH(Fl.x, Fl.z) + .1; Fl.t += dt;
-    if (Math.abs(Fl.lean) > 1.15 || hv < 1.1 || Fl.t > 24) { Fl.mode = Fl.rnd ? 'slide' : 'done'; const kf = Fl.hard ? .35 : .2; Fl.vx *= kf; Fl.vz *= kf; Fl.hop = 0; Fl.hvy = 0; Fl.y = groundH(Fl.x, Fl.z) + .02; } // over it goes
+    if (Math.abs(Fl.lean) > 1.15 || hv < (Fl.ra ? .45 : 1.1) || Fl.t > 24) { Fl.mode = Fl.rnd ? 'slide' : 'done'; const kf = Fl.hard ? .35 : .2; Fl.vx *= kf; Fl.vz *= kf; Fl.hop = 0; Fl.hvy = 0; Fl.y = groundH(Fl.x, Fl.z) + .02; } // over it goes
     if (wrld) { treeHit(Fl, dt); rockHit(Fl); if (H.caps) capHit(Fl); fenceHit(Fl, dt); const pd = inPond(Fl.x, Fl.z) || (H.ck ? ckIn(Fl.x, Fl.z) : H.rivers.length ? riverIn(Fl.x, Fl.z) : null); if (pd) { Fl.mode = 'water'; Fl.pond = pd; Fl.y = pd.wy; return; }
       const r = Math.hypot(Fl.x - H.bx, Fl.z - H.bz); if (r < .5) { Fl.vx = Fl.vz = 0; Fl.mode = 'done'; sndClank(); } }
   } else if (Fl.mode === 'slide') {
     const hv = Math.hypot(Fl.vx, Fl.vz); if (hv < .25 && !(Fl.hop > 0) && !(H.nwh && Fl.t < 22 && steepAt(Fl.x, Fl.z) > .7)) { Fl.mode = 'done'; return; }
     let sg = 0; if (H.nwh) { const gx = (groundH(Fl.x + .8, Fl.z) - groundH(Fl.x - .8, Fl.z)) / 1.6, gz = (groundH(Fl.x, Fl.z + .8) - groundH(Fl.x, Fl.z - .8)) / 1.6; sg = Math.hypot(gx, gz); if (sg > .7 && Fl.t < 22) { Fl.vx -= gx / sg * 12 * dt; Fl.vz -= gz / sg * 12 * dt; } }
     if (H.pave && H.pave.length && (Fl.sct = (Fl.sct || 0) + dt) > .15) { Fl.sct = 0; Fl.hard = dcPaved(Fl.x, Fl.z, .1); }
-    const k = Math.max(0, Math.min(sg > .7 ? 9 : 99, hv - (sg > .7 ? 5 : Fl.putt ? 8 : Fl.hop > 0 ? .6 : Fl.hard ? 3.5 : 6) * dt)) / hv; Fl.vx *= k; Fl.vz *= k; Fl.x += Fl.vx * dt; Fl.z += Fl.vz * dt; if (Fl.hvy || Fl.hop > 0) { Fl.hvy -= G * dt; Fl.hop = Math.max(0, Fl.hop + Fl.hvy * dt); if (!Fl.hop) Fl.hvy = 0; } Fl.y = groundH(Fl.x, Fl.z) + .02 + (Fl.hop || 0); Fl.t += dt;
-    if (wrld) { treeHit(Fl, dt); rockHit(Fl); if (H.caps) capHit(Fl); fenceHit(Fl, dt); const pd = inPond(Fl.x, Fl.z); if (pd) { Fl.mode = 'water'; Fl.pond = pd; Fl.y = pd.wy; return; }
+    const k = Math.max(0, Math.min(sg > .7 ? 9 : 99, hv - (sg > .7 ? 5 : Fl.putt ? 8 : Fl.hop > 0 ? .6 : Fl.hard ? 3.5 : 6 * (H.fr || 1)) * dt)) / hv; Fl.vx *= k; Fl.vz *= k; Fl.x += Fl.vx * dt; Fl.z += Fl.vz * dt; if (Fl.hvy || Fl.hop > 0) { Fl.hvy -= G * dt; Fl.hop = Math.max(0, Fl.hop + Fl.hvy * dt); if (!Fl.hop) Fl.hvy = 0; } Fl.y = groundH(Fl.x, Fl.z) + .02 + (Fl.hop || 0); Fl.t += dt;
+    if (wrld) { treeHit(Fl, dt); rockHit(Fl); if (H.caps) capHit(Fl); fenceHit(Fl, dt); if (H.hz) hzHit(Fl, dt); const pd = inPond(Fl.x, Fl.z); if (pd) { Fl.mode = 'water'; Fl.pond = pd; Fl.y = pd.wy; return; }
       const r = Math.hypot(Fl.x - H.bx, Fl.z - H.bz); if (r < .5) { Fl.vx = Fl.vz = 0; Fl.mode = 'done'; sndClank(); } }
   }
 }
@@ -4009,6 +4100,7 @@ function flightDone() {
   const p = player(), Fl = F; let msg = null, sub = ''; const s0m = p.strokes - 1;
   const thrown = Math.round(Math.hypot((Fl.landX != null ? Fl.landX : Fl.x) - Fl.sx, (Fl.landZ != null ? Fl.landZ : Fl.z) - Fl.sz) * FT);
   const d0 = Math.hypot(Fl.sx - H.bx, Fl.sz - H.bz) * FT, S = pst(p), tee = p.strokes === 1; if (d0 > 11 && d0 <= 33) S.c1a++; else if (d0 > 33 && d0 <= 66) S.c2a++;
+  if (Fl.mfail && Fl.mode !== 'water') Fl.mode = 'mando';
   if (Fl.mode === 'in') { p.holed = true; p.x = H.bx; p.z = H.bz; const rl = p.strokes - H.par;
     msg = p.strokes === 1 ? 'ACE!' : rl <= -2 ? 'Eagle!' : rl === -1 ? 'Birdie!' : rl === 0 ? 'Par' : rl === 1 ? 'Bogey' : rl === 2 ? 'Double bogey' : '+' + rl;
     sub = p.name + (thrown < 40 ? ' drains it' : ' from ' + thrown + ' ft!'); if (p.strokes === 1 || rl <= -2) { if (ST.night) fireworks(); if (p.dog) dogBark(); } if (p.strokes > 1 && d0 > 33) burst(H.bx, H.by + 1.3, H.bz, 40, 1.2); else if (p.strokes > 1 && rl <= -1 && p.dog) dogBark();
@@ -4018,10 +4110,12 @@ function flightDone() {
     else if (p.strokes > 1 && Fl.putt && d0 > 33 && d0 <= 75) sub = p.name + ': jump putt from ' + Math.round(d0) + ' ft!'; else if (p.strokes > 1 && Fl.cv != null && thrown < 75) sub = p.name + (Fl.cv > 11 ? ': center chains!' : Fl.cv < 4.5 ? ' drops it in' : ' drains it');
     if (p.strokes > 1 && rl === 0 && Fl.putt && d0 > 25) sub += ' · clutch par save!';
     if (p.strokes === 1) { { const pr = prof(p.name), dk = bkey(Fl.th ? Fl.th.disc : p.disc); pr.aceD = pr.aceD || {}; pr.aceD[dk] = (pr.aceD[dk] || 0) + 1; ST.aceLog = ST.aceLog || []; ST.aceLog.unshift({ n: p.name, c: CO.n, h: hole + 1, d: DISCS[Fl.th ? Fl.th.disc : p.disc].n, ft: thrown, t: Date.now() }); ST.aceLog.length = Math.min(ST.aceLog.length, 40); } prof(p.name).aces = (prof(p.name).aces || 0) + 1; if (ST.acepot > 0) prof(p.name).apw = 1; if (ST.acepot > 0 && !TRN) sub += ' · wins the ace pot of ' + ST.acepot + (ST.acepot === 1 ? ' round' : ' rounds'); ST.acepot = 0; save(); } }
-  else if (Fl.mode === 'water') { if (!PRAC && !RANGE) { const pr = ST.prof[pkey(p.name)]; if (pr) pr.wet = (pr.wet || 0) + 1; } p.strokes++; const Pd = Fl.pond, a = Math.atan2(Fl.x - Pd.x, Fl.z - Pd.z); if (Pd.ck) ckOut(p, Fl); else { p.x = Pd.x + Math.sin(a) * (Pd.r + 1.8); p.z = Pd.z + Math.cos(a) * (Pd.r + 1.8); } msg = TH.lava ? 'Melted!' : 'Splash!'; sub = 'Out of bounds · +1 penalty' + cheerUp(p); S.ob++; }
+  else if (Fl.mode === 'water') { if (!PRAC && !RANGE) { const pr = ST.prof[pkey(p.name)]; if (pr) pr.wet = (pr.wet || 0) + 1; } p.strokes++; const Pd = Fl.pond, a = Math.atan2(Fl.x - Pd.x, Fl.z - Pd.z); if (Pd.ck) ckOut(p, Fl); else if (Pd.isl) { p.x = Pd.dzx; p.z = Pd.dzz; } else { p.x = Pd.x + Math.sin(a) * (Pd.r + 1.8); p.z = Pd.z + Math.cos(a) * (Pd.r + 1.8); } msg = TH.lava ? 'Melted!' : 'Splash!'; sub = 'Out of bounds · +1 penalty' + cheerUp(p); if (Pd.isl) sub = 'Missed the island · +1 · play from the drop zone' + cheerUp(p); S.ob++; }
+  else if (Fl.mode === 'mando') { p.strokes++; S.ob++; p.x = H.mando.dzx; p.z = H.mando.dzz; msg = 'Missed the mando!'; sub = '+1 · play from the drop zone' + cheerUp(p); }
+  else if (H.ob && obIn(Fl.x, Fl.z)) { p.strokes++; S.ob++; const q = obDrop(Fl); p.x = q.x; p.z = q.z; msg = 'OB!'; sub = 'Out of bounds · +1 · play from where it went out' + cheerUp(p); }
   else if (inGap(Fl.x, Fl.z)) { p.strokes++; S.ob++; p.x = p.lastX; p.z = p.lastZ; msg = 'Into the canyon!'; sub = '+1 · rethrow from your last spot'; }
   else { const np = nearPath(Fl.x, Fl.z); if (np.d > 95) { p.strokes++; S.ob++; p.x = p.lastX; p.z = p.lastZ; msg = 'Out of bounds'; sub = (PL.length > 1 ? p.name + ' · ' : '') + '+1 · rethrow from your last spot' + cheerUp(p); }
-    else { p.x = Fl.x; p.z = Fl.z; const d = distToBasket(p); sub = thrown + ' ft throw · ' + Math.round(d * FT) + ' ft to go'; S.lg = Math.max(S.lg, thrown); if (Fl.hitT) sub = (d * FT < 33 ? 'Good tree kick · ' : 'Tree! · ') + sub; if (d < 3) { msg = d0 > 40 ? 'Parked!' : 'Tap-in range'; if (d0 > 40) S.park++; } else if (d * FT < 33) msg = 'Circle 1'; if (Fl.putt && d0 <= 33 && !Fl.cg && d * FT > 4) msg = 'Airball'; } }
+    else { p.x = Fl.x; p.z = Fl.z; const d = distToBasket(p); sub = thrown + ' ft throw · ' + Math.round(d * FT) + ' ft to go'; S.lg = Math.max(S.lg, thrown); if (Fl.hitT) sub = (d * FT < 33 ? 'Good tree kick · ' : 'Tree! · ') + sub; if (Fl.ra && Fl.landX != null && Math.hypot(Fl.x - Fl.landX, Fl.z - Fl.landZ) > 2.5) { sub = 'Rolled away ' + Math.round(Math.hypot(Fl.x - Fl.landX, Fl.z - Fl.landZ) * FT) + ' ft · ' + sub; if (!msg) msg = 'Rollaway!'; } if (d < 3) { msg = d0 > 40 ? 'Parked!' : 'Tap-in range'; if (d0 > 40) S.park++; } else if (d * FT < 33) msg = 'Circle 1'; if (Fl.putt && d0 <= 33 && !Fl.cg && d * FT > 4) msg = 'Airball'; } }
   if (!p.c1rH && (p.holed ? p.strokes <= H.par - 1 : p.strokes <= H.par - 2 && distToBasket(p) * FT <= 33)) { p.c1rH = 1; S.c1r++; } // circle 1 in regulation
   if (tee) { S.fwa++; if (p.strokes === 1 && (p.holed || nearPath(p.x, p.z).d < 7)) S.fwh++; } // fairway hit off the tee
   if (Fl.putt) S.putts++; if (tee && p.strokes === 1) { S.dt += thrown; S.dn++; } if (Fl.hitT) S.trees++;
@@ -4592,7 +4686,14 @@ const PEOPLE = {
   chef: { hs: [1.07, 1, 1.02], s: 0xf6f6f4, hc: 0x3a2a1e, st: 'under', hat: ['chef', 0xfafafa], beard: 'goat', top: 'button', bot: 'pants', pc: 0x2e2e2e, shoe: [0x1a1a1a, 0x0d0d0d, 0x141414], belly: 0 },
   lumberjack: { hs: [1.05, 1.02, 1.02], s: 0xb3261e, hc: 0x7a3e1e, st: 'under', hat: ['beanie', 0xd8731c, 0xb85a14], beard: 'big', bsz: .8, top: 'flannel', bot: 'pants', pc: 0x4a5a3a, shoe: [0x5a3a22, 0x2b1c10, 0x4a2f1b, 1], jaw: .003, iris: 0x4f7a9a },
   hiker: { s: 0xc8b68a, hc: 0x8a6a3a, st: 'under', hat: ['bucket', 0xb7a57a, 0x5f6b45], top: 'button', sl: .22, bot: 'shorts', pc: 0x5f6b45, shoe: [0x6b4f2c, 0x2b2118, 0x54402a, 1], sock: [.74, 0x6b6f5a], beard: 'stub' },
-  ninja: { s: 0x1c1d22, hc: 0x1c1d22, st: null, hat: ['hood', 0x1c1d22], top: 'gi', bot: 'pants', pc: 0x1c1d22, shoe: [0x131317, 0x0b0b0d, 0x101013] } };
+  ninja: { s: 0x1c1d22, hc: 0x1c1d22, st: null, hat: ['hood', 0x1c1d22], top: 'gi', bot: 'pants', pc: 0x1c1d22, shoe: [0x131317, 0x0b0b0d, 0x101013] },
+  // 2.1 characters (Dec 24, 2026)
+  patrol: { hs: [1.01, 1, 1], s: 0xd2232a, hc: 0x3a2a1e, st: 'under', hat: ['beanie', 0xf4f2ee, 0xd2232a], top: 'zip', bot: 'pants', pc: 0x1f2329, shoe: [0x2a2d33, 0x16181c, 0x3a3e45, 1], spec: 'sun', beard: 'stub', iris: 0x4f7a9a, jaw: .002 },
+  ranger: { hs: [1.02, 1.01, 1], s: 0xb9a36e, hc: 0x4a3220, st: 'under', hat: ['cowboy', 0x6b5a33, 0x3f3420], top: 'button', bot: 'pants', pc: 0x4a5a3a, shoe: [0x5a3a22, 0x2b1c10, 0x4a2f1b, 1], beard: 'stub', iris: 0x5a6a3a },
+  surfer: { hs: [.99, 1.01, 1], s: 0x2bb3b1, hc: 0xe0c27a, eb: 0xb89a5a, st: 'long', bot: 'shorts', pc: 0xff8a3d, shoe: [0xf2efe6, 0xffffff, 0x2bb3b1], spec: 'sun', grin: 1, art: 2, iris: 0x3f8fd0 },
+  grandpa: { hs: [1.03, .99, 1.02], s: 0x2f5f9e, hc: 0xd8d6d0, eb: 0xcfcdc6, st: 'under', hat: ['straw', 0xd8bd84, 0x6b3a2a], beard: 'full', bw: 0xe4e2dc, top: 'flannel', bot: 'pants', pc: 0xb59f78, shoe: [0x5b3a24, 0x2c2018, 0x4c3020], spec: 'clear', belly: .04, iris: 0x6a7a8a },
+  champ: { hs: [1, 1.01, 1], s: 0xf2c230, hc: 0x2e2218, st: 'visor', hat: ['visor', 0x15171c], top: 'polo', bot: 'shorts', pc: 0x15171c, shoe: [0x15171c, 0xf2c230, 0x15171c], sock: [.8, 0xf4f4f2], beard: 'chin', bw: 0x2e2218, iris: 0x5a3b22, jaw: .003 },
+  gamer: { hs: [1, 1, 1], s: 0x5b2a86, hc: 0x2a1d14, st: 'messy', hat: ['beanie', 0x1c1d22, 0x5b2a86], top: 'zip', bot: 'pants', pc: 0x5f646c, shoe: [0xe9e7e1, 0xf4f3ef, 0x5b2a86], spec: 'clear', iris: 0x5a3b22 } };
 const PTOPS = { tee: { sl: .215, r1: .068, rib: 1 }, polo: { sl: .2, r1: .066, drop: .055, dw: .3 }, button: { sl: .555, r1: .036, rm: .058, drop: .06, dw: .32 }, zip: { sl: .33, r1: .05, rm: .06, drop: .05, dw: .3, off: .004 }, flannel: { sl: .3, r1: .055, rm: .062, drop: .05, dw: .3, off: .004, amp: .0062 }, coat: { sl: .55, r1: .044, rm: .066, off: .008, hem: .8 }, gi: { sl: .555, r1: .036, rm: .058, drop: .05, dw: .35, off: .003 } };
 // the shirt's picture: x and y in metres on the body, the front centre at u .25 and the back centre at .75
 function shirtPic(who, P, col, c0, mir) { const S = PEO.Q() === 2 ? 1024 : 512, { css, dim } = PEO, c = cnv(S, S), k = c.getContext('2d'), R = rng(who ? who.length * 77 + 5 : 9), mx = S / .95, my = S * .75 / .7, X = (x, bk) => S * (bk ? .75 : .25) + x * mx, Y = y => S * (1 - .25 - .75 * (y - .862) / .7), sy = s => S * (1 - .24 * (1 - s)), tk = P.top || 'tee', lum = PEO.rgb(c0).reduce((a, b) => a + b, 0) / 3, ink = lum > .55 ? '#23303c' : '#f3ead6', ln = (x0, y0, x1, y1, w, st) => { k.strokeStyle = st; k.lineWidth = w * S / 1024; k.beginPath(); k.moveTo(x0, y0); k.lineTo(x1, y1); k.stroke(); };
@@ -4930,7 +5031,7 @@ function hud(dt) {
   setCls('hud', 'on', !!IN_GAME[state]); setCls('ctl', 'on', state === 'aim' || state === 'charge');
   if (state === 'aim' || state === 'charge') updMeter();
   setSty('aimHint', 'display', state === 'aim' && power === 0 && turnN < 4 && !padOn && !COACH ? 'block' : 'none');
-  if (H && IN_GAME[state]) { const ang = Math.atan2(H.wx, H.wz) - aimYaw; setSty('windArrow', 'transform', 'rotate(' + Math.round(-ang * 180 / Math.PI) + 'deg)'); setSty('windArrow', 'opacity', H.wind.s < .45 ? '.2' : '1'); const mph = Math.round(H.wind.s * 2.237), a2 = Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph ' + (a2 < .8 ? 'tailwind' : a2 > 2.35 ? 'headwind' : 'crosswind')); }
+  if (H && IN_GAME[state]) { const ang = Math.atan2(H.wx, H.wz) - aimYaw; setSty('windArrow', 'transform', 'rotate(' + Math.round(-ang * 180 / Math.PI) + 'deg)'); setSty('windArrow', 'opacity', H.wind.s < .45 ? '.2' : '1'); const mph = Math.round(H.wind.s * 2.237), a2 = Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))); setTxt('windT', mph < 1 ? 'Calm' : mph + ' mph ' + (a2 < .8 ? 'tailwind' : a2 > 2.35 ? 'headwind' : 'crosswind') + (H.gust ? ', gusty' : '')); }
   setSty('bRep', 'display', canReplay() ? '' : 'none'); if (H && H.circ) { const v = (state === 'aim' || state === 'charge' || state === 'watch') && !REP; for (const m of H.circ) m.visible = v; } setCls('bMap', 'sel', mapView); setTxt('bMap', mapView ? 'Back' : 'Map'); if (H && H.wind) setCls('wind', 'strong', H.wind.s * 2.237 >= 15); setCls('turn', 'mapHide', mapView && state === 'aim');
   if (infoT > 0) { infoT -= dt; if (infoT <= 0) setTxt('info', ''); } setSty('info', 'opacity', infoT > 0 && infoT < .3 ? '0' : '1');
 }
@@ -5186,6 +5287,14 @@ function menuNav(p) {
   if (p.edge(1) || p.edge(9) || p.edge(8)) { const b = scr.querySelector('[data-back]'); if (b) b.click(); }
 }
 
+
+/* ================= 2.1: showcase on the main screen (Dec 24, 2026) =================
+   Leave the main screen alone for a while and the background tours the best holes in the game.
+   It never changes the course you picked: Tee off always plays that one. */
+const SHOWS = [['islandlakes', 1, 'Island green'], ['cloudstep', 0, 'A drop off the mountain'], ['summitpins', 0, 'Raised basket'], ['thundergorge', 0, 'Canyon carry'], ['mandowoods', 1, 'Mando'], ['emberpeak', 1, 'Lava river'], ['giantsgrove', 0, 'Giant redwoods'], ['spineridge', 0, 'OB on the ridge'], ['moonlit', 2, 'Night golf'], ['aspenopen', 3, 'Championship island'], ['saltwind', 0, 'Sea cliffs'], ['copperfalls', 1, 'Waterfalls']];
+function showTick(dt) { const now = performance.now(); if (curScr !== $('title') || LITE() || document.hidden || !SHOW.t) { SHOW.t = now; return; } if (now - SHOW.t < 16000) return; SHOW.t = now; SHOW.k = (SHOW.k + 1) % SHOWS.length; const q = SHOWS[SHOW.k], i = COURSES.findIndex(c => c.id === q[0]); if (i < 0) return;
+  const keep = [CI, CO, HOLES]; CI = i; CO = COURSES[i]; HOLES = CO.holes; try { buildHole(Math.min(q[1], HOLES.length - 1)); SHOW.on = 1; SHOW.cap = CO.n + ' · hole ' + (Math.min(q[1], HOLES.length - 1) + 1) + ' · ' + q[2]; } catch (e) { SHOW.on = 0; } CI = keep[0]; CO = keep[1]; HOLES = keep[2]; titleT = Math.random() * 6; }
+addEventListener('pointerdown', () => { SHOW.t = performance.now(); }, true); addEventListener('keydown', () => { SHOW.t = performance.now(); }, true);
 /* ================= loop ================= */
 let last = performance.now(), perfT = 0, perfN = 0, perfS = 0, titleT = 0;
 function frame(now) {
@@ -5198,7 +5307,7 @@ function frame(now) {
   if (REP && padState && padState.edge(1)) repEnd();
   if (KE.KeyV && !curScr) { if (REP) repEnd(); else if (canReplay()) repGo(false); }
   for (const k in KE) KE[k] = false;
-  if (state === 'title') { titleT += dt * .06; const cx = H.bx / 2, cz = H.len / 2; camera.position.set(cx + Math.sin(titleT) * 70, groundH(cx, cz) + 26, cz + Math.cos(titleT) * 70); camera.lookAt(cx, groundH(cx, cz) + 2, cz); sky.position.copy(camera.position); }
+  if (state === 'title') { showTick(dt); setSty('showCap', 'display', SHOW.on && curScr === $('title') ? 'block' : 'none'); if (SHOW.on) setTxt('showCap', SHOW.cap); titleT += dt * .06; const cx = H.bx / 2, cz = H.len / 2; camera.position.set(cx + Math.sin(titleT) * 70, groundH(cx, cz) + 26, cz + Math.cos(titleT) * 70); camera.lookAt(cx, groundH(cx, cz) + 2, cz); sky.position.copy(camera.position); }
   else if (!paused || NET.on) {
     if (NET.on) netFrame(dt);
     if (state === 'windup') { const p = player(); p.throwT += dt; if (p.throwT >= THROWS[p.kind].rel) { const x = p.throwT; fire(windTh); p.throwT = x; } }
