@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.74 (in progress)
+- **New character: Tommy Gunn** (Dayton's friend, from his photo): swept-back dark hair, a thick mustache with stubble, black crewneck with the sleeves pushed up, a silver chain, a black watch and a rose-and-dagger tattoo on his forearm.
+- Instead of a backpack, Tommy pulls a **rolling cart bag** on two wheels with a telescoping handle and everything on it: discs standing in the top, umbrella in its holder, towel over the handle, coffee in a cup holder, water bottle, speaker, bag light, flag, bag tag, patches and stickers, a carabiner and mini disc, a disc retriever, a fold-out seat and a cooler pouch. It parks behind him, and in talk scenes he pulls it along and the wheels turn.
+- His own lines ("The other shoe didn't drop today!", "Pass the charcuterie", "Hold on, checking the cart").
+- The game can draw mustaches now.
 
 ## 1.73 (December 25, 2026)
 Asked for by Dayton: leagues against real friends instead of bots, where everyone plays the same courses whenever they have time.
