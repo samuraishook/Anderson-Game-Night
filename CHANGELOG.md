@@ -1,6 +1,14 @@
 # Changelog
 
 ## 1.73 (in progress)
+Asked for by Dayton: leagues against real friends instead of bots, where everyone plays the same courses whenever they have time.
+- **Friends leagues:** the Solo League and Duo League screens now open with **Play against your friends**. Start a league (name, 4 to 10 weeks, a new course every week, every 3 days or every day, which courses) and send the 5-letter code, or type a friend's code to join.
+- Everyone plays each week's course on their own phone, any time before it closes. One try each, the same baskets and wind for everyone, and scores save after every hole, so it's fair.
+- **Solo:** points by where you finish each week (25, 20, 16, 13, 11 and down, at least 4 for playing), and the last week counts double.
+- **Duo:** pick a team when you join, two friends per team. The better score on each hole counts for the team; a team with one player gets a ghost partner who pars every hole. Points go to the team.
+- League page: the code with an Invite friends button, who still has to play this week and who's done, when it closes, season standings, this week's leaderboard and the schedule.
+- **Reminders:** the Solo and Duo League buttons on the main screen show "week 2 of 6 · you haven't played yet · 3 days left", even without internet.
+- The CPU leagues are still there under "Or play on this phone".
 
 ## 1.72 (December 25, 2026)
 Asked for by Dayton: a big overnight Aspen Ridge Disc Golf update with more realistic courses, harder spots, new courses, characters and bags, and more to impress new players.
