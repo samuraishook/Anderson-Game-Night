@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.72 (in progress)
+## 1.73 (in progress)
+
+## 1.72 (December 25, 2026)
 Asked for by Dayton: a big overnight Aspen Ridge Disc Golf update with more realistic courses, harder spots, new courses, characters and bags, and more to impress new players.
 - **4 new kinds of hole:** island greens (miss the island: +1 from the drop zone), mandos (yellow post and arrow sign; wrong side: +1 from the drop zone), OB stakes and rope, sometimes along a gravel road (+1 from where it went out), and raised baskets on a flat-topped hill.
 - **More realistic flight and landing:** discs can roll away down steep slopes ("Rollaway!"), some windy holes are gusty so the wind changes mid-flight, and thick rough slows a sliding disc more while hard desert ground lets it skid farther.
