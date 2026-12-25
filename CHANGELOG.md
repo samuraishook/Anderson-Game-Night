@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.72 (in progress)
+Asked for by Dayton: a big overnight Aspen Ridge Disc Golf update with more realistic courses, harder spots, new courses, characters and bags, and more to impress new players.
+- **4 new kinds of hole:** island greens (miss the island: +1 from the drop zone), mandos (yellow post and arrow sign; wrong side: +1 from the drop zone), OB stakes and rope, sometimes along a gravel road (+1 from where it went out), and raised baskets on a flat-topped hill.
+- **More realistic flight and landing:** discs can roll away down steep slopes ("Rollaway!"), some windy holes are gusty so the wind changes mid-flight, and thick rough slows a sliding disc more while hard desert ground lets it skid farther.
+- **8 new courses, 81 new holes:** Spine Ridge, Island Lakes, Mando Woods, Fenceline Farm, Summit Pins, Rollaway Hills, Sprout Park (an easy one for new players) and the 18-hole Aspen Ridge Open, which has every kind of hole in the game.
+- **12 old holes made harder:** island greens on Aspen #8, Lake #4 and Meadows #3; mandos on Autumn #2 and #7 and Black Forest #4; raised baskets on Red Rock #6, Frost #6, Timberline #2 and Gulch #2; OB roads on Pioneer #6 and #9.
+- **6 new characters:** Beach Bum, Couch Gamer, Park Ranger, Ski Patrol, Grandpa Gus and The Champ, each with their own outfit and lines.
+- **Bags:** a Bag check at the top of your bag shows what it has and which shots it is missing (no overstable disc for wind, no drivers, and so on); 6 new bag colors; easier-to-read group headings.
+- **Main screen tour:** leave the main screen alone for 16 seconds and it flies through the best new holes with a caption, then goes back as soon as you touch it.
+- A short note at the start of each hazard hole says what to watch for; How to play explains the new holes.
+- Checked every one of the 544 holes: no water or OB on a tee or basket, and no drop zone in the water.
+
 ## 1.71 (December 24, 2026)
 Asked for by Dayton: the mulligan should be his choice, not automatic.
 - With **One mulligan each** picked, a **Mulligan** button shows after any throw that doesn't go in. Tap it to erase that throw and throw again from the same spot, with the same throw count. **Keep it** moves on.
