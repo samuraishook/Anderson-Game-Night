@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.73 (in progress)
+## 1.74 (in progress)
+
+## 1.73 (December 25, 2026)
 Asked for by Dayton: leagues against real friends instead of bots, where everyone plays the same courses whenever they have time.
 - **Friends leagues:** the Solo League and Duo League screens now open with **Play against your friends**. Start a league (name, 4 to 10 weeks, a new course every week, every 3 days or every day, which courses) and send the 5-letter code, or type a friend's code to join.
 - Everyone plays each week's course on their own phone, any time before it closes. One try each, the same baskets and wind for everyone, and scores save after every hole, so it's fair.
